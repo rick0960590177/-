@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HK 咖啡 | 頂級精品咖啡線上購物</title>
+    <meta name="description" content="提供最優質的嚴選黑咖啡、手沖咖啡以及濃縮咖啡，品味極致的咖啡體驗。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Premium Loading Screen -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-content">
+            <span style="font-size: 3rem;">☕</span>
+            <h2 class="loader-text">HK 咖啡</h2>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">HK 咖啡</div>
+        <div class="menu-toggle" id="mobileMenuBtn" onclick="toggleMobileMenu()">☰</div>
+        <div class="nav-links" id="navLinks">
+            <a href="#story" class="nav-link" onclick="closeMobileMenu()">品牌故事</a>
+            <a href="#products" class="nav-link" onclick="closeMobileMenu()">精選商品</a>
+            <a href="#reviews" class="nav-link" onclick="closeMobileMenu()">顧客評價</a>
+            <a href="#faq" class="nav-link" onclick="closeMobileMenu()">常見問題</a>
+        </div>
+        <div class="nav-actions" id="navActions">
+            <button class="nav-btn" onclick="openAuthModal(); closeMobileMenu();">登入 / 註冊</button>
+            <button class="cart-btn" id="cartToggle" onclick="toggleCart(); closeMobileMenu();">
+                購物車 <span class="cart-badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1>品味極致的<br>咖啡美學</h1>
+            <p>嚴選世界各地頂級咖啡豆，為您帶來無與倫比的感官饗宴。</p>
+            <button class="cta-btn"
+                onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">立即選購</button>
+        </div>
+    </header>
+
+    <!-- Story Section -->
+    <section class="story-section" id="story">
+        <div class="story-container">
+            <div class="story-content reveal">
+                <h2 class="section-title">從雲端孕育的奇蹟滋味</h2>
+                <p>在海拔 1,800 公尺的高山秘境，終年雲霧繚繞。這裡，是 HK 咖啡的起點。我們深信，真正能觸動靈魂的咖啡，絕非機器冷冰冰的量產，而是大自然與時間共同釀造的珍貴藝術品。</p>
+                <p>為了尋找最極致的風味，我們親自走訪世界頂級莊園，嚴選微批次精品豆。每一顆紅透的咖啡櫻桃，皆由職人雙手悉心採摘。我們捨棄了追求效率的捷徑，堅持經歷 120
+                    小時以上的精緻處理與獨家慢火烘焙，精準喚醒每一粒咖啡豆深處的香氣基因。</p>
+                <p>從種子落土到端在您手心的溫熱，我們歷經了無數個日夜的等待與堅持。當醇厚的焦糖香氣與明亮的花果酸甜在您舌尖綻放的那一刻，您會明白——這不僅僅是一杯飲品，更是一場遠離喧囂的感官旅行，是我們對完美毫不妥協的極致承諾。
+                </p>
+                <p style="font-weight: 600; color: var(--primary); font-size: 1.15rem; margin-top: 30px;">
+                    今天，我們邀請您親自品嚐這份純粹。一旦喝過，您將重新定義「好咖啡」的標準，再也回不去從前。</p>
+            </div>
+            <div class="story-image-wrapper reveal">
+                <img src="images/estate.png" alt="HK 咖啡莊園" class="story-image">
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <main class="products-section" id="products">
+        <h2 class="section-title reveal">精選商品</h2>
+
+        <div class="category-filters reveal">
+            <button class="filter-btn active" onclick="filterProducts('all')">全部商品</button>
+            <button class="filter-btn" onclick="filterProducts('beans')">嚴選咖啡豆</button>
+            <button class="filter-btn" onclick="filterProducts('drip')">浸泡/濾掛</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be injected by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Product Detail Modal -->
+    <div class="modal-overlay" id="productModal" onclick="closeProductModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn modal-close" onclick="closeProductModal()">&times;</button>
+            <div class="modal-body">
+                <div class="modal-image-wrapper">
+                    <img src="" alt="" id="modalImage">
+                </div>
+                <div class="modal-info">
+                    <h2 id="modalTitle"></h2>
+                    <p class="modal-price" id="modalPrice"></p>
+                    <div class="modal-details" id="modalDetails"></div>
+                    <div class="modal-action-row">
+                        <div class="qty-selector">
+                            <button type="button" class="qty-btn" onclick="decreaseModalQty()">-</button>
+                            <span id="modalQtyDisplay" class="qty-val">1</span>
+                            <button type="button" class="qty-btn" onclick="increaseModalQty()">+</button>
+                        </div>
+                        <button class="cta-btn modal-add-btn" id="modalAddBtn">加入購物車</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal" onclick="closeCheckoutModal(event)">
+        <div class="modal-content" style="max-width: 500px;" onclick="event.stopPropagation()">
+            <button class="close-btn modal-close" onclick="closeCheckoutModal()">&times;</button>
+            <div class="modal-info" style="padding: 40px;">
+                <h2
+                    style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 25px; color: var(--primary); text-align: center;">
+                    填寫送貨資料</h2>
+                <form id="checkoutForm" onsubmit="submitOrder(event)">
+                    <div class="form-group">
+                        <label for="customerName">姓名</label>
+                        <input type="text" id="customerName" required placeholder="請輸入您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">聯絡電話</label>
+                        <input type="tel" id="customerPhone" required placeholder="請輸入聯絡電話">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerAddress">送貨地址</label>
+                        <textarea id="customerAddress" rows="3" required placeholder="請輸入詳細送貨地址"></textarea>
+                    </div>
+                    <button type="submit" id="submitBtn" class="cta-btn modal-add-btn"
+                        style="margin-top: 20px;">確認結帳</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div class="modal-overlay" id="authModal" onclick="closeAuthModal(event)">
+        <div class="modal-content" style="max-width: 400px;" onclick="event.stopPropagation()">
+            <button class="close-btn modal-close" onclick="closeAuthModal()">&times;</button>
+            <div class="modal-info" style="padding: 40px;">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">登入</button>
+                    <button class="auth-tab" onclick="switchAuthTab('register')">註冊</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form active" onsubmit="submitLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">電子信箱</label>
+                        <input type="email" id="loginEmail" required placeholder="請輸入電子信箱">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密碼</label>
+                        <input type="password" id="loginPassword" required placeholder="請輸入密碼">
+                    </div>
+                    <button type="submit" class="cta-btn modal-add-btn" style="margin-top: 20px;">登入</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form" onsubmit="submitRegister(event)">
+                    <div class="form-group">
+                        <label for="regName">姓名</label>
+                        <input type="text" id="regName" required placeholder="請輸入您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">電子信箱</label>
+                        <input type="email" id="regEmail" required placeholder="請輸入電子信箱">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">密碼</label>
+                        <input type="password" id="regPassword" required placeholder="請設定密碼 (至少 6 個字元)" minlength="6">
+                    </div>
+                    <button type="submit" class="cta-btn modal-add-btn" style="margin-top: 20px;">立即註冊</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart(event)">
+        <div class="cart-panel" onclick="event.stopPropagation()">
+            <div class="cart-header">
+                <h2>您的購物車</h2>
+                <button class="close-btn" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="shipping-progress-container">
+                <p id="shippingText" class="shipping-text">再消費 $1,500 即可享有免運費</p>
+                <div class="shipping-bar-bg">
+                    <div class="shipping-bar-fill" id="shippingBar"></div>
+                </div>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items injected here -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>總計</span>
+                    <span id="cartTotal">$0</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">前往結帳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section reveal" id="reviews">
+        <h2 class="section-title">顧客好評見證</h2>
+        <div class="review-grid">
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">「這是我喝過層次最豐富的耶加雪菲！花香與果酸的平衡抓得極好，每天早晨必來一杯。」</p>
+                <p class="review-author">- 林小姐, 台北</p>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">「日常浸泡式咖啡包真的太方便了，在辦公室也能輕鬆泡出莊園級的好味道，已經回購第三次了！」</p>
+                <p class="review-author">- 陳先生, 台中</p>
+            </div>
+            <div class="review-card">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">「專注型咖啡包的提神效果很棒，而且沒有一般深焙咖啡的焦苦味，反而是濃郁的巧克力香，大推！」</p>
+                <p class="review-author">- 王設計師, 高雄</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section reveal" id="faq">
+        <h2 class="section-title">常見問題解答</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>咖啡豆的保存期限是多久？</span>
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>未開封的咖啡豆建議在烘焙日期後 3 個月內飲用完畢，以品嚐最佳風味。開封後請密封保存於陰涼乾燥處，並建議於 1 個月內飲用完畢。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>訂購後大約多久可以收到商品？</span>
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>我們在收到訂單確認後，會在 2-3 個工作天內為您出貨（不含假日）。物流配送時間一般約需 1-2 天，因此從下單到收到商品大約需要 3-5 天。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>請問有免運費的優惠嗎？</span>
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>有的！只要單筆訂單消費滿 $1,500 元，即可享有免運費的優惠。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="logo" style="margin-bottom: 15px; font-size: 1.5rem;">HK 咖啡</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">品味極致的咖啡美學。<br>嚴選世界各地頂級咖啡豆，為您帶來無與倫比的感官饗宴。</p>
+            </div>
+            <div class="footer-section">
+                <h4>快速連結</h4>
+                <ul>
+                    <li><a href="#products">所有商品</a></li>
+                    <li><a href="#story">關於我們</a></li>
+                    <li><a href="#" onclick="openAuthModal()">會員登入</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>聯絡資訊</h4>
+                <ul>
+                    <li>客服信箱：rick0960590177@gmail.com</li>
+                    <li>營業時間：週一至週五 09:00 - 18:00</li>
+                </ul>
+                <div class="social-links">
+                    <a href="#">FB</a>
+                    <a href="#">IG</a>
+                    <a href="#">LINE</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 HK 咖啡. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot UI -->
+    <button class="ai-chat-btn" id="aiChatBtn" onclick="toggleAiChat()">
+        <span style="font-size: 1.5rem;">✨</span>
+        <span class="ai-chat-btn-text">找咖啡?</span>
+    </button>
+
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-chat-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="ai-avatar">AI</div>
+                <div>
+                    <h3 style="font-size: 1.1rem; margin: 0;">AI 咖啡顧問</h3>
+                    <p style="font-size: 0.8rem; margin: 0; color: var(--primary);">線上中</p>
+                </div>
+            </div>
+            <button class="close-btn" onclick="toggleAiChat()" style="color: white;">&times;</button>
+        </div>
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <!-- Messages will be injected here -->
+        </div>
+        <form class="ai-chat-input-area" onsubmit="handleAiChatSubmit(event)">
+            <input type="text" id="aiChatInput" placeholder="描述您喜歡的風味或需求..." autocomplete="off" required>
+            <button type="submit" class="ai-send-btn">➤</button>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
