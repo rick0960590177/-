@@ -123,11 +123,34 @@
             訊息
         </div>
 
+        <!-- 簡潔直接的 Zalo 傳送確認彈窗 -->
+        <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+            <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="font-serif font-bold text-base text-ink">訂單已準備好 ✓</div>
+                    <button onclick="closeZaloModal()" class="p-1 text-muted hover:text-ink">✕</button>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">
+                    內容已自動複製！請直接點擊下方按鈕開啟 Zalo，長按「貼上」即可送出。
+                </p>
+                <pre id="zalo-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
+                <div class="flex flex-col gap-2 pt-1">
+                    <a id="zalo-direct-link" href="https://zalo.me/0839681380" target="_blank" rel="noopener noreferrer" onclick="closeZaloModal()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs text-center shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                        一鍵開啟 Zalo 傳送 (0839681380)
+                    </a>
+                    <button onclick="copyLastZaloMsg()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                        再複製一次文字
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <script>
         // --- 全域設定與狀態 ---
         const MY_ZALO_PHONE = '0839681380';
+        let lastZaloMsg = '';
         let currentLang = 'both'; // 'both' | 'zh' | 'vi'
         let currentPage = 'home';
 
@@ -147,7 +170,6 @@
         let activeBentoCategory = 'all';
         let bentoPickupTime = '12:00 - 12:30';
         let bentoNote = '';
-        let bentoCustomer = { name: '', phone: '', address: '' };
         const bentoCategories = [
             { id: 'all', zh: '全部', vi: 'Tất cả' },
             { id: 'signature', zh: '招牌便當', vi: 'Cơm đặc biệt' },
@@ -171,7 +193,6 @@
         // 2. 咖啡購物狀態 — Viebucks Coffee Roasters 批發報價單 (預設數量皆為 0)
         let activeCoffeeCategory = 'bean';
         let coffeeDelivery = 'pickup'; // 'pickup' | 'delivery'
-        let coffeeCustomer = { name: '', phone: '', address: '' };
         const coffeeCategories = [
             { id: 'bean', zh: '精品熟豆 (1kg)', vi: 'Hạt rang (1kg)' },
             { id: 'steep', zh: '浸泡式 (10g)', vi: 'Túi lọc ngâm (10g)' },
@@ -238,10 +259,9 @@
             setTimeout(() => toast.classList.add('opacity-0'), 2400);
         }
 
-        // 複製內容並開啟 Zalo（同時帶入 ?text= 參數作為自動填入嘗試）
-        function sendToZalo(message) {
+        function copyText(text) {
             const textarea = document.createElement('textarea');
-            textarea.value = message;
+            textarea.value = text;
             textarea.style.position = 'fixed';
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
@@ -250,12 +270,24 @@
                 document.execCommand('copy');
             } catch (e) {}
             document.body.removeChild(textarea);
+        }
 
-            const encoded = encodeURIComponent(message);
-            showToast('已複製內容，正在開啟 Zalo 並嘗試自動帶入...');
-            setTimeout(() => {
-                window.open(`https://zalo.me/${MY_ZALO_PHONE}?text=${encoded}`, '_blank', 'noopener,noreferrer');
-            }, 450);
+        // 簡單直接的傳送確認彈窗
+        function sendToZalo(message) {
+            lastZaloMsg = message;
+            copyText(message);
+            document.getElementById('zalo-preview').textContent = message;
+            document.getElementById('zalo-direct-link').href = `https://zalo.me/${MY_ZALO_PHONE}`;
+            document.getElementById('zalo-modal').classList.remove('hidden');
+        }
+
+        function closeZaloModal() {
+            document.getElementById('zalo-modal').classList.add('hidden');
+        }
+
+        function copyLastZaloMsg() {
+            copyText(lastZaloMsg);
+            showToast('已重新複製文字');
         }
 
         function cycleLang() {
@@ -617,7 +649,7 @@
                                 <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
                             </div>
                             <button onclick="submitCartToZalo()" class="w-full mt-1 py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
-                                ${t('一鍵送出合併訂單至 Zalo', 'Gửi đơn gộp qua Zalo')}
+                                ${t('送出訂單至 Zalo', 'Gửi đơn qua Zalo')}
                             </button>
                         </div>
                     `}
@@ -650,21 +682,21 @@
             const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
             const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
 
-            let msg = `【合併訂購單】\n`;
+            let msg = `【訂購單】\n`;
             if (pickedBento.length > 0) {
-                msg += `\n🍱 便當預約 (${bentoPickupTime})\n`;
-                msg += pickedBento.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
+                msg += `🍱 便當 (${bentoPickupTime})\n`;
+                msg += pickedBento.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n');
                 if (bentoNote) msg += `\n備註：${bentoNote}`;
-                msg += `\n便當小計：${formatVND(bentoSubtotal)} đ\n`;
+                msg += `\n`;
             }
             if (pickedCoffee.length > 0) {
-                msg += `\n☕ Viebucks 咖啡 (${coffeeDelivery === 'pickup' ? '到店自取' : '宅配寄送'})\n`;
-                msg += pickedCoffee.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
-                msg += `\n咖啡小計：${formatVND(coffeeSubtotal)} đ`;
-                msg += `\n運費：${shippingFee === 0 ? '免運' : formatVND(shippingFee) + ' đ'}\n`;
+                msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n`;
+                msg += pickedCoffee.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n');
+                if (shippingFee > 0) msg += `\n運費：${formatVND(shippingFee)}`;
+                msg += `\n`;
             }
-            msg += `\n---\n總計：${formatVND(bentoSubtotal + coffeeSubtotal + shippingFee)} đ`;
-            msg += `\n訂購人：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
+            msg += `總計：${formatVND(bentoSubtotal + coffeeSubtotal + shippingFee)} đ\n`;
+            msg += `姓名：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
             sendToZalo(msg);
         }
 
@@ -728,7 +760,7 @@
             }
             const record = { ...tradeForm, date: new Date().toLocaleString('zh-TW') };
             tradeHistory.unshift(record);
-            const msg = `【貿易諮詢需求】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'}\n條件：${record.incoterm}\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
+            const msg = `【貿易諮詢】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'} (${record.incoterm})\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
             tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
             tradeTab = 'history';
             renderPage('trade');
@@ -795,7 +827,7 @@
             }
             const record = { ...outsourceForm, date: new Date().toLocaleString('zh-TW') };
             outsourceHistory.unshift(record);
-            const msg = `【發包諮詢需求】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
+            const msg = `【發包諮詢】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
             outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
             outsourceTab = 'history';
             renderPage('outsource');
