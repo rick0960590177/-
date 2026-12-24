@@ -1,3 +1,7 @@
+已將狀態選單旗標、批次鎖定（batchBusy）與 data-id 事件委派整併進完整版 solo_ops_admin.html：
+ * 狀態選單旗標（editingStatusId）：移除原本容易因切分頁或重繪而卡死的 onfocus / onblur 改動 mutationCount 寫法，改由記錄 editingStatusId 並在 change、失焦或重繪前安全清除；自動同步時若正在改狀態會略過覆蓋。
+ * 批次鎖定（batchBusy）：batchUpdateStatus() 與 batchDelete() 改用獨立的 batchBusy 旗標擋住 loadFromGoogleSheet(true)，並在 finally 確實解除，避免計數器提早歸零。
+ * data-id 事件委派：列表上的勾選框、狀態下拉選單與「查看詳情」按鈕不再把 ID 拼進內聯字串，改為 data-id 搭配 #records-list 的委派監聽，並加上自訂日期區間起迄日防呆提示。
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -61,7 +65,7 @@
             <div class="text-center space-y-1">
                 <div class="text-2xl">🔐</div>
                 <h2 class="font-serif font-bold text-lg text-ink">後台管理驗證</h2>
-                <p id="pin-subtitle" class="text-xs text-muted">請輸入 4–6 位數管理員 PIN 碼（預設：1380）</p>
+                <p id="pin-subtitle" class="text-xs text-muted">請輸入 4–8 位數管理員 PIN 碼（預設：1380）</p>
             </div>
             <input id="pin-input" type="password" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter') verifyPin()" placeholder="輸入 PIN 碼" class="w-full text-center tracking-[0.35em] text-lg font-bold bg-washi border border-sand rounded-xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-matcha">
             <div id="pin-error" class="hidden text-xs text-rose-700 text-center">PIN 碼錯誤，請再試一次。</div>
@@ -310,9 +314,12 @@
         let activeRecordId = null;
         let selectedIds = new Set();
         let records = [];
-        let isMutating = false;
+        let mutationCount = 0;
+        let batchBusy = false;
+        let editingStatusId = null;
         let soundEnabled = true;
         let retryCount = 0;
+        let lastInvalidDateRangeNotice = '';
 
         const typeMeta = {
             order: { label: '便當／咖啡訂單', short: '訂單', icon: '🍱☕', badgeCls: 'bg-oat text-matchaDark border-sand' },
@@ -326,6 +333,27 @@
             completed: { label: '已完成', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
             cancelled: { label: '已取消', cls: 'bg-stone-100 text-stone-500 border-stone-200' }
         };
+
+        function getTypeMeta(type) {
+            return typeMeta[type] || typeMeta.order;
+        }
+
+        function getStatusMeta(status) {
+            return statusMeta[status] || statusMeta.pending;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSyncBlocked() {
+            return batchBusy || mutationCount > 0 || Boolean(editingStatusId);
+        }
 
         // --- PIN 鎖 ---
         function getStoredPin() {
@@ -364,6 +392,7 @@
         }
 
         function lockAdmin() {
+            editingStatusId = null;
             sessionStorage.removeItem(PIN_SESSION_KEY);
             document.getElementById('pin-input').value = '';
             document.getElementById('pin-lock-screen').classList.remove('hidden');
@@ -445,7 +474,7 @@
 
         // --- Google Sheets 同步 ---
         async function loadFromGoogleSheet(silent = false) {
-            if (isMutating && silent) return;
+            if (isSyncBlocked() && silent) return;
             const statusEl = document.getElementById('sync-status');
             if (!GAS_API_URL) {
                 setConnStatus('err', '單機模式');
@@ -470,6 +499,11 @@
                     const newOnes = data.records.filter(r => !prevIds.has(r.id));
                     records = data.records;
                     retryCount = 0;
+
+                    const validIds = new Set(records.map(r => r.id));
+                    selectedIds.forEach(id => {
+                        if (!validIds.has(id)) selectedIds.delete(id);
+                    });
 
                     const now = new Date();
                     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -497,7 +531,7 @@
 
         async function postToGoogleSheet(payload) {
             if (!GAS_API_URL) return;
-            isMutating = true;
+            mutationCount += 1;
             setConnStatus('sync', '寫入中');
             try {
                 await fetch(GAS_API_URL, {
@@ -510,7 +544,9 @@
             } catch (err) {
                 setConnStatus('err', '寫入異常');
             } finally {
-                setTimeout(() => { isMutating = false; }, 1200);
+                setTimeout(() => {
+                    mutationCount = Math.max(0, mutationCount - 1);
+                }, 1500);
             }
         }
 
@@ -525,8 +561,18 @@
             const now = new Date();
             const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const fromVal = document.getElementById('date-from')?.value;
-            const toVal = document.getElementById('date-to')?.value;
+            const fromVal = document.getElementById('date-from')?.value || '';
+            const toVal = document.getElementById('date-to')?.value || '';
+
+            if (salesPeriod === 'custom' && fromVal && toVal && fromVal > toVal) {
+                const pairKey = `${fromVal}_${toVal}`;
+                if (lastInvalidDateRangeNotice !== pairKey) {
+                    lastInvalidDateRangeNotice = pairKey;
+                    showToast('起始日期不可晚於結束日期');
+                }
+                return [];
+            }
+            lastInvalidDateRangeNotice = '';
 
             return records.filter(r => {
                 if (r.type !== 'order' || r.status === 'cancelled') return false;
@@ -572,9 +618,9 @@
                 { label: '平均客單價', value: `${formatVND(avgOrder)} đ`, sub: '每筆有效訂單均價' },
             ].map(m => `
                 <div class="bg-washi border border-sand rounded-xl p-3">
-                    <div class="text-[11px] text-muted">${m.label}</div>
-                    <div class="font-serif font-bold text-base sm:text-lg text-ink mt-1 truncate">${m.value}</div>
-                    <div class="text-[10px] text-muted mt-0.5">${m.sub}</div>
+                    <div class="text-[11px] text-muted">${escapeHtml(m.label)}</div>
+                    <div class="font-serif font-bold text-base sm:text-lg text-ink mt-1 truncate">${escapeHtml(m.value)}</div>
+                    <div class="text-[10px] text-muted mt-0.5">${escapeHtml(m.sub)}</div>
                 </div>
             `).join('');
 
@@ -610,9 +656,9 @@
                 { label: '全部紀錄數', value: `${records.length} 筆`, sub: '即時統計' },
             ].map(s => `
                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
-                    <div class="text-[11px] text-muted">${s.label}</div>
-                    <div class="font-serif font-bold text-lg sm:text-xl text-ink mt-1 truncate">${s.value}</div>
-                    <div class="text-[10px] text-matcha mt-1">${s.sub}</div>
+                    <div class="text-[11px] text-muted">${escapeHtml(s.label)}</div>
+                    <div class="font-serif font-bold text-lg sm:text-xl text-ink mt-1 truncate">${escapeHtml(s.value)}</div>
+                    <div class="text-[10px] text-matcha mt-1">${escapeHtml(s.sub)}</div>
                 </div>
             `).join('');
 
@@ -637,17 +683,24 @@
                 if (statusFilter !== 'all' && r.status !== statusFilter) return false;
                 if (!q) return true;
                 return (
-                    String(r.id).toLowerCase().includes(q) ||
-                    String(r.customer).toLowerCase().includes(q) ||
-                    String(r.phone).toLowerCase().includes(q) ||
-                    String(r.summary).toLowerCase().includes(q)
+                    String(r.id || '').toLowerCase().includes(q) ||
+                    String(r.customer || '').toLowerCase().includes(q) ||
+                    String(r.phone || '').toLowerCase().includes(q) ||
+                    String(r.summary || '').toLowerCase().includes(q)
                 );
             });
+        }
+
+        function syncSelectAllCheckbox(filtered) {
+            const cb = document.getElementById('select-all-checkbox');
+            if (!cb) return;
+            cb.checked = filtered.length > 0 && filtered.every(r => selectedIds.has(r.id));
         }
 
         function toggleSelect(id, checked) {
             if (checked) selectedIds.add(id);
             else selectedIds.delete(id);
+            syncSelectAllCheckbox(getFilteredRecords());
             updateBatchBar();
         }
 
@@ -666,35 +719,87 @@
 
         async function batchUpdateStatus(newStatus) {
             const ids = Array.from(selectedIds);
-            if (ids.length === 0) return;
-            for (const id of ids) {
-                const target = records.find(r => r.id === id);
-                if (target) target.status = newStatus;
-                await postToGoogleSheet({ action: 'updateStatus', id, status: newStatus });
+            if (ids.length === 0 || batchBusy) return;
+            batchBusy = true;
+            try {
+                for (const id of ids) {
+                    const target = records.find(r => r.id === id);
+                    if (target) target.status = newStatus;
+                    await postToGoogleSheet({ action: 'updateStatus', id, status: newStatus });
+                }
+                selectedIds.clear();
+                renderStats();
+                renderList();
+                showToast(`已批次更新 ${ids.length} 筆狀態`);
+            } finally {
+                batchBusy = false;
             }
-            selectedIds.clear();
-            renderStats();
-            renderList();
-            showToast(`已批次更新 ${ids.length} 筆狀態`);
         }
 
         async function batchDelete() {
             const ids = Array.from(selectedIds);
-            if (ids.length === 0) return;
+            if (ids.length === 0 || batchBusy) return;
             if (!confirm(`確定要刪除已勾選的 ${ids.length} 筆紀錄嗎？`)) return;
-            records = records.filter(r => !selectedIds.has(r.id));
-            for (const id of ids) {
-                await postToGoogleSheet({ action: 'delete', id });
+            const idSet = new Set(ids);
+            batchBusy = true;
+            try {
+                records = records.filter(r => !idSet.has(r.id));
+                for (const id of ids) {
+                    await postToGoogleSheet({ action: 'delete', id });
+                }
+                selectedIds.clear();
+                renderStats();
+                renderList();
+                showToast(`已批次刪除 ${ids.length} 筆紀錄`);
+            } finally {
+                batchBusy = false;
             }
-            selectedIds.clear();
-            renderStats();
-            renderList();
-            showToast(`已批次刪除 ${ids.length} 筆紀錄`);
+        }
+
+        function bindRecordListEvents() {
+            const container = document.getElementById('records-list');
+            if (!container || container.dataset.bound === '1') return;
+            container.dataset.bound = '1';
+
+            container.addEventListener('change', (event) => {
+                const target = event.target;
+                const id = target?.dataset?.id;
+                if (!id) return;
+
+                if (target.matches('.record-select-checkbox')) {
+                    toggleSelect(id, target.checked);
+                } else if (target.matches('.record-status-select')) {
+                    editingStatusId = null;
+                    updateStatus(id, target.value);
+                }
+            });
+
+            container.addEventListener('focusin', (event) => {
+                const target = event.target;
+                if (target?.matches?.('.record-status-select') && target.dataset.id) {
+                    editingStatusId = target.dataset.id;
+                }
+            });
+
+            container.addEventListener('focusout', (event) => {
+                const target = event.target;
+                if (target?.matches?.('.record-status-select') && target.dataset.id === editingStatusId) {
+                    editingStatusId = null;
+                }
+            });
+
+            container.addEventListener('click', (event) => {
+                const btn = event.target.closest('.record-detail-btn');
+                const id = btn?.dataset?.id;
+                if (id) openDetailModal(id);
+            });
         }
 
         function renderList() {
             const filtered = getFilteredRecords();
             const container = document.getElementById('records-list');
+            editingStatusId = null;
+            syncSelectAllCheckbox(filtered);
             updateBatchBar();
 
             if (filtered.length === 0) {
@@ -703,20 +808,26 @@
             }
 
             container.innerHTML = filtered.map(r => {
-                const meta = typeMeta[r.type] || typeMeta.order;
-                const st = statusMeta[r.status] || statusMeta.pending;
+                const meta = getTypeMeta(r.type);
+                const st = getStatusMeta(r.status);
                 const checked = selectedIds.has(r.id) ? 'checked' : '';
                 const cleanPhone = String(r.phone || '').replace(/[^0-9+]/g, '');
+                const safeId = escapeHtml(r.id);
+                const safeCustomer = escapeHtml(r.customer);
+                const safePhone = escapeHtml(r.phone);
+                const safeSummary = escapeHtml(r.summary);
+                const safeCreatedAt = escapeHtml(r.createdAt);
+
                 return `
                     <article class="fade-in bg-[#fffdf9] border border-sand rounded-2xl p-4 shadow-[0_2px_8px_rgba(63,58,52,0.03)] hover:border-matcha/50 transition space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <input type="checkbox" ${checked} onchange="toggleSelect('${r.id}', this.checked)" class="rounded border-sand cursor-pointer">
-                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border ${meta.badgeCls}">${meta.icon} ${meta.short}</span>
-                                <span class="text-[11px] font-mono text-muted">${r.id}</span>
-                                <span class="text-[11px] text-muted hidden sm:inline">· ${r.createdAt}</span>
+                                <input type="checkbox" ${checked} data-id="${safeId}" class="record-select-checkbox rounded border-sand cursor-pointer">
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border ${meta.badgeCls}">${meta.icon} ${escapeHtml(meta.short)}</span>
+                                <span class="text-[11px] font-mono text-muted">${safeId}</span>
+                                <span class="text-[11px] text-muted hidden sm:inline">· ${safeCreatedAt}</span>
                             </div>
-                            <select onfocus="isMutating = true" onblur="isMutating = false" onchange="updateStatus('${r.id}', this.value)" class="text-[11px] font-medium px-2.5 py-1 rounded-full border focus:outline-none cursor-pointer ${st.cls}">
+                            <select data-id="${safeId}" class="record-status-select text-[11px] font-medium px-2.5 py-1 rounded-full border focus:outline-none cursor-pointer ${st.cls}">
                                 <option value="pending" ${r.status === 'pending' ? 'selected' : ''}>待處理</option>
                                 <option value="processing" ${r.status === 'processing' ? 'selected' : ''}>處理中</option>
                                 <option value="completed" ${r.status === 'completed' ? 'selected' : ''}>已完成</option>
@@ -727,18 +838,18 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="min-w-0 space-y-1">
                                 <div class="font-serif font-bold text-sm text-ink flex flex-wrap items-center gap-1.5">
-                                    <span>${r.customer}</span>
-                                    <span class="font-sans font-normal text-xs text-muted">${r.phone}</span>
+                                    <span>${safeCustomer}</span>
+                                    <span class="font-sans font-normal text-xs text-muted">${safePhone}</span>
                                     ${cleanPhone ? `
-                                        <a href="tel:${cleanPhone}" class="text-[10px] px-1.5 py-0.5 rounded bg-oat text-matchaDark font-sans font-normal hover:bg-sand">撥號</a>
-                                        <a href="https://zalo.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-1.5 py-0.5 rounded bg-oat text-ink font-sans font-normal hover:bg-sand">Zalo</a>
+                                        <a href="tel:${escapeHtml(cleanPhone)}" class="text-[10px] px-1.5 py-0.5 rounded bg-oat text-matchaDark font-sans font-normal hover:bg-sand">撥號</a>
+                                        <a href="https://zalo.me/${escapeHtml(cleanPhone)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-1.5 py-0.5 rounded bg-oat text-ink font-sans font-normal hover:bg-sand">Zalo</a>
                                     ` : ''}
                                 </div>
-                                <div class="text-xs text-ink/90 line-clamp-2">${r.summary}</div>
+                                <div class="text-xs text-ink/90 line-clamp-2">${safeSummary}</div>
                             </div>
                             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-sand/70">
                                 ${r.type === 'order' ? `<div class="font-serif font-bold text-sm text-matchaDark">${formatVND(r.amount)} đ</div>` : `<div class="text-[11px] text-muted">諮詢案件</div>`}
-                                <button onclick="openDetailModal('${r.id}')" class="px-3 py-1 rounded-lg bg-oat border border-sand text-[11px] font-medium text-ink hover:bg-sand/60">查看詳情</button>
+                                <button type="button" data-id="${safeId}" class="record-detail-btn px-3 py-1 rounded-lg bg-oat border border-sand text-[11px] font-medium text-ink hover:bg-sand/60">查看詳情</button>
                             </div>
                         </div>
                     </article>
@@ -752,7 +863,7 @@
             target.status = newStatus;
             renderStats();
             renderList();
-            showToast(`已更新 ${id} 狀態為「${statusMeta[newStatus].label}」`);
+            showToast(`已更新 ${id} 狀態為「${getStatusMeta(newStatus).label}」`);
             await postToGoogleSheet({ action: 'updateStatus', id, status: newStatus });
         }
 
@@ -760,8 +871,8 @@
             const r = records.find(item => item.id === id);
             if (!r) return;
             activeRecordId = id;
-            const meta = typeMeta[r.type] || typeMeta.order;
-            const st = statusMeta[r.status] || statusMeta.pending;
+            const meta = getTypeMeta(r.type);
+            const st = getStatusMeta(r.status);
             const cleanPhone = String(r.phone || '').replace(/[^0-9+]/g, '');
 
             document.getElementById('modal-type-badge').textContent = `${meta.icon} ${meta.label} · ${st.label}`;
@@ -770,18 +881,18 @@
             document.getElementById('modal-zalo-link').href = cleanPhone ? `https://zalo.me/${cleanPhone}` : '#';
             document.getElementById('modal-body').innerHTML = `
                 <div class="bg-washi border border-sand rounded-xl p-3 space-y-1.5">
-                    <div><span class="text-muted">電話：</span>${r.phone}</div>
-                    <div><span class="text-muted">地點：</span>${r.address || '未填'}</div>
-                    <div><span class="text-muted">時間：</span>${r.createdAt}</div>
+                    <div><span class="text-muted">電話：</span>${escapeHtml(r.phone)}</div>
+                    <div><span class="text-muted">地點：</span>${escapeHtml(r.address || '未填')}</div>
+                    <div><span class="text-muted">時間：</span>${escapeHtml(r.createdAt)}</div>
                     ${r.type === 'order' ? `<div><span class="text-muted">金額：</span><b class="text-matchaDark">${formatVND(r.amount)} đ</b></div>` : ''}
                 </div>
                 <div>
                     <div class="text-muted mb-1">摘要內容</div>
-                    <div class="font-medium">${r.summary}</div>
+                    <div class="font-medium">${escapeHtml(r.summary)}</div>
                 </div>
                 <div>
                     <div class="text-muted mb-1">詳細說明 / 備註</div>
-                    <pre class="whitespace-pre-wrap font-sans bg-oat/60 border border-sand rounded-xl p-3 text-[11px]">${r.detail || '無'}</pre>
+                    <pre class="whitespace-pre-wrap font-sans bg-oat/60 border border-sand rounded-xl p-3 text-[11px]">${escapeHtml(r.detail || '無')}</pre>
                 </div>
             `;
             document.getElementById('detail-modal').classList.remove('hidden');
@@ -795,12 +906,16 @@
         function copyRecordToZalo(id) {
             const r = records.find(item => item.id === id);
             if (!r) return;
-            const text = `[${r.id}] ${typeMeta[r.type].label}\n客戶：${r.customer} (${r.phone})\n內容：${r.summary}\n${r.type === 'order' ? `金額：${formatVND(r.amount)} đ\n` : ''}狀態：${statusMeta[r.status].label}\n備註：${r.detail || '無'}`;
+            const meta = getTypeMeta(r.type);
+            const st = getStatusMeta(r.status);
+            const text = `[${r.id}] ${meta.label}\n客戶：${r.customer} (${r.phone})\n內容：${r.summary}\n${r.type === 'order' ? `金額：${formatVND(r.amount)} đ\n` : ''}狀態：${st.label}\n備註：${r.detail || '無'}`;
             copyText(text);
             showToast('已複製該筆摘要文字');
         }
 
         async function deleteRecord(id) {
+            if (!id) return;
+            if (!confirm(`確定要刪除 ${id} 嗎？`)) return;
             records = records.filter(item => item.id !== id);
             selectedIds.delete(id);
             closeDetailModal();
@@ -877,7 +992,7 @@
                 const split = extractAmounts(r);
                 return [
                     r.id,
-                    typeMeta[r.type]?.label || r.type,
+                    getTypeMeta(r.type).label,
                     r.customer,
                     r.phone,
                     r.address || '',
@@ -885,7 +1000,7 @@
                     r.type === 'order' ? split.bento : 0,
                     r.type === 'order' ? split.coffee : 0,
                     r.type === 'order' ? (Number(r.amount) || 0) : 0,
-                    statusMeta[r.status]?.label || r.status,
+                    getStatusMeta(r.status).label,
                     r.createdAt || ''
                 ];
             });
@@ -907,12 +1022,22 @@
             const totalRevenue = records.filter(r => r.type === 'order' && r.status !== 'cancelled').reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
             const pendingCount = records.filter(r => r.status === 'pending').length;
             const report = `【後台營運摘要】\n訂單總數：${totalOrders} 筆\n有效金額：${formatVND(totalRevenue)} đ\n待處理總數：${pendingCount} 筆\n\n` +
-                records.map(r => `• [${r.id}] ${typeMeta[r.type].short} | ${r.customer} | ${statusMeta[r.status].label}${r.type === 'order' ? ` | ${formatVND(r.amount)} đ` : ''}`).join('\n');
+                records.map(r => {
+                    const meta = getTypeMeta(r.type);
+                    const st = getStatusMeta(r.status);
+                    return `• [${r.id}] ${meta.short} | ${r.customer} | ${st.label}${r.type === 'order' ? ` | ${formatVND(r.amount)} đ` : ''}`;
+                }).join('\n');
             copyText(report);
             showToast('已複製今日營運報表');
         }
 
         window.onload = function () {
+            bindRecordListEvents();
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) editingStatusId = null;
+            });
+
             if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
                 document.getElementById('pin-lock-screen').classList.add('hidden');
                 loadFromGoogleSheet(false);
@@ -925,7 +1050,7 @@
                 const locked = !document.getElementById('pin-lock-screen').classList.contains('hidden');
                 const detailOpen = !document.getElementById('detail-modal').classList.contains('hidden');
                 const addOpen = !document.getElementById('add-modal').classList.contains('hidden');
-                if (!locked && !isMutating && !document.hidden && !detailOpen && !addOpen) {
+                if (!locked && !isSyncBlocked() && !document.hidden && !detailOpen && !addOpen) {
                     loadFromGoogleSheet(true);
                 }
             }, 15000);
@@ -933,3 +1058,4 @@
     </script>
 </body>
 </html>
+
