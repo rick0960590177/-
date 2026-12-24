@@ -1,7 +1,3 @@
-已將狀態選單旗標、批次鎖定（batchBusy）與 data-id 事件委派整併進完整版 solo_ops_admin.html：
- * 狀態選單旗標（editingStatusId）：移除原本容易因切分頁或重繪而卡死的 onfocus / onblur 改動 mutationCount 寫法，改由記錄 editingStatusId 並在 change、失焦或重繪前安全清除；自動同步時若正在改狀態會略過覆蓋。
- * 批次鎖定（batchBusy）：batchUpdateStatus() 與 batchDelete() 改用獨立的 batchBusy 旗標擋住 loadFromGoogleSheet(true)，並在 finally 確實解除，避免計數器提早歸零。
- * data-id 事件委派：列表上的勾選框、狀態下拉選單與「查看詳情」按鈕不再把 ID 拼進內聯字串，改為 data-id 搭配 #records-list 的委派監聽，並加上自訂日期區間起迄日防呆提示。
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
