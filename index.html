@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>個人公司營運系統 | Solo Ops App</title>
+    <title>個人營運系統 | 便當・咖啡・貿易・發包</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Noto Serif TC & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -19,14 +19,14 @@
                         serif: ['Noto Serif TC', 'serif'],
                     },
                     colors: {
-                        brand: {
-                            dark: '#3f3a34',      /* 炭墨灰 */
-                            DEFAULT: '#6b7b66',   /* 抹茶/鼠尾草綠 */
-                            light: '#efe9de',     /* 燕麥麻色 */
-                            mint: '#dcd5c7',      /* 暖灰米 */
-                            amber: '#c48f65',     /* 陶土琥珀 */
-                            cream: '#faf7f2',     /* 溫潤和紙白 */
-                        }
+                        washi: '#f7f3ec',
+                        oat: '#efe9de',
+                        ink: '#3f3a34',
+                        muted: '#7a7267',
+                        matcha: '#6b7b66',
+                        matchaDark: '#4f5d4b',
+                        clay: '#b87d63',
+                        sand: '#e5ddd0',
                     }
                 }
             }
@@ -34,14 +34,19 @@
     </script>
     <style>
         body {
-            background-color: #f7f3ec;
+            background-color: #e8e2d5;
+            background-image: radial-gradient(#d5ccb9 1px, transparent 1px);
+            background-size: 20px 20px;
             -webkit-tap-highlight-color: transparent;
+        }
+        .phone-shadow {
+            box-shadow: 0 30px 60px -15px rgba(63, 58, 52, 0.28);
         }
         .fade-in {
             animation: fadeIn 0.25s ease-out;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .no-scrollbar::-webkit-scrollbar {
@@ -53,167 +58,163 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#e8e1d5] text-brand-dark flex items-center justify-center p-4 sm:p-6">
+<body class="min-h-screen flex items-center justify-center p-4 text-ink">
 
-    <!-- 手機模擬器外框（圓角黑框與頂部瀏海） -->
-    <main class="w-full max-w-[400px] h-[780px] bg-slate-900 rounded-[44px] p-3 shadow-2xl border-[4px] border-slate-700 flex flex-col relative">
+    <!-- 手機模擬器外框 -->
+    <main class="w-full max-w-[400px] h-[800px] max-h-[94vh] bg-[#2a2724] rounded-[46px] p-3 phone-shadow border-[4px] border-[#45403b] flex flex-col relative">
         <!-- 頂部瀏海 -->
-        <div class="w-28 h-5 bg-slate-900 rounded-b-2xl absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center">
-            <div class="w-12 h-1.5 bg-slate-700 rounded-full"></div>
+        <div class="w-28 h-5 bg-[#2a2724] rounded-b-2xl absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center">
+            <div class="w-12 h-1.5 bg-[#45403b] rounded-full"></div>
         </div>
 
         <!-- App 螢幕內容區 -->
-        <div class="flex-1 bg-[#f7f3ec] rounded-[34px] overflow-hidden flex flex-col relative">
-            <!-- 頂部導覽列 -->
-            <header class="bg-[#faf7f2] text-brand-dark pt-7 pb-3.5 px-5 flex items-center justify-between shrink-0 z-20 border-b border-[#e5dfd3]">
-                <div class="flex items-center gap-2.5">
-                    <button id="back-btn" onclick="navigate('home')" class="hidden p-1.5 -ml-1.5 rounded-full hover:bg-[#efe9de] active:scale-95 transition text-brand-dark" aria-label="返回">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="flex-1 bg-washi rounded-[34px] overflow-hidden flex flex-col relative border border-sand">
+
+            <!-- App 頂部導覽列 -->
+            <header class="bg-washi/95 backdrop-blur border-b border-sand pt-8 pb-3 px-4 flex items-center justify-between shrink-0 z-20">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="back-btn" onclick="navigate('home')" class="hidden p-1.5 -ml-1.5 rounded-full text-ink hover:bg-oat active:scale-95 transition" aria-label="返回">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                         </svg>
                     </button>
-                    <div>
-                        <h2 id="header-title" class="font-serif font-semibold text-base tracking-wide leading-tight">首頁 · Trang chủ</h2>
-                        <p id="header-subtitle" class="text-[10px] text-[#8a8175] tracking-wider mt-0.5">便當 · 咖啡 · 貿易 · 發包</p>
+                    <div class="min-w-0">
+                        <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁 · Trang chủ</h1>
+                        <p id="header-subtitle" class="text-[11px] text-muted truncate">日常選物與商務諮詢</p>
                     </div>
                 </div>
-                <button onclick="cycleLang()" class="px-2.5 py-1 rounded-full border border-[#d6cfc2] bg-[#f7f3ec] hover:bg-[#efe9de] text-[10px] font-medium text-brand-dark tracking-wider transition">
+                <button onclick="cycleLang()" class="shrink-0 px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
                     中 / VI
                 </button>
             </header>
 
-            <!-- 動態內容容器 -->
-            <div id="app-content" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-6"></div>
+            <!-- 頁面動態內容區 -->
+            <div id="app-content" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24">
+                <!-- 由 JS 動態渲染 -->
+            </div>
 
-            <!-- 底部 5 鍵快捷導覽列 -->
-            <nav class="bg-[#faf7f2] border-t border-[#e5dfd3] px-2 py-2.5 flex items-center justify-around shrink-0 z-20 w-full">
-                <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-1 text-brand-dark font-medium p-1">
-                    <span class="text-sm leading-none">🏠</span>
-                    <span id="nav-home" class="text-[10px]">首頁</span>
+            <!-- 底部快捷導覽列 -->
+            <nav class="bg-washi/95 backdrop-blur border-t border-sand px-2 py-2 flex items-center justify-around shrink-0 z-20">
+                <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="text-[10px]" data-i18n="nav_home">首頁</span>
                 </button>
-                <button onclick="navigate('bento')" data-nav="bento" class="nav-item flex flex-col items-center gap-1 text-slate-400 p-1">
-                    <span class="text-sm leading-none">🍱</span>
-                    <span id="nav-bento" class="text-[10px]">便當</span>
+                <button onclick="navigate('bento')" data-nav="bento" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+                    <span class="text-lg leading-none">🍱</span>
+                    <span class="text-[10px]" data-i18n="nav_bento">便當</span>
                 </button>
-                <button onclick="navigate('coffee')" data-nav="coffee" class="nav-item flex flex-col items-center gap-1 text-slate-400 p-1">
-                    <span class="text-sm leading-none">☕</span>
-                    <span id="nav-coffee" class="text-[10px]">咖啡</span>
+                <button onclick="navigate('coffee')" data-nav="coffee" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+                    <span class="text-lg leading-none">☕</span>
+                    <span class="text-[10px]" data-i18n="nav_coffee">咖啡</span>
                 </button>
-                <button onclick="navigate('trade')" data-nav="trade" class="nav-item flex flex-col items-center gap-1 text-slate-400 p-1">
-                    <span class="text-sm leading-none">🌐</span>
-                    <span id="nav-trade" class="text-[10px]">貿易</span>
+                <button onclick="navigate('trade')" data-nav="trade" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+                    <span class="text-lg leading-none">🌐</span>
+                    <span class="text-[10px]" data-i18n="nav_trade">貿易</span>
                 </button>
-                <button onclick="navigate('outsource')" data-nav="outsource" class="nav-item flex flex-col items-center gap-1 text-slate-400 p-1">
-                    <span class="text-sm leading-none">🤝</span>
-                    <span id="nav-outsource" class="text-[10px]">發包</span>
+                <button onclick="navigate('outsource')" data-nav="outsource" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+                    <span class="text-lg leading-none">🤝</span>
+                    <span class="text-[10px]" data-i18n="nav_outsource">發包</span>
                 </button>
             </nav>
 
-            <!-- 內建 Toast 訊息框 -->
-            <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 bg-brand-dark text-[#faf7f2] text-xs font-medium px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap">
+            <!-- 內建 Toast 訊息框 (固定於手機螢幕內) -->
+            <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap max-w-[90%] truncate">
                 訊息
             </div>
+
         </div>
     </main>
 
     <script>
-        // --- 全域狀態 ---
+        // --- 全域設定與狀態 ---
+        const MY_ZALO_PHONE = '0839681380';
         let currentLang = 'both'; // 'both' | 'zh' | 'vi'
         let currentPage = 'home';
 
-        // 1. 便當預約狀態
+        const navLabels = {
+            nav_home: { zh: '首頁', vi: 'Trang chủ' },
+            nav_bento: { zh: '便當', vi: 'Cơm' },
+            nav_coffee: { zh: '咖啡', vi: 'Cà phê' },
+            nav_trade: { zh: '貿易', vi: 'TM' },
+            nav_outsource: { zh: '發包', vi: 'Thuê ngoài' },
+        };
+
+        // 1. 便當預約狀態 (預設數量皆為 0)
         let activeBentoCategory = 'all';
-        let bentoNote = '';
         let bentoPickupTime = '12:00 - 12:30';
+        let bentoNote = '';
         let bentoCustomer = { name: '', phone: '', address: '' };
-        const bentoOrders = [];
         const bentoCategories = [
             { id: 'all', zh: '全部', vi: 'Tất cả' },
             { id: 'signature', zh: '招牌便當', vi: 'Cơm đặc biệt' },
             { id: 'healthy', zh: '低卡健康', vi: 'Eat Clean' },
             { id: 'drink', zh: '飲品配菜', vi: 'Đồ uống & Thêm' },
         ];
-        const bentoItems = [
+        let bentoItems = [
             { id: 'b1', cat: 'signature', zh: '招牌香滷排骨飯', vi: 'Cơm sườn kho', price: 65000, qty: 0, tag: '熱銷' },
             { id: 'b2', cat: 'signature', zh: '古早味雞腿便當', vi: 'Cơm đùi gà chiên', price: 75000, qty: 0, tag: '推薦' },
-            { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Cơm thịt heo xào hành', price: 70000, qty: 0, tag: '新上市' },
-            { id: 'b8', cat: 'signature', zh: '紅燒牛腩', vi: 'Cơm bò kho', price: 90000, qty: 0, tag: '推薦' },
-            { id: 'b9', cat: 'signature', zh: '古早味控肉', vi: 'Cơm thịt kho tàu', price: 75000, qty: 0, tag: '經典' },
-            { id: 'b10', cat: 'signature', zh: '蔥爆牛肉', vi: 'Cơm bò xào hành', price: 85000, qty: 0, tag: '熱銷' },
-            { id: 'b11', cat: 'signature', zh: '梅花叉燒', vi: 'Cơm xá xíu', price: 75000, qty: 0, tag: '新上市' },
+            { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 70000, qty: 0, tag: '人氣' },
+            { id: 'b8', cat: 'signature', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 85000, qty: 0, tag: '招牌' },
+            { id: 'b9', cat: 'signature', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 75000, qty: 0, tag: '推薦' },
+            { id: 'b10', cat: 'signature', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 85000, qty: 0, tag: '人氣' },
+            { id: 'b11', cat: 'signature', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, tag: '熱銷' },
             { id: 'b3', cat: 'healthy', zh: '炙燒雞胸紫米餐', vi: 'Cơm gạo lứt ức gà', price: 85000, qty: 0, tag: '低卡' },
             { id: 'b4', cat: 'healthy', zh: '香煎鮭魚時蔬飯', vi: 'Cơm cá hồi rau củ', price: 115000, qty: 0, tag: '高蛋白' },
             { id: 'b5', cat: 'drink', zh: '無糖冷泡高山茶', vi: 'Trà ô long lạnh', price: 25000, qty: 0, tag: '' },
             { id: 'b6', cat: 'drink', zh: '單點溏心蛋', vi: 'Trứng lòng đào', price: 15000, qty: 0, tag: '' },
         ];
 
-        // 2. 咖啡購物狀態 (Viebucks Coffee Roasters 批發報價單整合)
-        let activeCoffeeCategory = 'all';
-        let coffeeDelivery = 'store'; // 'store' | 'ship'
+        // 2. 咖啡購物狀態 — Viebucks Coffee Roasters 批發報價單 (預設數量皆為 0)
+        let activeCoffeeCategory = 'bean';
+        let coffeeDelivery = 'pickup'; // 'pickup' | 'delivery'
         let coffeeCustomer = { name: '', phone: '', address: '' };
         const coffeeCategories = [
-            { id: 'all', zh: '全部', vi: 'Tất cả' },
-            { id: 'beans', zh: '熟豆 (1kg)', vi: 'Hạt rang' },
-            { id: 'steep', zh: '浸泡包 (10g)', vi: 'Túi lọc ngâm' },
-            { id: 'drip', zh: '濾掛包 (12g)', vi: 'Phin giấy' },
+            { id: 'bean', zh: '精品熟豆 (1kg)', vi: 'Hạt rang (1kg)' },
+            { id: 'steep', zh: '浸泡式 (10g)', vi: 'Túi lọc ngâm (10g)' },
+            { id: 'drip', zh: '濾掛耳 (12g)', vi: 'Phin giấy (12g)' },
         ];
-        const coffeeItems = [
-            // I. 熟豆 (VND/kg - 小量批發價 1-50kg)
-            { id: 'vb_b1', cat: 'beans', zh: '100% Robusta S16 日曬', vi: '100% Robusta S16 Natural', price: 175000, qty: 0, note: '1kg裝 · 中量168k / 大量162k' },
-            { id: 'vb_b2', cat: 'beans', zh: '100% Robusta S16 色選拋光', vi: '100% Robusta S16 Clean', price: 188000, qty: 0, note: '1kg裝 · 中量181k / 大量174k' },
-            { id: 'vb_b3', cat: 'beans', zh: '100% Robusta S16 蜜處理/水洗', vi: '100% Robusta S16 Honey/Washed', price: 217000, qty: 0, note: '1kg裝 · 中量208k / 大量200k' },
-            { id: 'vb_b4', cat: 'beans', zh: '經典配方 90R:10A', vi: 'Phối trộn Cổ điển 90R:10A', price: 197000, qty: 0, note: '1kg裝 · 中量189k / 大量182k' },
-            { id: 'vb_b5', cat: 'beans', zh: '商業義式 80R:20A', vi: 'Espresso Thương mại 80R:20A', price: 218000, qty: 0, note: '1kg裝 · 中量210k / 大量202k' },
-            { id: 'vb_b6', cat: 'beans', zh: '均衡配方 70R:30A', vi: 'Phối trộn Cân bằng 70R:30A', price: 240000, qty: 0, note: '1kg裝 · 中量230k / 大量222k' },
-            { id: 'vb_b7', cat: 'beans', zh: '高階商業 50R:50A', vi: 'Thương mại Cao cấp 50R:50A', price: 283000, qty: 0, note: '1kg裝 · 中量272k / 大量262k' },
-            { id: 'vb_b8', cat: 'beans', zh: '花果香氣 30R:70A', vi: 'Thiên Hương Thơm 30R:70A', price: 327000, qty: 0, note: '1kg裝 · 中量314k / 大量302k' },
-            { id: 'vb_b9', cat: 'beans', zh: '100% Arabica S16 林同水洗', vi: '100% Arabica S16 Lâm Đồng', price: 392000, qty: 0, note: '1kg裝 · 10-99kg:376k / 100kg+:362k' },
-
-            // II. 浸泡式咖啡包 10g (VND/gói - 小量 100-500 gói)
-            { id: 'vb_s1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi lọc 100% Robusta Natural', price: 3800, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量3.6k' },
-            { id: 'vb_s2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Túi lọc 100% Robusta Clean', price: 3900, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量3.7k' },
-            { id: 'vb_s3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Túi lọc 100% Robusta Honey', price: 4200, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量4k' },
-            { id: 'vb_s4', cat: 'steep', zh: '浸泡 經典 90R:10A', vi: 'Túi lọc Cổ điển 90R:10A', price: 4000, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量3.8k' },
-            { id: 'vb_s5', cat: 'steep', zh: '浸泡 義式 80R:20A', vi: 'Túi lọc Espresso 80R:20A', price: 4200, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量4k' },
-            { id: 'vb_s6', cat: 'steep', zh: '浸泡 均衡 70R:30A', vi: 'Túi lọc Cân bằng 70R:30A', price: 4400, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量4.2k' },
-            { id: 'vb_s7', cat: 'steep', zh: '浸泡 高階 50R:50A', vi: 'Túi lọc Cao cấp 50R:50A', price: 4800, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量4.6k' },
-            { id: 'vb_s8', cat: 'steep', zh: '浸泡 花果 30R:70A', vi: 'Túi lọc Hương Thơm 30R:70A', price: 5300, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量5.1k' },
-            { id: 'vb_s9', cat: 'steep', zh: '浸泡 100% Arabica 水洗', vi: 'Túi lọc 100% Arabica Washed', price: 5900, qty: 0, note: '10g/包 · 含氮氣鋁箔 · 中量5.7k' },
-
-            // III. 濾掛耳包 12g (VND/gói - 小量 100-500 gói)
-            { id: 'vb_d1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy 100% Robusta Natural', price: 7100, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量6.8k' },
-            { id: 'vb_d2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy 100% Robusta Clean', price: 7300, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量7k' },
-            { id: 'vb_d3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy 100% Robusta Honey', price: 7600, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量7.3k' },
-            { id: 'vb_d4', cat: 'drip', zh: '濾掛 經典 90R:10A', vi: 'Phin giấy Cổ điển 90R:10A', price: 7400, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量7.1k' },
-            { id: 'vb_d5', cat: 'drip', zh: '濾掛 義式 80R:20A', vi: 'Phin giấy Espresso 80R:20A', price: 7600, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量7.3k' },
-            { id: 'vb_d6', cat: 'drip', zh: '濾掛 均衡 70R:30A', vi: 'Phin giấy Cân bằng 70R:30A', price: 7900, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量7.6k' },
-            { id: 'vb_d7', cat: 'drip', zh: '濾掛 高階 50R:50A', vi: 'Phin giấy Cao cấp 50R:50A', price: 8400, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量8.1k' },
-            { id: 'vb_d8', cat: 'drip', zh: '濾掛 花果 30R:70A', vi: 'Phin giấy Hương Thơm 30R:70A', price: 8900, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量8.6k' },
-            { id: 'vb_d9', cat: 'drip', zh: '濾掛 100% Arabica 水洗', vi: 'Phin giấy 100% Arabica Washed', price: 9700, qty: 0, note: '12g/包 · 含氮氣鋁箔 · 中量9.3k' },
+        let coffeeItems = [
+            // I. 精品熟豆 (1kg)
+            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', note: '中量 168k / 大量 162k', price: 175000, qty: 0 },
+            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', note: '中量 181k / 大量 174k', price: 188000, qty: 0 },
+            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', note: '中量 208k / 大量 200k', price: 217000, qty: 0 },
+            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', note: '中量 189k / 大量 182k', price: 197000, qty: 0 },
+            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', note: '中量 210k / 大量 202k', price: 218000, qty: 0 },
+            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', note: '中量 230k / 大量 222k', price: 240000, qty: 0 },
+            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 283000, qty: 0 },
+            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 327000, qty: 0 },
+            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 392000, qty: 0 },
+            // II. 浸泡式咖啡包 (10g/包)
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 3800, qty: 0 },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 3900, qty: 0 },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 4200, qty: 0 },
+            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 4000, qty: 0 },
+            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 4200, qty: 0 },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 4400, qty: 0 },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 4800, qty: 0 },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 5300, qty: 0 },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 5900, qty: 0 },
+            // III. 濾掛耳包 (12g/包)
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 7100, qty: 0 },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 7300, qty: 0 },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 7600, qty: 0 },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', note: '501+ 7.1k / 2k+ 6.8k', price: 7400, qty: 0 },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', note: '501+ 7.3k / 2k+ 7.0k', price: 7600, qty: 0 },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', note: '501+ 7.6k / 2k+ 7.3k', price: 7900, qty: 0 },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', note: '501+ 8.1k / 2k+ 7.8k', price: 8400, qty: 0 },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', note: '501+ 8.6k / 2k+ 8.2k', price: 8900, qty: 0 },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 9700, qty: 0 },
         ];
 
-        // 3. 貿易諮詢狀態
-        let tradeTab = 'form'; // 'form' | 'list'
-        let tradeForm = {
-            direction: 'VN → TW',
-            product: '',
-            incoterm: 'FOB',
-            budget: '',
-            contact: '',
-            desc: ''
-        };
-        const tradeHistory = [];
+        // 3. 貿易諮詢狀態 (預設紀錄為 0 筆)
+        let tradeTab = 'form'; // 'form' | 'history'
+        let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
+        let tradeHistory = [];
 
-        // 4. 發包諮詢狀態
-        let outsourceTab = 'form'; // 'form' | 'list'
-        let outsourceForm = {
-            type: '品牌設計 / 網站開發',
-            timeline: '1 個月內',
-            budget: '15.000.000 - 30.000.000 đ',
-            contact: '',
-            desc: ''
-        };
-        const outsourceHistory = [];
+        // 4. 發包諮詢狀態 (預設紀錄為 0 筆)
+        let outsourceTab = 'form'; // 'form' | 'history'
+        let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
+        let outsourceHistory = [];
 
         // --- 工具函式 ---
         function t(zh, vi, sep = ' · ') {
@@ -230,11 +231,10 @@
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 2200);
+            setTimeout(() => toast.classList.add('opacity-0'), 2400);
         }
 
-        // 複製內容並開啟 Zalo
-        const MY_ZALO_PHONE = '0839681380';
+        // 複製內容並開啟 Zalo（同時帶入 ?text= 參數作為自動填入嘗試）
         function sendToZalo(message) {
             const textarea = document.createElement('textarea');
             textarea.value = message;
@@ -247,53 +247,35 @@
             } catch (e) {}
             document.body.removeChild(textarea);
 
-            showToast('已複製內容，正在開啟 Zalo 0839681380...');
+            const encoded = encodeURIComponent(message);
+            showToast('已複製內容，正在開啟 Zalo 並嘗試自動帶入...');
             setTimeout(() => {
-                window.open(`https://zalo.me/${MY_ZALO_PHONE}`, '_blank', 'noopener,noreferrer');
-            }, 600);
-        }
-
-        function setLang(lang) {
-            currentLang = lang;
-            document.querySelectorAll('.lang-btn').forEach(btn => {
-                btn.classList.remove('bg-brand-dark', 'text-[#faf7f2]');
-                btn.classList.add('bg-[#efe9de]', 'text-brand-dark');
-            });
-            const active = document.getElementById(`btn-lang-${lang}`);
-            if (active) {
-                active.classList.remove('bg-[#efe9de]', 'text-brand-dark');
-                active.classList.add('bg-brand-dark', 'text-[#faf7f2]');
-            }
-            updateBottomNav();
-            renderPage(currentPage);
+                window.open(`https://zalo.me/${MY_ZALO_PHONE}?text=${encoded}`, '_blank', 'noopener,noreferrer');
+            }, 450);
         }
 
         function cycleLang() {
             const order = ['both', 'zh', 'vi'];
-            const next = order[(order.indexOf(currentLang) + 1) % order.length];
-            setLang(next);
-            showToast(next === 'both' ? '已切換為中越雙語' : next === 'zh' ? '已切換為繁體中文' : 'Đã chuyển sang Tiếng Việt');
+            currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+            updateBottomNav();
+            renderPage(currentPage);
+            showToast(currentLang === 'both' ? '已切換為中越雙語' : currentLang === 'zh' ? '已切換為繁體中文' : 'Đã chuyển sang Tiếng Việt');
         }
 
         function updateBottomNav() {
-            const navText = {
-                home: t('首頁', 'Trang chủ'),
-                bento: t('便當', 'Đặt cơm'),
-                coffee: t('咖啡', 'Cà phê'),
-                trade: t('貿易', 'Thương mại'),
-                outsource: t('發包', 'Thuê ngoài'),
-            };
-            Object.keys(navText).forEach(key => {
-                const el = document.getElementById(`nav-${key}`);
-                if (el) el.textContent = currentLang === 'vi' ? navText[key].split(' · ').pop() : navText[key].split(' · ')[0];
-            });
             document.querySelectorAll('.nav-item').forEach(btn => {
-                if (btn.dataset.nav === currentPage) {
-                    btn.classList.add('text-brand', 'font-semibold');
-                    btn.classList.remove('text-slate-400');
+                const nav = btn.dataset.nav;
+                const span = btn.querySelector('span[data-i18n]');
+                if (span) {
+                    const key = span.dataset.i18n;
+                    span.textContent = currentLang === 'vi' ? navLabels[key].vi : navLabels[key].zh;
+                }
+                if (nav === currentPage) {
+                    btn.classList.add('text-matcha', 'font-semibold');
+                    btn.classList.remove('text-muted');
                 } else {
-                    btn.classList.remove('text-brand', 'font-semibold');
-                    btn.classList.add('text-slate-400');
+                    btn.classList.remove('text-matcha', 'font-semibold');
+                    btn.classList.add('text-muted');
                 }
             });
         }
@@ -311,68 +293,58 @@
             const titleEl = document.getElementById('header-title');
             const subEl = document.getElementById('header-subtitle');
 
-            switch (page) {
-                case 'home':
-                    titleEl.textContent = t('首頁', 'Trang chủ');
-                    subEl.textContent = t('個人公司營運系統', 'Solo Ops System');
-                    container.innerHTML = renderHome();
-                    break;
-                case 'bento':
-                    titleEl.textContent = t('便當預約', 'Đặt cơm trước');
-                    subEl.textContent = t('線上選餐 · 備註客製', 'Chọn món · Ghi chú');
-                    container.innerHTML = renderBento();
-                    break;
-                case 'coffee':
-                    titleEl.textContent = t('咖啡購物', 'Mua cà phê');
-                    subEl.textContent = t('精品豆 · 濾掛 · 器具', 'Hạt · Túi lọc · Dụng cụ');
-                    container.innerHTML = renderCoffee();
-                    break;
-                case 'trade':
-                    titleEl.textContent = t('貿易諮詢', 'Tư vấn thương mại');
-                    subEl.textContent = t('進出口報價 · 貿易條件', 'Báo giá XNK · Incoterms');
-                    container.innerHTML = renderTrade();
-                    break;
-                case 'outsource':
-                    titleEl.textContent = t('發包諮詢', 'Tư vấn thuê ngoài');
-                    subEl.textContent = t('外包需求 · 案件媒合', 'Yêu cầu · Kết nối đối tác');
-                    container.innerHTML = renderOutsource();
-                    break;
+            if (page === 'home') {
+                titleEl.textContent = t('首頁', 'Trang chủ');
+                subEl.textContent = t('便當・咖啡・貿易・發包', 'Cơm・Cà phê・TM・Thuê ngoài');
+                container.innerHTML = renderHome();
+            } else if (page === 'bento') {
+                titleEl.textContent = t('便當預約', 'Đặt cơm trước');
+                subEl.textContent = t('選擇餐點與取餐時段', 'Chọn món & giờ lấy');
+                container.innerHTML = renderBento();
+            } else if (page === 'coffee') {
+                titleEl.textContent = t('咖啡購物', 'Mua cà phê');
+                subEl.textContent = 'Viebucks Coffee Roasters';
+                container.innerHTML = renderCoffee();
+            } else if (page === 'trade') {
+                titleEl.textContent = t('貿易諮詢', 'Tư vấn thương mại');
+                subEl.textContent = t('進出口報價與通關', 'Xuất nhập khẩu & báo giá');
+                container.innerHTML = renderTrade();
+            } else if (page === 'outsource') {
+                titleEl.textContent = t('發包諮詢', 'Tư vấn thuê ngoài');
+                subEl.textContent = t('外包專案需求評估', 'Đánh giá dự án thuê ngoài');
+                container.innerHTML = renderOutsource();
             }
         }
 
-        // 0. 首頁 (僅保留 4 大項)
+        // --- 1. 首頁 (4 大核心入口，無系統摘要) ---
         function renderHome() {
-            const bentoCount = bentoItems.reduce((sum, i) => sum + i.qty, 0);
-            const coffeeCount = coffeeItems.reduce((sum, i) => sum + i.qty, 0);
-
+            const bentoCount = bentoItems.reduce((s, i) => s + i.qty, 0);
+            const coffeeCount = coffeeItems.reduce((s, i) => s + i.qty, 0);
             const tiles = [
-                { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', bg: 'bg-[#f4eee4]', icon: '🍱', badge: `${bentoCount} 份` },
-                { id: 'coffee', zh: '咖啡購物', vi: 'Cà phê', bg: 'bg-[#efe9de]', icon: '☕', badge: `${coffeeCount} 件` },
-                { id: 'trade', zh: '貿易諮詢', vi: 'Tư vấn TM', bg: 'bg-[#ebe6dc]', icon: '🌐', badge: `${tradeHistory.length} 筆` },
-                { id: 'outsource', zh: '發包諮詢', vi: 'Thuê ngoài', bg: 'bg-[#f2ece1]', icon: '🤝', badge: `${outsourceHistory.length} 筆` },
+                { id: 'bento', icon: '🍱', zh: '便當預約', vi: 'Đặt cơm', desc: t('時段與客製備註', 'Giờ lấy & ghi chú'), badge: `${bentoCount} 份` },
+                { id: 'coffee', icon: '☕', zh: '咖啡購物', vi: 'Cà phê', desc: t('熟豆・浸泡・濾掛', 'Hạt rang・Túi lọc'), badge: `${coffeeCount} 件` },
+                { id: 'trade', icon: '🌐', zh: '貿易諮詢', vi: 'Tư vấn TM', desc: t('進出口需求表單', 'Phiếu yêu cầu TM'), badge: `${tradeHistory.length} 筆` },
+                { id: 'outsource', icon: '🤝', zh: '發包諮詢', vi: 'Thuê ngoài', desc: t('外包專案評估單', 'Phiếu dự án'), badge: `${outsourceHistory.length} 筆` },
             ];
 
             return `
-                <div class="fade-in space-y-5">
-                    <!-- 歡迎與狀態摘要 -->
-                    <div class="bg-[#faf7f2] rounded-xl p-4 border border-[#e3dcd0]">
-                        <div class="text-[10px] text-[#8a8175] tracking-[0.15em] uppercase">${t('歡迎使用', 'Chào mừng')}</div>
-                        <div class="font-serif font-semibold text-base text-brand-dark mt-1 tracking-wide">
-                            ${t('請選擇您要操作的服務項目', 'Chọn dịch vụ cần thực hiện')}
-                        </div>
+                <div class="fade-in space-y-5 pt-2">
+                    <div class="px-1">
+                        <p class="text-[11px] tracking-[0.2em] text-muted uppercase">Select Service</p>
+                        <h2 class="font-serif text-xl font-bold text-ink mt-1">${t('請問需要哪項服務？', 'Bạn cần dịch vụ nào?')}</h2>
                     </div>
 
-                    <!-- 4 大核心入口 -->
                     <div class="grid grid-cols-2 gap-3.5">
                         ${tiles.map(item => `
-                            <button onclick="navigate('${item.id}')" class="${item.bg} p-4 rounded-xl text-left border border-[#dfd7c9] hover:bg-[#e8e0d2] active:scale-[0.98] transition flex flex-col justify-between min-h-[144px]">
-                                <div class="flex items-center justify-between w-full">
-                                    <span class="text-2xl opacity-90">${item.icon}</span>
-                                    <span class="text-[10px] font-medium bg-[#faf7f2] text-brand-dark border border-[#d6cfc2] px-2 py-0.5 rounded-full">${item.badge}</span>
+                            <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[145px] shadow-[0_2px_10px_rgba(63,58,52,0.03)]">
+                                <div class="flex items-start justify-between w-full">
+                                    <span class="text-2xl">${item.icon}</span>
+                                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-oat text-ink">${item.badge}</span>
                                 </div>
                                 <div class="mt-4">
-                                    <div class="font-serif font-semibold text-brand-dark text-base tracking-wide leading-snug">${currentLang === 'vi' ? item.vi : item.zh}</div>
-                                    ${currentLang === 'both' ? `<div class="text-[11px] text-[#8a8175] mt-0.5">${item.vi}</div>` : ''}
+                                    <div class="font-serif font-bold text-ink text-base leading-snug">${item.zh}</div>
+                                    ${currentLang !== 'zh' ? `<div class="text-[11px] text-matcha mt-0.5">${item.vi}</div>` : ''}
+                                    <div class="text-[10px] text-muted mt-1.5 leading-tight">${item.desc}</div>
                                 </div>
                             </button>
                         `).join('')}
@@ -381,20 +353,18 @@
             `;
         }
 
-        // 1. 便當預約
+        // --- 2. 便當預約 (多宮格 + 訂購人資料 + Zalo) ---
         function renderBento() {
-            const filtered = activeBentoCategory === 'all'
-                ? bentoItems
-                : bentoItems.filter(item => item.cat === activeBentoCategory);
-            const totalQty = bentoItems.reduce((sum, i) => sum + i.qty, 0);
-            const totalPrice = bentoItems.reduce((sum, i) => sum + i.qty * i.price, 0);
+            const filtered = activeBentoCategory === 'all' ? bentoItems : bentoItems.filter(i => i.cat === activeBentoCategory);
+            const totalQty = bentoItems.reduce((s, i) => s + i.qty, 0);
+            const totalPrice = bentoItems.reduce((s, i) => s + i.qty * i.price, 0);
 
             return `
                 <div class="fade-in space-y-3.5">
-                    <!-- 預計取餐時間 -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs flex items-center justify-between gap-2">
-                        <div class="text-xs font-bold text-slate-700">🕒 ${t('預計取餐時間', 'Giờ lấy cơm')}</div>
-                        <select onchange="bentoPickupTime = this.value" class="text-xs font-bold text-brand-dark bg-brand-light border border-brand-mint rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand">
+                    <!-- 取餐時段 -->
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-ink">🕒 ${t('取餐時段', 'Giờ lấy cơm')}</span>
+                        <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-ink bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             ${['11:30 - 12:00', '12:00 - 12:30', '12:30 - 13:00', '17:30 - 18:00'].map(slot => `
                                 <option value="${slot}" ${bentoPickupTime === slot ? 'selected' : ''}>${slot}</option>
                             `).join('')}
@@ -402,165 +372,155 @@
                     </div>
 
                     <!-- 分類標籤 -->
-                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${bentoCategories.map(cat => `
-                            <button onclick="setBentoCategory('${cat.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeBentoCategory === cat.id ? 'bg-brand text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                            <button onclick="activeBentoCategory='${cat.id}'; renderPage('bento')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeBentoCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${t(cat.zh, cat.vi)}
                             </button>
                         `).join('')}
                     </div>
 
-                    <!-- 餐點清單 (多宮格) -->
+                    <!-- 多宮格餐點清單 -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
-                            <div class="bg-[#faf7f2] rounded-xl p-3 border border-[#e3dcd0] flex flex-col justify-between gap-2.5 shadow-xs">
-                                <div class="space-y-1">
+                            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
+                                <div>
                                     <div class="flex items-start justify-between gap-1">
-                                        <span class="font-semibold text-xs text-brand-dark leading-snug line-clamp-2">${t(item.zh, item.vi)}</span>
-                                        ${item.tag ? `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-amber/20 text-brand-dark">${item.tag}</span>` : ''}
+                                        <span class="font-serif font-bold text-xs text-ink leading-snug">${item.zh}</span>
+                                        ${item.tag ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-clay/15 text-clay font-medium">${item.tag}</span>` : ''}
                                     </div>
-                                    <div class="text-xs font-bold text-brand">${formatVND(item.price)} đ</div>
+                                    ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
+                                    <div class="text-xs font-bold text-matcha mt-1.5">${formatVND(item.price)} đ</div>
                                 </div>
-                                <div class="flex items-center justify-between pt-2 border-t border-[#ece6da]">
-                                    <button onclick="updateBentoQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-[#efe9de] hover:bg-[#e5ddd0] font-bold text-brand-dark active:scale-95">-</button>
-                                    <span class="text-center font-bold text-xs text-brand-dark">${item.qty}</span>
-                                    <button onclick="updateBentoQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-brand text-white hover:bg-brand-dark font-bold active:scale-95">+</button>
+                                <div class="flex items-center justify-between pt-2 border-t border-sand/70">
+                                    <button onclick="updateBentoQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-oat hover:bg-sand text-ink font-bold text-sm active:scale-95">-</button>
+                                    <span class="font-bold text-xs text-ink">${item.qty}</span>
+                                    <button onclick="updateBentoQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-matcha hover:bg-matchaDark text-washi font-bold text-sm active:scale-95">+</button>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
 
-                    <!-- 餐點備註欄 -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-2">
-                        <label for="bento-note" class="block text-xs font-bold text-slate-700">📝 ${t('餐點備註', 'Ghi chú')}</label>
-                        <textarea id="bento-note" rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt để riêng...')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-brand resize-none">${bentoNote}</textarea>
+                    <!-- 備註欄 -->
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2">
+                        <label class="block text-xs font-medium text-ink">📝 ${t('餐點備註', 'Ghi chú món ăn')}</label>
+                        <textarea rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt riêng...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${bentoNote}</textarea>
                     </div>
 
                     <!-- 訂購人資料欄位 -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-2.5">
-                        <div class="text-xs font-bold text-slate-700">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
-                        <input type="text" value="${bentoCustomer.name}" oninput="bentoCustomer.name = this.value" placeholder="${t('名字', 'Họ và tên')} *" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <input type="tel" value="${bentoCustomer.phone}" oninput="bentoCustomer.phone = this.value" placeholder="${t('電話', 'Số điện thoại')} *" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <input type="text" value="${bentoCustomer.address}" oninput="bentoCustomer.address = this.value" placeholder="${t('地址', 'Địa chỉ')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
+                        <input type="text" value="${bentoCustomer.name}" oninput="bentoCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="tel" value="${bentoCustomer.phone}" oninput="bentoCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="text" value="${bentoCustomer.address}" oninput="bentoCustomer.address = this.value" placeholder="${t('地址 / 送餐地點', 'Địa chỉ giao hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
                     </div>
 
-                    <!-- 預約合計與送出 -->
-                    <div class="bg-brand-dark text-white rounded-2xl p-4 flex items-center justify-between shadow-md">
+                    <!-- 合計與送出 -->
+                    <div class="bg-ink text-washi rounded-2xl p-4 flex items-center justify-between">
                         <div>
-                            <div class="text-[11px] text-brand-mint">${t('已選份數', 'Số phần')}：${totalQty} ${t('份', 'phần')}</div>
-                            <div class="text-lg font-black text-brand-amber">${formatVND(totalPrice)} đ</div>
+                            <div class="text-[11px] text-sand/90">${t('已選', 'Đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
+                            <div class="font-serif text-lg font-bold text-washi">${formatVND(totalPrice)} đ</div>
                         </div>
-                        <button onclick="submitBento()" class="px-5 py-2.5 rounded-xl bg-brand-amber text-brand-dark font-extrabold text-sm shadow hover:brightness-95 active:scale-95 transition">
-                            ${t('送出預約', 'Đặt ngay')}
+                        <button onclick="submitBentoOrder()" class="px-4 py-2.5 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-95 transition">
+                            ${t('送出預約至 Zalo', 'Gửi qua Zalo')}
                         </button>
                     </div>
                 </div>
             `;
         }
 
-        function setBentoCategory(id) { activeBentoCategory = id; renderPage('bento'); }
         function updateBentoQty(id, delta) {
-            const item = bentoItems.find(i => i.id === id);
-            if (!item) return;
-            item.qty = Math.max(0, item.qty + delta);
+            const target = bentoItems.find(i => i.id === id);
+            if (!target) return;
+            target.qty = Math.max(0, target.qty + delta);
             renderPage('bento');
         }
-        function submitBento() {
-            const totalQty = bentoItems.reduce((sum, i) => sum + i.qty, 0);
-            if (totalQty === 0) return showToast('請至少選擇 1 份餐點 / Chọn ít nhất 1 phần');
-            if (!bentoCustomer.name.trim() || !bentoCustomer.phone.trim()) {
-                return showToast('請填寫訂購人名字與電話 / Nhập tên và SĐT');
-            }
-            const selected = bentoItems.filter(i => i.qty > 0);
-            const totalPrice = selected.reduce((sum, i) => sum + i.qty * i.price, 0);
-            const lines = selected.map(i => `• ${i.zh} x ${i.qty} (${formatVND(i.qty * i.price)} đ)`).join('\n');
-            const msg = [
-                '【便當預約 / Đặt cơm】',
-                `取餐時段：${bentoPickupTime}`,
-                `訂購人：${bentoCustomer.name.trim()}`,
-                `電話：${bentoCustomer.phone.trim()}`,
-                `地址：${bentoCustomer.address.trim() || '無'}`,
-                '---',
-                lines,
-                `備註：${bentoNote.trim() || '無'}`,
-                `合計：${totalQty} 份 / ${formatVND(totalPrice)} đ`
-            ].join('\n');
 
-            bentoOrders.unshift({ time: bentoPickupTime, qty: totalQty, note: bentoNote, customer: { ...bentoCustomer } });
+        function submitBentoOrder() {
+            const picked = bentoItems.filter(i => i.qty > 0);
+            if (picked.length === 0) {
+                showToast('請至少選擇 1 份便當 / Chọn ít nhất 1 phần');
+                return;
+            }
+            if (!bentoCustomer.name.trim() || !bentoCustomer.phone.trim()) {
+                showToast('請填寫訂購人名字與電話');
+                return;
+            }
+            const totalPrice = picked.reduce((s, i) => s + i.qty * i.price, 0);
+            const lines = picked.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
+            const msg = `【便當預約訂單】\n取餐時段：${bentoPickupTime}\n${lines}\n合計：${formatVND(totalPrice)} đ\n備註：${bentoNote || '無'}\n---\n訂購人：${bentoCustomer.name}\n電話：${bentoCustomer.phone}\n地址：${bentoCustomer.address || '未填'}`;
             sendToZalo(msg);
         }
 
-        // 2. 咖啡購物
+        // --- 3. 咖啡購物 (Viebucks 多宮格 + 滿 100 萬免運 + 訂購人資料 + Zalo) ---
         function renderCoffee() {
-            const filtered = activeCoffeeCategory === 'all'
-                ? coffeeItems
-                : coffeeItems.filter(item => item.cat === activeCoffeeCategory);
-            const totalQty = coffeeItems.reduce((sum, i) => sum + i.qty, 0);
-            const totalPrice = coffeeItems.reduce((sum, i) => sum + i.qty * i.price, 0);
-            const shipping = coffeeDelivery === 'ship' && totalPrice < 1000000 && totalQty > 0 ? 30000 : 0;
+            const filtered = coffeeItems.filter(i => i.cat === activeCoffeeCategory);
+            const subtotal = coffeeItems.reduce((s, i) => s + i.qty * i.price, 0);
+            const totalQty = coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const freeShipThreshold = 1000000;
+            const shippingFee = (coffeeDelivery === 'delivery' && subtotal > 0 && subtotal < freeShipThreshold) ? 30000 : 0;
+            const grandTotal = subtotal + shippingFee;
 
             return `
                 <div class="fade-in space-y-3.5">
                     <!-- 取貨方式 -->
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
-                        <button onclick="coffeeDelivery='store'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'store' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            🏪 ${t('到店自取', 'Tự lấy')}
-                        </button>
-                        <button onclick="coffeeDelivery='ship'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'ship' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            🚚 ${t('宅配寄送', 'Giao hàng')}
-                        </button>
+                    <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
+                        <button onclick="coffeeDelivery='pickup'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'pickup' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('到店自取', 'Tự đến lấy')}</button>
+                        <button onclick="coffeeDelivery='delivery'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'delivery' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('宅配 (滿100萬免運)', 'Giao hàng (freeship 1tr)')}</button>
                     </div>
 
                     <!-- 分類標籤 -->
-                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${coffeeCategories.map(cat => `
-                            <button onclick="activeCoffeeCategory='${cat.id}'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeCoffeeCategory === cat.id ? 'bg-brand text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                            <button onclick="activeCoffeeCategory='${cat.id}'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${t(cat.zh, cat.vi)}
                             </button>
                         `).join('')}
                     </div>
-                    <!-- 商品清單 (多宮格) -->
+
+                    <!-- 多宮格商品清單 -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
-                            <div class="bg-[#faf7f2] rounded-xl p-3 border border-[#e3dcd0] flex flex-col justify-between gap-2.5 shadow-xs">
-                                <div class="space-y-1">
-                                    <div class="font-semibold text-xs text-brand-dark leading-snug line-clamp-2">${t(item.zh, item.vi)}</div>
-                                    <div class="text-[10px] text-[#8a8175] leading-tight line-clamp-2">${item.note}</div>
-                                    <div class="text-xs font-bold text-brand pt-0.5">${formatVND(item.price)} đ</div>
+                            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
+                                <div>
+                                    <div class="font-serif font-bold text-xs text-ink leading-snug">${item.zh}</div>
+                                    ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
+                                    <div class="text-[9px] text-clay mt-1">${item.note}</div>
+                                    <div class="text-xs font-bold text-matcha mt-1">${formatVND(item.price)} đ</div>
                                 </div>
-                                <div class="flex items-center justify-between pt-2 border-t border-[#ece6da]">
-                                    <button onclick="updateCoffeeQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-[#efe9de] hover:bg-[#e5ddd0] font-bold text-brand-dark active:scale-95">-</button>
-                                    <span class="text-center font-bold text-xs text-brand-dark">${item.qty}</span>
-                                    <button onclick="updateCoffeeQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-brand text-white hover:bg-brand-dark font-bold active:scale-95">+</button>
+                                <div class="flex items-center justify-between pt-2 border-t border-sand/70">
+                                    <button onclick="updateCoffeeQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-oat hover:bg-sand text-ink font-bold text-sm active:scale-95">-</button>
+                                    <span class="font-bold text-xs text-ink">${item.qty}</span>
+                                    <button onclick="updateCoffeeQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-matcha hover:bg-matchaDark text-washi font-bold text-sm active:scale-95">+</button>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
 
                     <!-- 訂購人資料欄位 -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-2.5">
-                        <div class="text-xs font-bold text-slate-700">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
-                        <input type="text" value="${coffeeCustomer.name}" oninput="coffeeCustomer.name = this.value" placeholder="${t('名字', 'Họ và tên')} *" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <input type="tel" value="${coffeeCustomer.phone}" oninput="coffeeCustomer.phone = this.value" placeholder="${t('電話', 'Số điện thoại')} *" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <input type="text" value="${coffeeCustomer.address}" oninput="coffeeCustomer.address = this.value" placeholder="${t('地址', 'Địa chỉ')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
+                        <input type="text" value="${coffeeCustomer.name}" oninput="coffeeCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="tel" value="${coffeeCustomer.phone}" oninput="coffeeCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="text" value="${coffeeCustomer.address}" oninput="coffeeCustomer.address = this.value" placeholder="${t('地址 / 收件地點', 'Địa chỉ nhận hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
                     </div>
 
-                    <!-- 結帳摘要 -->
-                    <div class="bg-brand-cream border border-brand-amber/40 rounded-2xl p-4 space-y-2.5">
-                        <div class="flex justify-between text-xs text-slate-600">
+                    <!-- 結帳摘要與送出 -->
+                    <div class="bg-oat border border-sand rounded-2xl p-4 space-y-2.5">
+                        <div class="flex justify-between text-xs text-muted">
                             <span>${t('商品小計', 'Tạm tính')} (${totalQty} ${t('件', 'món')})</span>
-                            <span class="font-bold text-slate-900">${formatVND(totalPrice)} đ</span>
+                            <span class="font-medium text-ink">${formatVND(subtotal)} đ</span>
                         </div>
-                        <div class="flex justify-between text-xs text-slate-600">
-                            <span>${t('運費', 'Phí vận chuyển')} (${t('滿100萬免運', 'Freeship từ 1tr')})</span>
-                            <span class="font-bold text-slate-900">${shipping === 0 ? t('免運', 'Miễn phí') : formatVND(shipping) + ' đ'}</span>
+                        <div class="flex justify-between text-xs text-muted">
+                            <span>${t('運費 (滿 1.000.000 đ 免運)', 'Phí giao (freeship từ 1tr)')}</span>
+                            <span class="font-medium text-ink">${shippingFee === 0 ? t('免運', 'Miễn phí') : formatVND(shippingFee) + ' đ'}</span>
                         </div>
-                        <div class="flex justify-between border-t border-brand-amber/30 pt-2">
-                            <span class="text-xs font-bold text-slate-700">${t('應付總額', 'Tổng cộng')}</span>
-                            <span class="text-lg font-black text-brand-dark">${formatVND(totalPrice + shipping)} đ</span>
+                        <div class="flex justify-between items-center pt-2 border-t border-sand">
+                            <span class="text-xs font-bold text-ink">${t('應付總計', 'Tổng cộng')}</span>
+                            <span class="font-serif text-lg font-bold text-matchaDark">${formatVND(grandTotal)} đ</span>
                         </div>
-                        <button onclick="submitCoffee()" class="w-full py-2.5 rounded-xl bg-brand-amber text-brand-dark font-extrabold text-sm shadow hover:brightness-95 active:scale-[0.99] transition">
-                            ${t('送出咖啡訂單', 'Đặt hàng cà phê')}
+                        <button onclick="submitCoffeeOrder()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            ${t('送出咖啡訂單至 Zalo', 'Gửi đơn cà phê qua Zalo')}
                         </button>
                     </div>
                 </div>
@@ -568,97 +528,74 @@
         }
 
         function updateCoffeeQty(id, delta) {
-            const item = coffeeItems.find(i => i.id === id);
-            if (!item) return;
-            item.qty = Math.max(0, item.qty + delta);
+            const target = coffeeItems.find(i => i.id === id);
+            if (!target) return;
+            target.qty = Math.max(0, target.qty + delta);
             renderPage('coffee');
         }
-        function submitCoffee() {
-            const totalQty = coffeeItems.reduce((sum, i) => sum + i.qty, 0);
-            if (totalQty === 0) return showToast('請至少選擇 1 件商品 / Chọn ít nhất 1 món');
-            if (!coffeeCustomer.name.trim() || !coffeeCustomer.phone.trim()) {
-                return showToast('請填寫訂購人名字與電話 / Nhập tên và SĐT');
-            }
-            const selected = coffeeItems.filter(i => i.qty > 0);
-            const totalPrice = selected.reduce((sum, i) => sum + i.qty * i.price, 0);
-            const shipping = coffeeDelivery === 'ship' && totalPrice < 1000000 ? 30000 : 0;
-            const lines = selected.map(i => `• ${i.zh} x ${i.qty} (${formatVND(i.qty * i.price)} đ)`).join('\n');
-            const msg = [
-                '【咖啡購物 / Đơn cà phê】',
-                `取貨方式：${coffeeDelivery === 'ship' ? '宅配寄送' : '到店自取'}`,
-                `訂購人：${coffeeCustomer.name.trim()}`,
-                `電話：${coffeeCustomer.phone.trim()}`,
-                `地址：${coffeeCustomer.address.trim() || '無'}`,
-                '---',
-                lines,
-                `運費：${shipping === 0 ? '免運' : formatVND(shipping) + ' đ'}`,
-                `應付總額：${formatVND(totalPrice + shipping)} đ`
-            ].join('\n');
 
+        function submitCoffeeOrder() {
+            const picked = coffeeItems.filter(i => i.qty > 0);
+            if (picked.length === 0) {
+                showToast('請至少選擇 1 件咖啡商品');
+                return;
+            }
+            if (!coffeeCustomer.name.trim() || !coffeeCustomer.phone.trim()) {
+                showToast('請填寫訂購人名字與電話');
+                return;
+            }
+            const subtotal = picked.reduce((s, i) => s + i.qty * i.price, 0);
+            const shippingFee = (coffeeDelivery === 'delivery' && subtotal < 1000000) ? 30000 : 0;
+            const lines = picked.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
+            const msg = `【Viebucks 咖啡訂購單】\n取貨方式：${coffeeDelivery === 'pickup' ? '到店自取' : '宅配寄送'}\n${lines}\n小計：${formatVND(subtotal)} đ\n運費：${shippingFee === 0 ? '免運' : formatVND(shippingFee) + ' đ'}\n總計：${formatVND(subtotal + shippingFee)} đ\n---\n訂購人：${coffeeCustomer.name}\n電話：${coffeeCustomer.phone}\n地址：${coffeeCustomer.address || '未填'}`;
             sendToZalo(msg);
         }
 
-        // 3. 貿易諮詢
+        // --- 4. 貿易諮詢 (表單 + 紀錄 + Zalo) ---
         function renderTrade() {
             return `
                 <div class="fade-in space-y-3.5">
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
-                        <button onclick="tradeTab='form'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'form' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            ${t('填寫諮詢單', 'Gửi yêu cầu')}
-                        </button>
-                        <button onclick="tradeTab='list'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'list' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            ${t('諮詢紀錄', 'Lịch sử')} (${tradeHistory.length})
-                        </button>
+                    <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
+                        <button onclick="tradeTab='form'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫需求單', 'Gửi yêu cầu')}</button>
+                        <button onclick="tradeTab='history'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('諮詢紀錄', 'Lịch sử')} (${tradeHistory.length})</button>
                     </div>
 
                     ${tradeTab === 'form' ? `
-                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('貿易方向', 'Hướng thương mại')}</label>
-                                <select onchange="tradeForm.direction=this.value" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                    <option ${tradeForm.direction==='VN → TW'?'selected':''}>VN → TW (越南出口台灣)</option>
-                                    <option ${tradeForm.direction==='TW → VN'?'selected':''}>TW → VN (台灣出口越南)</option>
-                                    <option ${tradeForm.direction==='Other'?'selected':''}>其他國家 / Quốc gia khác</option>
+                                <label class="block text-xs font-medium text-ink mb-1.5">${t('進出口方向', 'Hướng giao dịch')}</label>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <button onclick="tradeForm.direction='import'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'import' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('進口至越南', 'Nhập khẩu')}</button>
+                                    <button onclick="tradeForm.direction='export'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'export' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('越南出口', 'Xuất khẩu')}</button>
+                                </div>
+                            </div>
+                            <input type="text" value="${tradeForm.product}" oninput="tradeForm.product = this.value" placeholder="${t('產品名稱 / 品項', 'Tên sản phẩm')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" value="${tradeForm.qty}" oninput="tradeForm.qty = this.value" placeholder="${t('預估數量', 'Số lượng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                <select onchange="tradeForm.incoterm = this.value" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                    ${['FOB', 'CIF', 'EXW', 'DDP'].map(term => `<option value="${term}" ${tradeForm.incoterm === term ? 'selected' : ''}>${term}</option>`).join('')}
                                 </select>
                             </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">${t('貿易條件', 'Incoterms')}</label>
-                                    <select onchange="tradeForm.incoterm=this.value" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                        ${['FOB', 'CIF', 'EXW', 'DDP'].map(inc => `<option ${tradeForm.incoterm===inc?'selected':''}>${inc}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">${t('預估預算', 'Ngân sách')}</label>
-                                    <input type="text" value="${tradeForm.budget}" oninput="tradeForm.budget=this.value" placeholder="USD / VND" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('產品名稱與數量', 'Tên hàng & số lượng')} *</label>
-                                <input type="text" value="${tradeForm.product}" oninput="tradeForm.product=this.value" placeholder="${t('例：越南咖啡豆 1 噸', 'VD: Cà phê hạt 1 tấn')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('聯絡方式 (Zalo / LINE / Email)', 'Liên hệ')}</label>
-                                <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact=this.value" placeholder="09xx-xxx-xxx" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('補充需求', 'Ghi chú thêm')}</label>
-                                <textarea rows="2" oninput="tradeForm.desc=this.value" placeholder="${t('請簡述報關、檢驗或交期需求...', 'Mô tả yêu cầu hải quan, kiểm định...')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-brand resize-none">${tradeForm.desc}</textarea>
-                            </div>
-                            <button onclick="submitTrade()" class="w-full py-3 rounded-xl bg-brand text-white font-bold text-sm shadow hover:bg-brand-dark active:scale-[0.99] transition">
-                                ${t('送出貿易諮詢', 'Gửi yêu cầu tư vấn')}
+                            <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <textarea rows="3" oninput="tradeForm.note = this.value" placeholder="${t('規格、目的港或其他需求說明...', 'Quy cách, cảng đến hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${tradeForm.note}</textarea>
+                            <button onclick="submitTrade()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                                ${t('送出貿易諮詢至 Zalo', 'Gửi tư vấn qua Zalo')}
                             </button>
                         </div>
                     ` : `
                         <div class="space-y-2.5">
-                            ${tradeHistory.map(item => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-1.5">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-black text-brand-dark">${item.id} · ${item.direction}</span>
-                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-amber/30 text-brand-dark">${t(item.status, item.statusVi)}</span>
+                            ${tradeHistory.length === 0 ? `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">
+                                    ${t('目前尚無貿易諮詢紀錄', 'Chưa có lịch sử tư vấn')}
+                                </div>
+                            ` : tradeHistory.map(item => `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-1.5">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-serif font-bold text-xs text-ink">${item.product}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-oat text-matchaDark">${item.direction === 'import' ? '進口' : '出口'} · ${item.incoterm}</span>
                                     </div>
-                                    <div class="font-bold text-sm text-slate-800">${item.product}</div>
-                                    <div class="text-[11px] text-slate-400">Incoterms: ${item.incoterm} · ${item.date}</div>
+                                    <div class="text-[11px] text-muted">${t('數量', 'SL')}: ${item.qty} · ${item.contact}</div>
+                                    <div class="text-[10px] text-muted">${item.date}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -668,91 +605,64 @@
         }
 
         function submitTrade() {
-            if (!tradeForm.product.trim()) return showToast('請填寫產品名稱與數量 / Vui lòng nhập tên hàng');
-            const newId = `TR-${1025 + tradeHistory.length}`;
-            const msg = [
-                `【貿易諮詢 ${newId}】`,
-                `方向：${tradeForm.direction}`,
-                `貿易條件：${tradeForm.incoterm}`,
-                `預算：${tradeForm.budget || '未填寫'}`,
-                `產品與數量：${tradeForm.product.trim()}`,
-                `聯絡方式：${tradeForm.contact || '未填寫'}`,
-                `補充需求：${tradeForm.desc.trim() || '無'}`
-            ].join('\n');
-
-            tradeHistory.unshift({
-                id: newId,
-                direction: tradeForm.direction,
-                product: tradeForm.product.trim(),
-                incoterm: tradeForm.incoterm,
-                status: '已收到諮詢',
-                statusVi: 'Đã tiếp nhận',
-                date: '2026/12/24'
-            });
-            tradeForm.product = '';
-            tradeForm.desc = '';
-            tradeTab = 'list';
-            sendToZalo(msg);
+            if (!tradeForm.product.trim() || !tradeForm.contact.trim()) {
+                showToast('請填寫產品名稱與聯絡方式');
+                return;
+            }
+            const record = { ...tradeForm, date: new Date().toLocaleString('zh-TW') };
+            tradeHistory.unshift(record);
+            const msg = `【貿易諮詢需求】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'}\n條件：${record.incoterm}\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
+            tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
+            tradeTab = 'history';
             renderPage('trade');
+            sendToZalo(msg);
         }
 
-        // 4. 發包諮詢
+        // --- 5. 發包諮詢 (表單 + 紀錄 + Zalo) ---
         function renderOutsource() {
             return `
                 <div class="fade-in space-y-3.5">
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
-                        <button onclick="outsourceTab='form'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'form' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            ${t('發包需求單', 'Đăng yêu cầu')}
-                        </button>
-                        <button onclick="outsourceTab='list'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'list' ? 'bg-white text-brand-dark shadow-xs' : 'text-slate-600'}">
-                            ${t('案件紀錄', 'Danh sách')} (${outsourceHistory.length})
-                        </button>
+                    <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
+                        <button onclick="outsourceTab='form'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫發包單', 'Gửi dự án')}</button>
+                        <button onclick="outsourceTab='history'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('案件紀錄', 'Lịch sử')} (${outsourceHistory.length})</button>
                     </div>
 
                     ${outsourceTab === 'form' ? `
-                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('發包類型', 'Loại dự án')}</label>
-                                <select onchange="outsourceForm.type=this.value" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                    ${['品牌設計 / 網站開發', '影片剪輯 / 社群行銷', '翻譯口譯 (中越)', '包材印刷 / 物流協力'].map(tp => `<option ${outsourceForm.type===tp?'selected':''}>${tp}</option>`).join('')}
+                                <label class="block text-xs font-medium text-ink mb-1.5">${t('發包類型', 'Loại dự án')}</label>
+                                <select onchange="outsourceForm.category = this.value" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                    <option value="design" ${outsourceForm.category === 'design' ? 'selected' : ''}>${t('品牌視覺 / 設計', 'Thiết kế')}</option>
+                                    <option value="dev" ${outsourceForm.category === 'dev' ? 'selected' : ''}>${t('網站 / 系統開發', 'Lập trình')}</option>
+                                    <option value="marketing" ${outsourceForm.category === 'marketing' ? 'selected' : ''}>${t('行銷 / 社群代操', 'Marketing')}</option>
+                                    <option value="other" ${outsourceForm.category === 'other' ? 'selected' : ''}>${t('其他專案協力', 'Khác')}</option>
                                 </select>
                             </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">${t('預期時程', 'Thời hạn')}</label>
-                                    <select onchange="outsourceForm.timeline=this.value" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                        ${['2 週內', '1 個月內', '1-3 個月', '長期合作'].map(tm => `<option ${outsourceForm.timeline===tm?'selected':''}>${tm}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">${t('預算範圍', 'Ngân sách')}</label>
-                                    <select onchange="outsourceForm.budget=this.value" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                                        ${['< 15.000.000 đ', '15.000.000 - 30.000.000 đ', '30.000.000+ đ'].map(bg => `<option ${outsourceForm.budget===bg?'selected':''}>${bg}</option>`).join('')}
-                                    </select>
-                                </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" value="${outsourceForm.timeline}" oninput="outsourceForm.timeline = this.value" placeholder="${t('預期時程', 'Thời gian')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                <input type="text" value="${outsourceForm.budget}" oninput="outsourceForm.budget = this.value" placeholder="${t('預算範圍', 'Ngân sách')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('聯絡方式 (Zalo / LINE / Email)', 'Liên hệ')}</label>
-                                <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact=this.value" placeholder="09xx-xxx-xxx" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">${t('需求說明', 'Mô tả yêu cầu')} *</label>
-                                <textarea rows="3" oninput="outsourceForm.desc=this.value" placeholder="${t('請簡述交付成果、風格參考或數量...', 'Mô tả sản phẩm bàn giao, phong cách...')}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-brand resize-none">${outsourceForm.desc}</textarea>
-                            </div>
-                            <button onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-brand text-white font-bold text-sm shadow hover:bg-brand-dark active:scale-[0.99] transition">
-                                ${t('送出發包諮詢', 'Gửi yêu cầu thuê ngoài')}
+                            <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <textarea rows="3" oninput="outsourceForm.desc = this.value" placeholder="${t('請簡述專案目標、交付項目與需求...', 'Mô tả ngắn về mục tiêu dự án...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${outsourceForm.desc}</textarea>
+                            <button onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                                ${t('送出發包諮詢至 Zalo', 'Gửi yêu cầu qua Zalo')}
                             </button>
                         </div>
                     ` : `
                         <div class="space-y-2.5">
-                            ${outsourceHistory.map(item => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-1.5">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-black text-brand-dark">${item.id}</span>
-                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-light text-brand-dark">${t(item.status, item.statusVi)}</span>
+                            ${outsourceHistory.length === 0 ? `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">
+                                    ${t('目前尚無發包案件紀錄', 'Chưa có lịch sử dự án')}
+                                </div>
+                            ` : outsourceHistory.map(item => `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-1.5">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-serif font-bold text-xs text-ink">${item.category}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-oat text-matchaDark">${item.timeline}</span>
                                     </div>
-                                    <div class="font-bold text-sm text-slate-800">${item.type}</div>
-                                    <div class="text-[11px] text-slate-400">${item.timeline} · ${item.budget} · ${item.date}</div>
+                                    <div class="text-[11px] text-muted">${t('預算', 'Ngân sách')}: ${item.budget} · ${item.contact}</div>
+                                    <div class="text-xs text-ink/90">${item.desc}</div>
+                                    <div class="text-[10px] text-muted">${item.date}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -762,33 +672,20 @@
         }
 
         function submitOutsource() {
-            if (!outsourceForm.desc.trim()) return showToast('請簡述發包需求說明 / Vui lòng mô tả yêu cầu');
-            const newId = `OS-${209 + outsourceHistory.length}`;
-            const msg = [
-                `【發包諮詢 ${newId}】`,
-                `類型：${outsourceForm.type}`,
-                `預期時程：${outsourceForm.timeline}`,
-                `預算範圍：${outsourceForm.budget}`,
-                `聯絡方式：${outsourceForm.contact || '未填寫'}`,
-                `需求說明：${outsourceForm.desc.trim()}`
-            ].join('\n');
-
-            outsourceHistory.unshift({
-                id: newId,
-                type: outsourceForm.type,
-                timeline: outsourceForm.timeline,
-                budget: outsourceForm.budget,
-                status: '已收到需求',
-                statusVi: 'Đã tiếp nhận',
-                date: '2026/12/24'
-            });
-            outsourceForm.desc = '';
-            outsourceTab = 'list';
-            sendToZalo(msg);
+            if (!outsourceForm.desc.trim() || !outsourceForm.contact.trim()) {
+                showToast('請填寫需求說明與聯絡方式');
+                return;
+            }
+            const record = { ...outsourceForm, date: new Date().toLocaleString('zh-TW') };
+            outsourceHistory.unshift(record);
+            const msg = `【發包諮詢需求】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
+            outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
+            outsourceTab = 'history';
             renderPage('outsource');
+            sendToZalo(msg);
         }
 
-        // 啟動初始化
+        // 初始化
         window.onload = function () {
             navigate('home');
         };
