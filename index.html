@@ -55,10 +55,8 @@
 </head>
 <body class="min-h-screen bg-washi text-ink flex justify-center">
 
-    <!-- 滿版 App 容器（桌機自動置中維持舒適閱讀寬度） -->
     <main class="w-full max-w-[480px] min-h-screen bg-washi flex flex-col relative">
 
-        <!-- App 頂部導覽列 -->
         <header class="sticky top-0 bg-washi/95 backdrop-blur border-b border-sand py-3.5 px-4 flex items-center justify-between shrink-0 z-20">
             <div class="flex items-center gap-2.5 min-w-0">
                 <button id="back-btn" onclick="navigate('home')" class="hidden p-1.5 -ml-1.5 rounded-full text-ink hover:bg-oat active:scale-95 transition" aria-label="返回">
@@ -84,12 +82,8 @@
             </div>
         </header>
 
-        <!-- 頁面動態內容區 -->
-        <div id="app-content" class="flex-1 p-4 pb-24">
-            <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="app-content" class="flex-1 p-4 pb-24"></div>
 
-        <!-- 底部快捷導覽列 -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-washi/95 backdrop-blur border-t border-sand px-1.5 py-2 flex items-center justify-around shrink-0 z-20">
             <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -118,12 +112,10 @@
             </button>
         </nav>
 
-        <!-- 內建 Toast 訊息框 -->
         <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 fixed bottom-20 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap max-w-[90%] truncate">
             訊息
         </div>
 
-        <!-- 簡潔直接的 Zalo 傳送確認彈窗 -->
         <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
@@ -148,13 +140,11 @@
     </main>
 
     <script>
-        // --- 全域設定 ---
         const MY_ZALO_PHONE = '0839681380';
-        // ⭐ Google Apps Script 網頁應用程式網址 (/exec)
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
 
         let lastZaloMsg = '';
-        let currentLang = 'both'; // 'both' | 'zh' | 'vi'
+        let currentLang = 'both';
         let currentPage = 'home';
 
         const navLabels = {
@@ -166,10 +156,8 @@
             nav_outsource: { zh: '發包', vi: 'Thuê ngoài' },
         };
 
-        // 統一購物車訂購人資料
         let cartCustomer = { name: '', phone: '', address: '' };
 
-        // 1. 便當預約狀態 (預設數量皆為 0)
         let activeBentoCategory = 'all';
         let bentoPickupTime = '12:00 - 12:30';
         let bentoNote = '';
@@ -180,22 +168,15 @@
             { id: 'drink', zh: '飲品配菜', vi: 'Đồ uống & Thêm' },
         ];
         let bentoItems = [
-            { id: 'b1', cat: 'signature', zh: '招牌香滷排骨飯', vi: 'Cơm sườn kho', price: 65000, qty: 0, tag: '熱銷' },
-            { id: 'b2', cat: 'signature', zh: '古早味雞腿便當', vi: 'Cơm đùi gà chiên', price: 75000, qty: 0, tag: '推薦' },
             { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 70000, qty: 0, tag: '人氣' },
             { id: 'b8', cat: 'signature', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 85000, qty: 0, tag: '招牌' },
             { id: 'b9', cat: 'signature', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 75000, qty: 0, tag: '推薦' },
             { id: 'b10', cat: 'signature', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 85000, qty: 0, tag: '人氣' },
             { id: 'b11', cat: 'signature', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, tag: '熱銷' },
-            { id: 'b3', cat: 'healthy', zh: '炙燒雞胸紫米餐', vi: 'Cơm gạo lứt ức gà', price: 85000, qty: 0, tag: '低卡' },
-            { id: 'b4', cat: 'healthy', zh: '香煎鮭魚時蔬飯', vi: 'Cơm cá hồi rau củ', price: 115000, qty: 0, tag: '高蛋白' },
-            { id: 'b5', cat: 'drink', zh: '無糖冷泡高山茶', vi: 'Trà ô long lạnh', price: 25000, qty: 0, tag: '' },
-            { id: 'b6', cat: 'drink', zh: '單點溏心蛋', vi: 'Trứng lòng đào', price: 15000, qty: 0, tag: '' },
         ];
 
-        // 2. 咖啡購物狀態 — Viebucks Coffee Roasters 批發報價單 (預設數量皆為 0)
         let activeCoffeeCategory = 'bean';
-        let coffeeDelivery = 'pickup'; // 'pickup' | 'delivery'
+        let coffeeDelivery = 'pickup';
         const coffeeCategories = [
             { id: 'bean', zh: '精品熟豆 (1kg)', vi: 'Hạt rang (1kg)' },
             { id: 'steep', zh: '浸泡式 (10g)', vi: 'Túi lọc ngâm (10g)' },
@@ -231,17 +212,14 @@
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 9700, qty: 0 },
         ];
 
-        // 3. 貿易諮詢狀態
         let tradeTab = 'form';
         let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
         let tradeHistory = [];
 
-        // 4. 發包諮詢狀態
         let outsourceTab = 'form';
         let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
         let outsourceHistory = [];
 
-        // --- 工具函式 ---
         function t(zh, vi, sep = ' · ') {
             if (currentLang === 'zh') return zh;
             if (currentLang === 'vi') return vi;
@@ -270,7 +248,6 @@
             document.body.removeChild(textarea);
         }
 
-        // 產生時間字串與流水號
         function nowStr() {
             const d = new Date();
             return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -280,7 +257,6 @@
             return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
         }
 
-        // 同步寫入 Google Sheets 後端（有填入 GAS_API_URL 時自動觸發）
         async function syncToGoogleSheet(record) {
             if (!GAS_API_URL) return false;
             try {
@@ -292,7 +268,6 @@
                 });
                 return true;
             } catch (err) {
-                console.warn('Google Sheets 寫入失敗', err);
                 return false;
             }
         }
@@ -327,9 +302,7 @@
 
         function updateBottomNav() {
             const totalCartCount = bentoItems.reduce((s, i) => s + i.qty, 0) + coffeeItems.reduce((s, i) => s + i.qty, 0);
-            const hBadge = document.getElementById('header-cart-badge');
-            const nBadge = document.getElementById('nav-cart-badge');
-            [hBadge, nBadge].forEach(badge => {
+            [document.getElementById('header-cart-badge'), document.getElementById('nav-cart-badge')].forEach(badge => {
                 if (!badge) return;
                 if (totalCartCount > 0) {
                     badge.textContent = totalCartCount;
@@ -425,7 +398,6 @@
                             </button>
                         `).join('')}
                     </div>
-
                     ${totalCart > 0 ? `
                         <button onclick="navigate('cart')" class="w-full bg-ink text-washi rounded-2xl p-4 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
                             <div class="flex items-center gap-2.5">
@@ -456,7 +428,6 @@
                             ${t('訂購便當的時間為出餐前 2-3 小時，送出訂單時間需距離取餐時間 2 小時以上。', 'Vui lòng đặt cơm trước giờ nhận 2-3 tiếng (tối thiểu trước 2 tiếng).')}
                         </div>
                     </div>
-
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between">
                         <span class="text-xs font-medium text-ink">🕒 ${t('取餐時段', 'Giờ lấy cơm')}</span>
                         <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-matchaDark bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -465,7 +436,6 @@
                             `).join('')}
                         </select>
                     </div>
-
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${bentoCategories.map(cat => `
                             <button onclick="activeBentoCategory='${cat.id}'; renderPage('bento')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeBentoCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
@@ -473,7 +443,6 @@
                             </button>
                         `).join('')}
                     </div>
-
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -492,12 +461,10 @@
                             </div>
                         `).join('')}
                     </div>
-
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2">
                         <label class="block text-xs font-medium text-ink">📝 ${t('餐點備註', 'Ghi chú món ăn')}</label>
-                        <textarea rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt riêng...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${bentoNote}</textarea>
+                        <textarea rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt để riêng...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${bentoNote}</textarea>
                     </div>
-
                     <div class="bg-ink text-washi rounded-2xl p-4 flex items-center justify-between">
                         <div>
                             <div class="text-[11px] text-sand/90">${t('便當已選', 'Cơm đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
@@ -524,8 +491,7 @@
             const filtered = coffeeItems.filter(i => i.cat === activeCoffeeCategory);
             const subtotal = coffeeItems.reduce((s, i) => s + i.qty * i.price, 0);
             const totalQty = coffeeItems.reduce((s, i) => s + i.qty, 0);
-            const freeShipThreshold = 1000000;
-            const shippingFee = (coffeeDelivery === 'delivery' && subtotal > 0 && subtotal < freeShipThreshold) ? 30000 : 0;
+            const shippingFee = (coffeeDelivery === 'delivery' && subtotal > 0 && subtotal < 1000000) ? 30000 : 0;
             const grandTotal = subtotal + shippingFee;
 
             return `
@@ -534,7 +500,6 @@
                         <button onclick="coffeeDelivery='pickup'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'pickup' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('到店自取', 'Tự đến lấy')}</button>
                         <button onclick="coffeeDelivery='delivery'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'delivery' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('宅配 (滿100萬免運)', 'Giao hàng (freeship 1tr)')}</button>
                     </div>
-
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${coffeeCategories.map(cat => `
                             <button onclick="activeCoffeeCategory='${cat.id}'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
@@ -542,7 +507,6 @@
                             </button>
                         `).join('')}
                     </div>
-
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -559,7 +523,6 @@
                             </div>
                         `).join('')}
                     </div>
-
                     <div class="bg-oat border border-sand rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-xs text-muted">
                             <span>${t('咖啡小計', 'Cà phê')} (${totalQty} ${t('件', 'món')})</span>
@@ -710,7 +673,8 @@
             const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
             const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
             const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
-            const grandTotal = bentoSubtotal + coffeeSubtotal + shippingFee;
+            const coffeeTotalWithShip = coffeeSubtotal + shippingFee;
+            const grandTotal = bentoSubtotal + coffeeTotalWithShip;
 
             const parts = [];
             if (pickedBento.length > 0) parts.push(`便當(${bentoPickupTime}): ` + pickedBento.map(i => `${i.zh} x${i.qty}`).join(', '));
@@ -737,6 +701,8 @@
                 summary: parts.join(' | '),
                 detail: msg,
                 amount: grandTotal,
+                bentoAmount: bentoSubtotal,
+                coffeeAmount: coffeeTotalWithShip,
                 status: 'pending',
                 createdAt: nowStr()
             });
@@ -751,7 +717,6 @@
                         <button onclick="tradeTab='form'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫需求單', 'Gửi yêu cầu')}</button>
                         <button onclick="tradeTab='history'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('諮詢紀錄', 'Lịch sử')} (${tradeHistory.length})</button>
                     </div>
-
                     ${tradeTab === 'form' ? `
                         <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                             <div>
@@ -776,11 +741,7 @@
                         </div>
                     ` : `
                         <div class="space-y-2.5">
-                            ${tradeHistory.length === 0 ? `
-                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">
-                                    ${t('目前尚無貿易諮詢紀錄', 'Chưa có lịch sử tư vấn')}
-                                </div>
-                            ` : tradeHistory.map(item => `
+                            ${tradeHistory.length === 0 ? `<div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">${t('目前尚無貿易諮詢紀錄', 'Chưa có lịch sử tư vấn')}</div>` : tradeHistory.map(item => `
                                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-1.5">
                                     <div class="flex justify-between items-center">
                                         <span class="font-serif font-bold text-xs text-ink">${item.product}</span>
@@ -806,16 +767,9 @@
             tradeHistory.unshift(record);
             const msg = `【貿易諮詢 ${tradeId}】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'} (${record.incoterm})\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
             const synced = await syncToGoogleSheet({
-                id: tradeId,
-                type: 'trade',
-                customer: record.contact,
-                phone: record.contact,
-                address: record.incoterm,
+                id: tradeId, type: 'trade', customer: record.contact, phone: record.contact, address: record.incoterm,
                 summary: `${record.direction === 'import' ? '進口' : '出口'}｜${record.product} (${record.qty || '未填'})`,
-                detail: msg,
-                amount: 0,
-                status: 'pending',
-                createdAt: record.date
+                detail: msg, amount: 0, bentoAmount: 0, coffeeAmount: 0, status: 'pending', createdAt: record.date
             });
             tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
             tradeTab = 'history';
@@ -830,7 +784,6 @@
                         <button onclick="outsourceTab='form'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫發包單', 'Gửi dự án')}</button>
                         <button onclick="outsourceTab='history'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('案件紀錄', 'Lịch sử')} (${outsourceHistory.length})</button>
                     </div>
-
                     ${outsourceTab === 'form' ? `
                         <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                             <div>
@@ -854,11 +807,7 @@
                         </div>
                     ` : `
                         <div class="space-y-2.5">
-                            ${outsourceHistory.length === 0 ? `
-                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">
-                                    ${t('目前尚無發包案件紀錄', 'Chưa có lịch sử dự án')}
-                                </div>
-                            ` : outsourceHistory.map(item => `
+                            ${outsourceHistory.length === 0 ? `<div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center text-xs text-muted">${t('目前尚無發包案件紀錄', 'Chưa có lịch sử dự án')}</div>` : outsourceHistory.map(item => `
                                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-1.5">
                                     <div class="flex justify-between items-center">
                                         <span class="font-serif font-bold text-xs text-ink">${item.category}</span>
@@ -885,16 +834,9 @@
             outsourceHistory.unshift(record);
             const msg = `【發包諮詢 ${outId}】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
             const synced = await syncToGoogleSheet({
-                id: outId,
-                type: 'outsource',
-                customer: record.contact,
-                phone: record.contact,
-                address: record.timeline,
+                id: outId, type: 'outsource', customer: record.contact, phone: record.contact, address: record.timeline,
                 summary: `${record.category}｜${record.budget}`,
-                detail: msg,
-                amount: 0,
-                status: 'pending',
-                createdAt: record.date
+                detail: msg, amount: 0, bentoAmount: 0, coffeeAmount: 0, status: 'pending', createdAt: record.date
             });
             outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
             outsourceTab = 'history';
