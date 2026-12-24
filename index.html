@@ -57,6 +57,7 @@
 
     <main class="w-full max-w-[480px] min-h-screen bg-washi flex flex-col relative">
 
+        <!-- 頂部導覽列 -->
         <header class="sticky top-0 bg-washi/95 backdrop-blur border-b border-sand py-3.5 px-4 flex items-center justify-between shrink-0 z-20">
             <div class="flex items-center gap-2.5 min-w-0">
                 <button id="back-btn" onclick="navigate('home')" class="hidden p-1.5 -ml-1.5 rounded-full text-ink hover:bg-oat active:scale-95 transition" aria-label="返回">
@@ -66,7 +67,7 @@
                 </button>
                 <div class="min-w-0">
                     <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁 · Trang chủ</h1>
-                    <p id="header-subtitle" class="text-[11px] text-muted truncate">日常選物與商務諮詢</p>
+                    <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -82,8 +83,10 @@
             </div>
         </header>
 
+        <!-- 動態內容區 -->
         <div id="app-content" class="flex-1 p-4 pb-24"></div>
 
+        <!-- 底部導覽列 -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-washi/95 backdrop-blur border-t border-sand px-1.5 py-2 flex items-center justify-around shrink-0 z-20">
             <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -112,10 +115,12 @@
             </button>
         </nav>
 
+        <!-- Toast 通知 -->
         <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 fixed bottom-20 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap max-w-[90%] truncate">
             訊息
         </div>
 
+        <!-- Zalo 確認與傳送彈窗 -->
         <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
@@ -156,16 +161,16 @@
             nav_outsource: { zh: '發包', vi: 'Thuê ngoài' },
         };
 
+        // 統一購物車訂購人資料
         let cartCustomer = { name: '', phone: '', address: '' };
 
+        // --- 便當預約資料 (統一 80,000 VND) ---
         let activeBentoCategory = 'all';
         let bentoPickupTime = '12:00 - 12:30';
         let bentoNote = '';
         const bentoCategories = [
             { id: 'all', zh: '全部', vi: 'Tất cả' },
             { id: 'signature', zh: '招牌便當', vi: 'Cơm đặc biệt' },
-            { id: 'healthy', zh: '低卡健康', vi: 'Eat Clean' },
-            { id: 'drink', zh: '飲品配菜', vi: 'Đồ uống & Thêm' },
         ];
         let bentoItems = [
             { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000, qty: 0, tag: '人氣' },
@@ -176,43 +181,51 @@
             { id: 'b12', cat: 'signature', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, tag: '新品' },
         ];
 
+        // --- 咖啡購物資料 (已調漲 15%，支援標準 / 250g / 500g 包裝) ---
         let activeCoffeeCategory = 'bean';
         let coffeeDelivery = 'pickup';
+        let coffeePackSize = 'base';
+        const coffeePackSizes = [
+            { id: 'base', zh: '標準包裝', vi: 'Quy cách chuẩn' },
+            { id: '250g', zh: '250g 包裝', vi: 'Gói 250g' },
+            { id: '500g', zh: '500g 包裝', vi: 'Gói 500g' },
+        ];
         const coffeeCategories = [
             { id: 'bean', zh: '精品熟豆 (1kg)', vi: 'Hạt rang (1kg)' },
             { id: 'steep', zh: '浸泡式 (10g)', vi: 'Túi lọc ngâm (10g)' },
             { id: 'drip', zh: '濾掛耳 (12g)', vi: 'Phin giấy (12g)' },
         ];
         let coffeeItems = [
-            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', note: '中量 168k / 大量 162k', price: 175000, qty: 0 },
-            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', note: '中量 181k / 大量 174k', price: 188000, qty: 0 },
-            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', note: '中量 208k / 大量 200k', price: 217000, qty: 0 },
-            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', note: '中量 189k / 大量 182k', price: 197000, qty: 0 },
-            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', note: '中量 210k / 大量 202k', price: 218000, qty: 0 },
-            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', note: '中量 230k / 大量 222k', price: 240000, qty: 0 },
-            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 283000, qty: 0 },
-            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 327000, qty: 0 },
-            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 392000, qty: 0 },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 3800, qty: 0 },
-            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 3900, qty: 0 },
-            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 4200, qty: 0 },
-            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 4000, qty: 0 },
-            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 4200, qty: 0 },
-            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 4400, qty: 0 },
-            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 4800, qty: 0 },
-            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 5300, qty: 0 },
-            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 5900, qty: 0 },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 7100, qty: 0 },
-            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 7300, qty: 0 },
-            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 7600, qty: 0 },
-            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', note: '501+ 7.1k / 2k+ 6.8k', price: 7400, qty: 0 },
-            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', note: '501+ 7.3k / 2k+ 7.0k', price: 7600, qty: 0 },
-            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', note: '501+ 7.6k / 2k+ 7.3k', price: 7900, qty: 0 },
-            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', note: '501+ 8.1k / 2k+ 7.8k', price: 8400, qty: 0 },
-            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', note: '501+ 8.6k / 2k+ 8.2k', price: 8900, qty: 0 },
-            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 9700, qty: 0 },
+            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', note: '中量 168k / 大量 162k', price: 201300, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', note: '中量 181k / 大量 174k', price: 216200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', note: '中量 208k / 大量 200k', price: 249600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', note: '中量 189k / 大量 182k', price: 226600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', note: '中量 210k / 大量 202k', price: 250700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', note: '中量 230k / 大量 222k', price: 276000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 325500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 376100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 450800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 4400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 4500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 4800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 4600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 4800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 5100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 5500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 6100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 6800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 8200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 8400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', note: '501+ 7.1k / 2k+ 6.8k', price: 8500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', note: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', note: '501+ 7.6k / 2k+ 7.3k', price: 9100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', note: '501+ 8.1k / 2k+ 7.8k', price: 9700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', note: '501+ 8.6k / 2k+ 8.2k', price: 10200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 11200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
         ];
 
+        // --- 貿易與發包諮詢狀態 ---
         let tradeTab = 'form';
         let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
         let tradeHistory = [];
@@ -221,14 +234,56 @@
         let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
         let outsourceHistory = [];
 
-        function t(zh, vi, sep = ' · ') {
+        // --- 工具函式 ---
+        function t(zh, vi, separator = ' · ') {
             if (currentLang === 'zh') return zh;
             if (currentLang === 'vi') return vi;
-            return `${zh}${sep}${vi}`;
+            return `${zh}${separator}${vi}`;
+        }
+
+        function ensureCoffeePackQtys(item) {
+            if (!item.packQtys) {
+                item.packQtys = { base: Number(item.qty) || 0, '250g': 0, '500g': 0 };
+            }
+            return item.packQtys;
+        }
+
+        function getCoffeePackPrice(item, packSize) {
+            const basePrice = Number(item.price) || 0;
+            if (item.cat !== 'bean') return basePrice;
+            if (packSize === '250g') {
+                return Math.round(basePrice / 4) + 10000;
+            }
+            if (packSize === '500g') {
+                return Math.round(basePrice / 2) + 10000;
+            }
+            return basePrice;
+        }
+
+        function getCoffeePackLabel(packSize, cat = 'bean') {
+            if (cat === 'steep') return '10g/包';
+            if (cat === 'drip') return '12g/包';
+            if (packSize === '250g') return '250g';
+            if (packSize === '500g') return '500g';
+            return '1kg';
+        }
+
+        function getCoffeeTotalQty(item) {
+            const q = ensureCoffeePackQtys(item);
+            if (item.cat !== 'bean') return Number(q.base) || 0;
+            return (Number(q.base) || 0) + (Number(q['250g']) || 0) + (Number(q['500g']) || 0);
+        }
+
+        function getCoffeeItemSubtotal(item) {
+            const q = ensureCoffeePackQtys(item);
+            if (item.cat !== 'bean') return (Number(q.base) || 0) * getCoffeePackPrice(item, 'base');
+            return (Number(q.base) || 0) * getCoffeePackPrice(item, 'base')
+                + (Number(q['250g']) || 0) * getCoffeePackPrice(item, '250g')
+                + (Number(q['500g']) || 0) * getCoffeePackPrice(item, '500g');
         }
 
         function formatVND(num) {
-            return Number(num).toLocaleString('vi-VN');
+            return Number(num || 0).toLocaleString('vi-VN');
         }
 
         function showToast(msg) {
@@ -302,7 +357,7 @@
         }
 
         function updateBottomNav() {
-            const totalCartCount = bentoItems.reduce((s, i) => s + i.qty, 0) + coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const totalCartCount = bentoItems.reduce((s, i) => s + i.qty, 0) + coffeeItems.reduce((s, i) => s + getCoffeeTotalQty(i), 0);
             [document.getElementById('header-cart-badge'), document.getElementById('nav-cart-badge')].forEach(badge => {
                 if (!badge) return;
                 if (totalCartCount > 0) {
@@ -371,9 +426,10 @@
             }
         }
 
+        // --- 1. 首頁 ---
         function renderHome() {
             const bentoCount = bentoItems.reduce((s, i) => s + i.qty, 0);
-            const coffeeCount = coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const coffeeCount = coffeeItems.reduce((s, i) => s + getCoffeeTotalQty(i), 0);
             const totalCart = bentoCount + coffeeCount;
             const tiles = [
                 { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
@@ -415,6 +471,7 @@
             `;
         }
 
+        // --- 2. 便當預約 ---
         function renderBento() {
             const filtered = activeBentoCategory === 'all' ? bentoItems : bentoItems.filter(i => i.cat === activeBentoCategory);
             const totalQty = bentoItems.reduce((s, i) => s + i.qty, 0);
@@ -488,10 +545,13 @@
             renderPage('bento');
         }
 
+        // --- 3. 咖啡購物 ---
         function renderCoffee() {
+            const isBeanCat = activeCoffeeCategory === 'bean';
+            if (!isBeanCat && coffeePackSize !== 'base') coffeePackSize = 'base';
             const filtered = coffeeItems.filter(i => i.cat === activeCoffeeCategory);
-            const subtotal = coffeeItems.reduce((s, i) => s + i.qty * i.price, 0);
-            const totalQty = coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const subtotal = coffeeItems.reduce((s, i) => s + getCoffeeItemSubtotal(i), 0);
+            const totalQty = coffeeItems.reduce((s, i) => s + getCoffeeTotalQty(i), 0);
             const shippingFee = (coffeeDelivery === 'delivery' && subtotal > 0 && subtotal < 1000000) ? 30000 : 0;
             const grandTotal = subtotal + shippingFee;
 
@@ -503,26 +563,44 @@
                     </div>
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${coffeeCategories.map(cat => `
-                            <button onclick="activeCoffeeCategory='${cat.id}'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
+                            <button onclick="activeCoffeeCategory='${cat.id}'; if('${cat.id}'!=='bean') coffeePackSize='base'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${t(cat.zh, cat.vi)}
                             </button>
                         `).join('')}
                     </div>
+                    ${isBeanCat ? `
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-2.5 space-y-1.5">
+                        <div class="grid grid-cols-3 gap-1.5 text-xs font-medium">
+                            ${coffeePackSizes.map(pk => `
+                                <button onclick="coffeePackSize='${pk.id}'; renderPage('coffee')" class="py-1.5 rounded-xl border transition ${coffeePackSize === pk.id ? 'bg-ink text-washi border-ink' : 'bg-washi text-muted border-sand hover:border-matcha/50'}">
+                                    ${pk.id === 'base' ? t('1kg 包裝', 'Gói 1kg') : t(pk.zh, pk.vi)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
                     <div class="grid grid-cols-2 gap-2.5">
-                        ${filtered.map(item => `
+                        ${filtered.map(item => {
+                            const q = ensureCoffeePackQtys(item);
+                            const activePack = item.cat === 'bean' ? coffeePackSize : 'base';
+                            const currentPackQty = Number(q[activePack]) || 0;
+                            const currentPackPrice = getCoffeePackPrice(item, activePack);
+                            const packLabel = getCoffeePackLabel(activePack, item.cat);
+                            const itemTotalQty = getCoffeeTotalQty(item);
+                            return `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
                                 <div>
                                     <div class="font-serif font-bold text-xs text-ink leading-snug">${item.zh}</div>
                                     ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
                                     <div class="text-[9px] text-clay mt-1">${item.note}</div>
-                                    <div class="text-xs font-bold text-matcha mt-1">${formatVND(item.price)} đ</div>
+                                    <div class="text-xs font-bold text-matcha mt-1">${formatVND(currentPackPrice)} đ <span class="text-[10px] font-normal text-muted">(${packLabel})</span></div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/70">
-                                    <label class="text-[10px] text-muted shrink-0">${t('數量', 'SL')}</label>
-                                    <input type="number" min="0" inputmode="numeric" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setCoffeeQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                    <label class="text-[10px] text-muted shrink-0">${packLabel}${item.cat === 'bean' && itemTotalQty > 0 ? ` · 共${itemTotalQty}` : ''}</label>
+                                    <input type="number" min="0" inputmode="numeric" value="${currentPackQty > 0 ? currentPackQty : ''}" placeholder="0" onchange="setCoffeeQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
                                 </div>
                             </div>
-                        `).join('')}
+                        `}).join('')}
                     </div>
                     <div class="bg-oat border border-sand rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-xs text-muted">
@@ -549,37 +627,57 @@
             const target = coffeeItems.find(i => i.id === id);
             if (!target) return;
             const parsed = parseInt(val, 10);
-            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            const q = ensureCoffeePackQtys(target);
+            const activePack = target.cat === 'bean' ? coffeePackSize : 'base';
+            q[activePack] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            target.qty = getCoffeeTotalQty(target);
             updateBottomNav();
             renderPage('coffee');
         }
 
+        // --- 4. 統一購物車 ---
         function renderCart() {
             const pickedBento = bentoItems.filter(i => i.qty > 0);
-            const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
+            const pickedCoffeeEntries = [];
+            coffeeItems.forEach(item => {
+                const q = ensureCoffeePackQtys(item);
+                const validPacks = item.cat === 'bean' ? ['base', '250g', '500g'] : ['base'];
+                validPacks.forEach(pk => {
+                    const qty = Number(q[pk]) || 0;
+                    if (qty > 0) {
+                        pickedCoffeeEntries.push({
+                            id: item.id,
+                            packSize: pk,
+                            zh: `${item.zh} (${getCoffeePackLabel(pk, item.cat)})`,
+                            qty,
+                            price: getCoffeePackPrice(item, pk)
+                        });
+                    }
+                });
+            });
             const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
-            const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
+            const coffeeSubtotal = pickedCoffeeEntries.reduce((s, i) => s + i.qty * i.price, 0);
             const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
             const grandTotal = bentoSubtotal + coffeeSubtotal + shippingFee;
-            const isEmpty = pickedBento.length === 0 && pickedCoffee.length === 0;
+            const isEmpty = pickedBento.length === 0 && pickedCoffeeEntries.length === 0;
 
             return `
                 <div class="fade-in space-y-3.5">
                     ${isEmpty ? `
-                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center space-y-3 mt-4">
-                            <div class="text-4xl">🛒</div>
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-10 text-center space-y-3">
+                            <div class="text-3xl">🛒</div>
                             <div class="font-serif font-bold text-sm text-ink">${t('購物車目前是空的', 'Giỏ hàng đang trống')}</div>
-                            <p class="text-xs text-muted">${t('請先到「便當」或「咖啡」填寫需要訂購的數量。', 'Vui lòng chọn số lượng ở mục Cơm hoặc Cà phê.')}</p>
-                            <div class="grid grid-cols-2 gap-2 pt-2">
-                                <button onclick="navigate('bento')" class="py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">🍱 ${t('去點便當', 'Đặt cơm')}</button>
-                                <button onclick="navigate('coffee')" class="py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">☕ ${t('去買咖啡', 'Mua cà phê')}</button>
+                            <p class="text-xs text-muted">${t('請先前往「便當預約」或「咖啡購物」填入數量。', 'Vui lòng chọn cơm hoặc cà phê trước.')}</p>
+                            <div class="flex justify-center gap-2 pt-2">
+                                <button onclick="navigate('bento')" class="px-4 py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">🍱 ${t('去訂便當', 'Đặt cơm')}</button>
+                                <button onclick="navigate('coffee')" class="px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-medium">☕ ${t('去買咖啡', 'Mua cà phê')}</button>
                             </div>
                         </div>
                     ` : `
                         ${pickedBento.length > 0 ? `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
                                 <div class="flex items-center justify-between border-b border-sand pb-2">
-                                    <span class="font-serif font-bold text-xs text-ink">🍱 ${t('便當預約明細', 'Chi tiết cơm')}</span>
+                                    <span class="font-serif font-bold text-xs text-ink">🍱 ${t('便當預約明細', 'Chi tiết đặt cơm')}</span>
                                     <span class="text-[10px] text-muted">${bentoPickupTime}</span>
                                 </div>
                                 ${pickedBento.map(item => `
@@ -596,20 +694,20 @@
                             </div>
                         ` : ''}
 
-                        ${pickedCoffee.length > 0 ? `
+                        ${pickedCoffeeEntries.length > 0 ? `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
                                 <div class="flex items-center justify-between border-b border-sand pb-2">
                                     <span class="font-serif font-bold text-xs text-ink">☕ ${t('咖啡購物明細', 'Chi tiết cà phê')}</span>
                                     <span class="text-[10px] text-muted">${coffeeDelivery === 'pickup' ? t('到店自取', 'Tự lấy') : t('宅配寄送', 'Giao hàng')}</span>
                                 </div>
-                                ${pickedCoffee.map(item => `
+                                ${pickedCoffeeEntries.map(entry => `
                                     <div class="flex items-center justify-between gap-2 text-xs">
                                         <div class="min-w-0 flex-1">
-                                            <div class="font-medium text-ink truncate">${item.zh}</div>
-                                            <div class="text-[10px] text-muted">${formatVND(item.price)} đ</div>
+                                            <div class="font-medium text-ink truncate">${entry.zh}</div>
+                                            <div class="text-[10px] text-muted">${formatVND(entry.price)} đ</div>
                                         </div>
-                                        <input type="number" min="0" inputmode="numeric" value="${item.qty}" onchange="setCartItemQty('coffee', '${item.id}', this.value)" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
-                                        <div class="w-16 text-right font-bold text-matcha">${formatVND(item.qty * item.price)}</div>
+                                        <input type="number" min="0" inputmode="numeric" value="${entry.qty}" onchange="setCartItemQty('coffee', '${entry.id}', this.value, '${entry.packSize}')" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
+                                        <div class="w-16 text-right font-bold text-matcha">${formatVND(entry.qty * entry.price)}</div>
                                     </div>
                                 `).join('')}
                             </div>
@@ -619,19 +717,19 @@
                             <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
                             <input type="text" value="${cartCustomer.name}" oninput="cartCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <input type="tel" value="${cartCustomer.phone}" oninput="cartCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                            <input type="text" value="${cartCustomer.address}" oninput="cartCustomer.address = this.value" placeholder="${t('地址 / 送餐地點', 'Địa chỉ nhận hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="text" value="${cartCustomer.address}" oninput="cartCustomer.address = this.value" placeholder="${t('地址 / 取餐備註 (選填)', 'Địa chỉ / Ghi chú (tùy chọn)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
                         </div>
 
-                        <div class="bg-ink text-washi rounded-2xl p-4 space-y-2">
-                            ${bentoSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('便當小計', 'Tổng cơm')}</span><span>${formatVND(bentoSubtotal)} đ</span></div>` : ''}
-                            ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡小計', 'Tổng cà phê')}</span><span>${formatVND(coffeeSubtotal)} đ</span></div>` : ''}
-                            ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡運費 (滿100萬免運)', 'Phí giao')}</span><span>${shippingFee === 0 ? t('免運', 'Miễn phí') : formatVND(shippingFee) + ' đ'}</span></div>` : ''}
-                            <div class="flex justify-between items-center pt-2 border-t border-sand/30">
-                                <span class="text-xs font-bold">${t('合併總計', 'Tổng cộng')}</span>
+                        <div class="bg-ink text-washi rounded-2xl p-4 space-y-2.5">
+                            ${bentoSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('便當小計', 'Cơm')}</span><span>${formatVND(bentoSubtotal)} đ</span></div>` : ''}
+                            ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡小計', 'Cà phê')}</span><span>${formatVND(coffeeSubtotal)} đ</span></div>` : ''}
+                            ${shippingFee > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('運費', 'Phí giao')}</span><span>${formatVND(shippingFee)} đ</span></div>` : ''}
+                            <div class="flex justify-between items-center pt-2 border-t border-sand/20">
+                                <span class="text-xs font-bold">${t('總計金額', 'Tổng cộng')}</span>
                                 <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
                             </div>
-                            <button onclick="submitCartToZalo()" class="w-full mt-1 py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
-                                ${t('送出訂單', 'Gửi đơn hàng')}
+                            <button onclick="submitCartToZalo()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                                ${t('送出訂單並開啟 Zalo', 'Gửi đơn & mở Zalo')}
                             </button>
                         </div>
                     `}
@@ -639,20 +737,41 @@
             `;
         }
 
-        function setCartItemQty(type, id, val) {
+        function setCartItemQty(type, id, val, packSize = 'base') {
             const list = type === 'bento' ? bentoItems : coffeeItems;
             const target = list.find(i => i.id === id);
             if (!target) return;
             const parsed = parseInt(val, 10);
-            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            const cleanQty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            if (type === 'coffee') {
+                const q = ensureCoffeePackQtys(target);
+                q[packSize] = cleanQty;
+                target.qty = getCoffeeTotalQty(target);
+            } else {
+                target.qty = cleanQty;
+            }
             updateBottomNav();
             renderPage('cart');
         }
 
         async function submitCartToZalo() {
             const pickedBento = bentoItems.filter(i => i.qty > 0);
-            const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
-            if (pickedBento.length === 0 && pickedCoffee.length === 0) {
+            const pickedCoffeeEntries = [];
+            coffeeItems.forEach(item => {
+                const q = ensureCoffeePackQtys(item);
+                const validPacks = item.cat === 'bean' ? ['base', '250g', '500g'] : ['base'];
+                validPacks.forEach(pk => {
+                    const qty = Number(q[pk]) || 0;
+                    if (qty > 0) {
+                        pickedCoffeeEntries.push({
+                            zh: `${item.zh} (${getCoffeePackLabel(pk, item.cat)})`,
+                            qty,
+                            price: getCoffeePackPrice(item, pk)
+                        });
+                    }
+                });
+            });
+            if (pickedBento.length === 0 && pickedCoffeeEntries.length === 0) {
                 showToast('購物車是空的');
                 return;
             }
@@ -672,14 +791,14 @@
                 return;
             }
             const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
-            const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
+            const coffeeSubtotal = pickedCoffeeEntries.reduce((s, i) => s + i.qty * i.price, 0);
             const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
             const coffeeTotalWithShip = coffeeSubtotal + shippingFee;
             const grandTotal = bentoSubtotal + coffeeTotalWithShip;
 
             const parts = [];
             if (pickedBento.length > 0) parts.push(`便當(${bentoPickupTime}): ` + pickedBento.map(i => `${i.zh} x${i.qty}`).join(', '));
-            if (pickedCoffee.length > 0) parts.push(`咖啡(${coffeeDelivery === 'pickup' ? '自取' : '宅配'}): ` + pickedCoffee.map(i => `${i.zh} x${i.qty}`).join(', '));
+            if (pickedCoffeeEntries.length > 0) parts.push(`咖啡(${coffeeDelivery === 'pickup' ? '自取' : '宅配'}): ` + pickedCoffeeEntries.map(i => `${i.zh} x${i.qty}`).join(', '));
 
             const orderId = genId('ORD');
             let msg = `【訂購單 ${orderId}】\n`;
@@ -687,8 +806,8 @@
                 msg += `🍱 便當 (${bentoPickupTime})\n` + pickedBento.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
                 if (bentoNote) msg += `備註：${bentoNote}\n`;
             }
-            if (pickedCoffee.length > 0) {
-                msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n` + pickedCoffee.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
+            if (pickedCoffeeEntries.length > 0) {
+                msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n` + pickedCoffeeEntries.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
                 if (shippingFee > 0) msg += `運費：${formatVND(shippingFee)}\n`;
             }
             msg += `總計：${formatVND(grandTotal)} đ\n姓名：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
@@ -711,6 +830,7 @@
             sendToZalo(msg, synced);
         }
 
+        // --- 5. 貿易諮詢 ---
         function renderTrade() {
             return `
                 <div class="fade-in space-y-3.5">
@@ -778,6 +898,7 @@
             sendToZalo(msg, synced);
         }
 
+        // --- 6. 發包諮詢 ---
         function renderOutsource() {
             return `
                 <div class="fade-in space-y-3.5">
@@ -845,6 +966,7 @@
             sendToZalo(msg, synced);
         }
 
+        // 初始化
         window.onload = function () {
             navigate('home');
         };
