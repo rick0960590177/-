@@ -180,7 +180,7 @@
             { id: 'b12', cat: 'signature', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, tag: '新品' },
         ];
 
-        // --- 咖啡購物資料 (已調漲 15%，支援標準 / 250g / 500g 包裝) ---
+        // --- 咖啡購物資料 (熟豆/濾掛已調漲 15%，浸泡式已調整為原價 * 2.5，支援標準 / 250g / 500g 包裝) ---
         let activeCoffeeCategory = 'bean';
         let coffeeDelivery = 'pickup';
         let coffeePackSize = 'base';
@@ -204,15 +204,15 @@
             { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 325500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
             { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 376100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 450800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 4400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 4500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 4800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 4600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 4800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 5100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 5500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 6100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 6800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 11000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 11250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 11500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 12750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 13750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 15250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 17000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
             { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 8200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
             { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 8400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
             { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
