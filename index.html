@@ -312,6 +312,18 @@
             return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
         }
 
+        function clearCartState() {
+            bentoItems.forEach(item => {
+                item.qty = 0;
+            });
+            coffeeItems.forEach(item => {
+                item.qty = 0;
+                item.packQtys = { base: 0, '250g': 0, '500g': 0 };
+            });
+            bentoNote = '';
+            cartCustomer = { name: '', phone: '', address: '' };
+        }
+
         async function syncToGoogleSheet(record) {
             if (!GAS_API_URL) return false;
             try {
@@ -332,8 +344,8 @@
             copyText(message);
             document.getElementById('submit-preview').textContent = message;
             document.getElementById('submit-modal-desc').textContent = synced
-                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}，並已複製內容至剪貼簿。`
-                : '內容已複製至剪貼簿；若尚未同步至試算表，請稍後再試。';
+                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}並清空購物車，內容已複製至剪貼簿。`
+                : '已清空購物車並複製內容至剪貼簿；若尚未同步至試算表，請稍後再試。';
             document.getElementById('submit-modal').classList.remove('hidden');
         }
 
@@ -825,6 +837,9 @@
                 createdAt: nowStr()
             });
 
+            clearCartState();
+            updateBottomNav();
+            renderPage('cart');
             openSubmitModal(msg, synced, orderId);
         }
 
