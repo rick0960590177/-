@@ -83,9 +83,17 @@
                         <p id="header-subtitle" class="text-[11px] text-muted truncate">日常選物與商務諮詢</p>
                     </div>
                 </div>
-                <button onclick="cycleLang()" class="shrink-0 px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
-                    中 / VI
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span id="header-cart-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-clay text-washi text-[9px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="cycleLang()" class="px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
+                        中 / VI
+                    </button>
+                </div>
             </header>
 
             <!-- 頁面動態內容區 -->
@@ -94,7 +102,7 @@
             </div>
 
             <!-- 底部快捷導覽列 -->
-            <nav class="bg-washi/95 backdrop-blur border-t border-sand px-2 py-2 flex items-center justify-around shrink-0 z-20">
+            <nav class="bg-washi/95 backdrop-blur border-t border-sand px-1.5 py-2 flex items-center justify-around shrink-0 z-20">
                 <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span class="text-[10px]" data-i18n="nav_home">首頁</span>
@@ -106,6 +114,11 @@
                 <button onclick="navigate('coffee')" data-nav="coffee" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                     <span class="text-lg leading-none">☕</span>
                     <span class="text-[10px]" data-i18n="nav_coffee">咖啡</span>
+                </button>
+                <button onclick="navigate('cart')" data-nav="cart" class="nav-item relative flex flex-col items-center gap-0.5 text-muted p-1.5">
+                    <span class="text-lg leading-none">🛒</span>
+                    <span class="text-[10px]" data-i18n="nav_cart">購物車</span>
+                    <span id="nav-cart-badge" class="hidden absolute top-0.5 right-0 min-w-[15px] h-[15px] px-1 rounded-full bg-clay text-washi text-[9px] font-bold flex items-center justify-center">0</span>
                 </button>
                 <button onclick="navigate('trade')" data-nav="trade" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                     <span class="text-lg leading-none">🌐</span>
@@ -135,9 +148,13 @@
             nav_home: { zh: '首頁', vi: 'Trang chủ' },
             nav_bento: { zh: '便當', vi: 'Cơm' },
             nav_coffee: { zh: '咖啡', vi: 'Cà phê' },
+            nav_cart: { zh: '購物車', vi: 'Giỏ hàng' },
             nav_trade: { zh: '貿易', vi: 'TM' },
             nav_outsource: { zh: '發包', vi: 'Thuê ngoài' },
         };
+
+        // 統一購物車訂購人資料
+        let cartCustomer = { name: '', phone: '', address: '' };
 
         // 1. 便當預約狀態 (預設數量皆為 0)
         let activeBentoCategory = 'all';
@@ -263,6 +280,19 @@
         }
 
         function updateBottomNav() {
+            const totalCartCount = bentoItems.reduce((s, i) => s + i.qty, 0) + coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const hBadge = document.getElementById('header-cart-badge');
+            const nBadge = document.getElementById('nav-cart-badge');
+            [hBadge, nBadge].forEach(badge => {
+                if (!badge) return;
+                if (totalCartCount > 0) {
+                    badge.textContent = totalCartCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+
             document.querySelectorAll('.nav-item').forEach(btn => {
                 const nav = btn.dataset.nav;
                 const span = btn.querySelector('span[data-i18n]');
@@ -299,12 +329,16 @@
                 container.innerHTML = renderHome();
             } else if (page === 'bento') {
                 titleEl.textContent = t('便當預約', 'Đặt cơm trước');
-                subEl.textContent = t('選擇餐點與取餐時段', 'Chọn món & giờ lấy');
+                subEl.textContent = t('填寫數量並併入購物車', 'Nhập số lượng vào giỏ');
                 container.innerHTML = renderBento();
             } else if (page === 'coffee') {
                 titleEl.textContent = t('咖啡購物', 'Mua cà phê');
                 subEl.textContent = 'Viebucks Coffee Roasters';
                 container.innerHTML = renderCoffee();
+            } else if (page === 'cart') {
+                titleEl.textContent = t('購物車', 'Giỏ hàng');
+                subEl.textContent = t('便當與咖啡合併結帳', 'Gộp đơn cơm & cà phê');
+                container.innerHTML = renderCart();
             } else if (page === 'trade') {
                 titleEl.textContent = t('貿易諮詢', 'Tư vấn thương mại');
                 subEl.textContent = t('進出口報價與通關', 'Xuất nhập khẩu & báo giá');
@@ -316,55 +350,67 @@
             }
         }
 
-        // --- 1. 首頁 (4 大核心入口，無系統摘要) ---
+        // --- 1. 首頁 (4 大核心入口 + 購物車快捷) ---
         function renderHome() {
             const bentoCount = bentoItems.reduce((s, i) => s + i.qty, 0);
             const coffeeCount = coffeeItems.reduce((s, i) => s + i.qty, 0);
+            const totalCart = bentoCount + coffeeCount;
             const tiles = [
-                { id: 'bento', icon: '🍱', zh: '便當預約', vi: 'Đặt cơm', desc: t('時段與客製備註', 'Giờ lấy & ghi chú'), badge: `${bentoCount} 份` },
-                { id: 'coffee', icon: '☕', zh: '咖啡購物', vi: 'Cà phê', desc: t('熟豆・浸泡・濾掛', 'Hạt rang・Túi lọc'), badge: `${coffeeCount} 件` },
-                { id: 'trade', icon: '🌐', zh: '貿易諮詢', vi: 'Tư vấn TM', desc: t('進出口需求表單', 'Phiếu yêu cầu TM'), badge: `${tradeHistory.length} 筆` },
-                { id: 'outsource', icon: '🤝', zh: '發包諮詢', vi: 'Thuê ngoài', desc: t('外包專案評估單', 'Phiếu dự án'), badge: `${outsourceHistory.length} 筆` },
+                { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
+                { id: 'coffee', zh: '咖啡購物', vi: 'Cà phê', icon: '☕', badge: `${coffeeCount} ${t('件', 'món')}`, desc: 'Viebucks Roasters' },
+                { id: 'trade', zh: '貿易諮詢', vi: 'Tư vấn TM', icon: '🌐', badge: `${tradeHistory.length} ${t('筆', 'mục')}`, desc: t('進出口報價・通關', 'XNK & báo giá') },
+                { id: 'outsource', zh: '發包諮詢', vi: 'Thuê ngoài', icon: '🤝', badge: `${outsourceHistory.length} ${t('筆', 'mục')}`, desc: t('外包專案・需求評估', 'Đánh giá dự án') },
             ];
 
             return `
-                <div class="fade-in space-y-5 pt-2">
-                    <div class="px-1">
-                        <p class="text-[11px] tracking-[0.2em] text-muted uppercase">Select Service</p>
-                        <h2 class="font-serif text-xl font-bold text-ink mt-1">${t('請問需要哪項服務？', 'Bạn cần dịch vụ nào?')}</h2>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3.5">
+                <div class="fade-in space-y-4">
+                    <!-- 4 大核心入口 (2x2 日式文青卡片) -->
+                    <div class="grid grid-cols-2 gap-3">
                         ${tiles.map(item => `
-                            <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[145px] shadow-[0_2px_10px_rgba(63,58,52,0.03)]">
-                                <div class="flex items-start justify-between w-full">
+                            <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[128px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
+                                <div class="flex items-center justify-between w-full">
                                     <span class="text-2xl">${item.icon}</span>
-                                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-oat text-ink">${item.badge}</span>
+                                    <span class="text-[10px] font-medium bg-oat text-matchaDark px-2 py-0.5 rounded-full border border-sand">${item.badge}</span>
                                 </div>
-                                <div class="mt-4">
+                                <div class="mt-3">
                                     <div class="font-serif font-bold text-ink text-base leading-snug">${item.zh}</div>
-                                    ${currentLang !== 'zh' ? `<div class="text-[11px] text-matcha mt-0.5">${item.vi}</div>` : ''}
-                                    <div class="text-[10px] text-muted mt-1.5 leading-tight">${item.desc}</div>
+                                    ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">${item.vi}</div>` : ''}
+                                    <div class="text-[10px] text-muted/80 mt-1">${item.desc}</div>
                                 </div>
                             </button>
                         `).join('')}
                     </div>
+
+                    ${totalCart > 0 ? `
+                        <button onclick="navigate('cart')" class="w-full bg-ink text-washi rounded-2xl p-4 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg">🛒</span>
+                                <div class="text-left">
+                                    <div class="font-serif font-bold text-xs">${t('前往購物車結帳', 'Thanh toán giỏ hàng')}</div>
+                                    <div class="text-[10px] text-sand/80">${t('目前共選購', 'Đang có')} ${totalCart} ${t('件商品', 'món')}</div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-clay font-bold">→</span>
+                        </button>
+                    ` : ''}
                 </div>
             `;
         }
 
-        // --- 2. 便當預約 (多宮格 + 訂購人資料 + Zalo) ---
+        // --- 2. 便當預約 (多宮格 + 空白數量輸入欄) ---
         function renderBento() {
-            const filtered = activeBentoCategory === 'all' ? bentoItems : bentoItems.filter(i => i.cat === activeBentoCategory);
+            const filtered = activeBentoCategory === 'all'
+                ? bentoItems
+                : bentoItems.filter(i => i.cat === activeBentoCategory);
             const totalQty = bentoItems.reduce((s, i) => s + i.qty, 0);
             const totalPrice = bentoItems.reduce((s, i) => s + i.qty * i.price, 0);
 
             return `
                 <div class="fade-in space-y-3.5">
                     <!-- 取餐時段 -->
-                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between">
                         <span class="text-xs font-medium text-ink">🕒 ${t('取餐時段', 'Giờ lấy cơm')}</span>
-                        <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-ink bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-matchaDark bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             ${['11:30 - 12:00', '12:00 - 12:30', '12:30 - 13:00', '17:30 - 18:00'].map(slot => `
                                 <option value="${slot}" ${bentoPickupTime === slot ? 'selected' : ''}>${slot}</option>
                             `).join('')}
@@ -380,7 +426,7 @@
                         `).join('')}
                     </div>
 
-                    <!-- 多宮格餐點清單 -->
+                    <!-- 多宮格餐點清單 (空白數量輸入欄) -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -392,10 +438,9 @@
                                     ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
                                     <div class="text-xs font-bold text-matcha mt-1.5">${formatVND(item.price)} đ</div>
                                 </div>
-                                <div class="flex items-center justify-between pt-2 border-t border-sand/70">
-                                    <button onclick="updateBentoQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-oat hover:bg-sand text-ink font-bold text-sm active:scale-95">-</button>
-                                    <span class="font-bold text-xs text-ink">${item.qty}</span>
-                                    <button onclick="updateBentoQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-matcha hover:bg-matchaDark text-washi font-bold text-sm active:scale-95">+</button>
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/70">
+                                    <label class="text-[10px] text-muted shrink-0">${t('數量', 'SL')}</label>
+                                    <input type="number" min="0" inputmode="numeric" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setBentoQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
                                 </div>
                             </div>
                         `).join('')}
@@ -407,52 +452,30 @@
                         <textarea rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt riêng...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${bentoNote}</textarea>
                     </div>
 
-                    <!-- 訂購人資料欄位 -->
-                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
-                        <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
-                        <input type="text" value="${bentoCustomer.name}" oninput="bentoCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                        <input type="tel" value="${bentoCustomer.phone}" oninput="bentoCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                        <input type="text" value="${bentoCustomer.address}" oninput="bentoCustomer.address = this.value" placeholder="${t('地址 / 送餐地點', 'Địa chỉ giao hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                    </div>
-
-                    <!-- 合計與送出 -->
+                    <!-- 合計與前往購物車 -->
                     <div class="bg-ink text-washi rounded-2xl p-4 flex items-center justify-between">
                         <div>
-                            <div class="text-[11px] text-sand/90">${t('已選', 'Đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
+                            <div class="text-[11px] text-sand/90">${t('便當已選', 'Cơm đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
                             <div class="font-serif text-lg font-bold text-washi">${formatVND(totalPrice)} đ</div>
                         </div>
-                        <button onclick="submitBentoOrder()" class="px-4 py-2.5 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-95 transition">
-                            ${t('送出預約至 Zalo', 'Gửi qua Zalo')}
+                        <button onclick="navigate('cart')" class="px-4 py-2.5 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-95 transition">
+                            🛒 ${t('前往購物車', 'Xem giỏ hàng')}
                         </button>
                     </div>
                 </div>
             `;
         }
 
-        function updateBentoQty(id, delta) {
+        function setBentoQty(id, val) {
             const target = bentoItems.find(i => i.id === id);
             if (!target) return;
-            target.qty = Math.max(0, target.qty + delta);
+            const parsed = parseInt(val, 10);
+            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            updateBottomNav();
             renderPage('bento');
         }
 
-        function submitBentoOrder() {
-            const picked = bentoItems.filter(i => i.qty > 0);
-            if (picked.length === 0) {
-                showToast('請至少選擇 1 份便當 / Chọn ít nhất 1 phần');
-                return;
-            }
-            if (!bentoCustomer.name.trim() || !bentoCustomer.phone.trim()) {
-                showToast('請填寫訂購人名字與電話');
-                return;
-            }
-            const totalPrice = picked.reduce((s, i) => s + i.qty * i.price, 0);
-            const lines = picked.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
-            const msg = `【便當預約訂單】\n取餐時段：${bentoPickupTime}\n${lines}\n合計：${formatVND(totalPrice)} đ\n備註：${bentoNote || '無'}\n---\n訂購人：${bentoCustomer.name}\n電話：${bentoCustomer.phone}\n地址：${bentoCustomer.address || '未填'}`;
-            sendToZalo(msg);
-        }
-
-        // --- 3. 咖啡購物 (Viebucks 多宮格 + 滿 100 萬免運 + 訂購人資料 + Zalo) ---
+        // --- 3. 咖啡購物 (Viebucks 多宮格 + 空白數量輸入欄) ---
         function renderCoffee() {
             const filtered = coffeeItems.filter(i => i.cat === activeCoffeeCategory);
             const subtotal = coffeeItems.reduce((s, i) => s + i.qty * i.price, 0);
@@ -478,7 +501,7 @@
                         `).join('')}
                     </div>
 
-                    <!-- 多宮格商品清單 -->
+                    <!-- 多宮格商品清單 (空白數量輸入欄) -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -488,27 +511,18 @@
                                     <div class="text-[9px] text-clay mt-1">${item.note}</div>
                                     <div class="text-xs font-bold text-matcha mt-1">${formatVND(item.price)} đ</div>
                                 </div>
-                                <div class="flex items-center justify-between pt-2 border-t border-sand/70">
-                                    <button onclick="updateCoffeeQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-oat hover:bg-sand text-ink font-bold text-sm active:scale-95">-</button>
-                                    <span class="font-bold text-xs text-ink">${item.qty}</span>
-                                    <button onclick="updateCoffeeQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-matcha hover:bg-matchaDark text-washi font-bold text-sm active:scale-95">+</button>
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/70">
+                                    <label class="text-[10px] text-muted shrink-0">${t('數量', 'SL')}</label>
+                                    <input type="number" min="0" inputmode="numeric" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setCoffeeQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
                                 </div>
                             </div>
                         `).join('')}
                     </div>
 
-                    <!-- 訂購人資料欄位 -->
-                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
-                        <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
-                        <input type="text" value="${coffeeCustomer.name}" oninput="coffeeCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                        <input type="tel" value="${coffeeCustomer.phone}" oninput="coffeeCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                        <input type="text" value="${coffeeCustomer.address}" oninput="coffeeCustomer.address = this.value" placeholder="${t('地址 / 收件地點', 'Địa chỉ nhận hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
-                    </div>
-
-                    <!-- 結帳摘要與送出 -->
+                    <!-- 結帳摘要與前往購物車 -->
                     <div class="bg-oat border border-sand rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-xs text-muted">
-                            <span>${t('商品小計', 'Tạm tính')} (${totalQty} ${t('件', 'món')})</span>
+                            <span>${t('咖啡小計', 'Cà phê')} (${totalQty} ${t('件', 'món')})</span>
                             <span class="font-medium text-ink">${formatVND(subtotal)} đ</span>
                         </div>
                         <div class="flex justify-between text-xs text-muted">
@@ -516,38 +530,154 @@
                             <span class="font-medium text-ink">${shippingFee === 0 ? t('免運', 'Miễn phí') : formatVND(shippingFee) + ' đ'}</span>
                         </div>
                         <div class="flex justify-between items-center pt-2 border-t border-sand">
-                            <span class="text-xs font-bold text-ink">${t('應付總計', 'Tổng cộng')}</span>
+                            <span class="text-xs font-bold text-ink">${t('咖啡預估', 'Tạm tính')}</span>
                             <span class="font-serif text-lg font-bold text-matchaDark">${formatVND(grandTotal)} đ</span>
                         </div>
-                        <button onclick="submitCoffeeOrder()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
-                            ${t('送出咖啡訂單至 Zalo', 'Gửi đơn cà phê qua Zalo')}
+                        <button onclick="navigate('cart')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            🛒 ${t('前往購物車合併結帳', 'Xem giỏ hàng')}
                         </button>
                     </div>
                 </div>
             `;
         }
 
-        function updateCoffeeQty(id, delta) {
+        function setCoffeeQty(id, val) {
             const target = coffeeItems.find(i => i.id === id);
             if (!target) return;
-            target.qty = Math.max(0, target.qty + delta);
+            const parsed = parseInt(val, 10);
+            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            updateBottomNav();
             renderPage('coffee');
         }
 
-        function submitCoffeeOrder() {
-            const picked = coffeeItems.filter(i => i.qty > 0);
-            if (picked.length === 0) {
-                showToast('請至少選擇 1 件咖啡商品');
+        // --- 3.5 統一購物車 (合併便當與咖啡) ---
+        function renderCart() {
+            const pickedBento = bentoItems.filter(i => i.qty > 0);
+            const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
+            const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
+            const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
+            const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
+            const grandTotal = bentoSubtotal + coffeeSubtotal + shippingFee;
+            const isEmpty = pickedBento.length === 0 && pickedCoffee.length === 0;
+
+            return `
+                <div class="fade-in space-y-3.5">
+                    ${isEmpty ? `
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-8 text-center space-y-3 mt-4">
+                            <div class="text-4xl">🛒</div>
+                            <div class="font-serif font-bold text-sm text-ink">${t('購物車目前是空的', 'Giỏ hàng đang trống')}</div>
+                            <p class="text-xs text-muted">${t('請先到「便當」或「咖啡」填寫需要訂購的數量。', 'Vui lòng chọn số lượng ở mục Cơm hoặc Cà phê.')}</p>
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <button onclick="navigate('bento')" class="py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">🍱 ${t('去點便當', 'Đặt cơm')}</button>
+                                <button onclick="navigate('coffee')" class="py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">☕ ${t('去買咖啡', 'Mua cà phê')}</button>
+                            </div>
+                        </div>
+                    ` : `
+                        ${pickedBento.length > 0 ? `
+                            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between border-b border-sand pb-2">
+                                    <span class="font-serif font-bold text-xs text-ink">🍱 ${t('便當預約明細', 'Chi tiết cơm')}</span>
+                                    <span class="text-[10px] text-muted">${bentoPickupTime}</span>
+                                </div>
+                                ${pickedBento.map(item => `
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="font-medium text-ink truncate">${item.zh}</div>
+                                            <div class="text-[10px] text-muted">${formatVND(item.price)} đ</div>
+                                        </div>
+                                        <input type="number" min="0" inputmode="numeric" value="${item.qty}" onchange="setCartItemQty('bento', '${item.id}', this.value)" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
+                                        <div class="w-16 text-right font-bold text-matcha">${formatVND(item.qty * item.price)}</div>
+                                    </div>
+                                `).join('')}
+                                ${bentoNote ? `<div class="text-[10px] text-clay bg-washi rounded-lg p-2">備註：${bentoNote}</div>` : ''}
+                            </div>
+                        ` : ''}
+
+                        ${pickedCoffee.length > 0 ? `
+                            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between border-b border-sand pb-2">
+                                    <span class="font-serif font-bold text-xs text-ink">☕ ${t('咖啡購物明細', 'Chi tiết cà phê')}</span>
+                                    <span class="text-[10px] text-muted">${coffeeDelivery === 'pickup' ? t('到店自取', 'Tự lấy') : t('宅配寄送', 'Giao hàng')}</span>
+                                </div>
+                                ${pickedCoffee.map(item => `
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="font-medium text-ink truncate">${item.zh}</div>
+                                            <div class="text-[10px] text-muted">${formatVND(item.price)} đ</div>
+                                        </div>
+                                        <input type="number" min="0" inputmode="numeric" value="${item.qty}" onchange="setCartItemQty('coffee', '${item.id}', this.value)" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
+                                        <div class="w-16 text-right font-bold text-matcha">${formatVND(item.qty * item.price)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <!-- 統一訂購人資料 -->
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                            <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
+                            <input type="text" value="${cartCustomer.name}" oninput="cartCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="tel" value="${cartCustomer.phone}" oninput="cartCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="text" value="${cartCustomer.address}" oninput="cartCustomer.address = this.value" placeholder="${t('地址 / 送餐地點', 'Địa chỉ nhận hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        </div>
+
+                        <!-- 合併總計與送出 -->
+                        <div class="bg-ink text-washi rounded-2xl p-4 space-y-2">
+                            ${bentoSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('便當小計', 'Tổng cơm')}</span><span>${formatVND(bentoSubtotal)} đ</span></div>` : ''}
+                            ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡小計', 'Tổng cà phê')}</span><span>${formatVND(coffeeSubtotal)} đ</span></div>` : ''}
+                            ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡運費 (滿100萬免運)', 'Phí giao')}</span><span>${shippingFee === 0 ? t('免運', 'Miễn phí') : formatVND(shippingFee) + ' đ'}</span></div>` : ''}
+                            <div class="flex justify-between items-center pt-2 border-t border-sand/30">
+                                <span class="text-xs font-bold">${t('合併總計', 'Tổng cộng')}</span>
+                                <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
+                            </div>
+                            <button onclick="submitCartToZalo()" class="w-full mt-1 py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                                ${t('一鍵送出合併訂單至 Zalo', 'Gửi đơn gộp qua Zalo')}
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function setCartItemQty(type, id, val) {
+            const list = type === 'bento' ? bentoItems : coffeeItems;
+            const target = list.find(i => i.id === id);
+            if (!target) return;
+            const parsed = parseInt(val, 10);
+            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            updateBottomNav();
+            renderPage('cart');
+        }
+
+        function submitCartToZalo() {
+            const pickedBento = bentoItems.filter(i => i.qty > 0);
+            const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
+            if (pickedBento.length === 0 && pickedCoffee.length === 0) {
+                showToast('購物車是空的');
                 return;
             }
-            if (!coffeeCustomer.name.trim() || !coffeeCustomer.phone.trim()) {
+            if (!cartCustomer.name.trim() || !cartCustomer.phone.trim()) {
                 showToast('請填寫訂購人名字與電話');
                 return;
             }
-            const subtotal = picked.reduce((s, i) => s + i.qty * i.price, 0);
-            const shippingFee = (coffeeDelivery === 'delivery' && subtotal < 1000000) ? 30000 : 0;
-            const lines = picked.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
-            const msg = `【Viebucks 咖啡訂購單】\n取貨方式：${coffeeDelivery === 'pickup' ? '到店自取' : '宅配寄送'}\n${lines}\n小計：${formatVND(subtotal)} đ\n運費：${shippingFee === 0 ? '免運' : formatVND(shippingFee) + ' đ'}\n總計：${formatVND(subtotal + shippingFee)} đ\n---\n訂購人：${coffeeCustomer.name}\n電話：${coffeeCustomer.phone}\n地址：${coffeeCustomer.address || '未填'}`;
+            const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
+            const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
+            const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
+
+            let msg = `【合併訂購單】\n`;
+            if (pickedBento.length > 0) {
+                msg += `\n🍱 便當預約 (${bentoPickupTime})\n`;
+                msg += pickedBento.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
+                if (bentoNote) msg += `\n備註：${bentoNote}`;
+                msg += `\n便當小計：${formatVND(bentoSubtotal)} đ\n`;
+            }
+            if (pickedCoffee.length > 0) {
+                msg += `\n☕ Viebucks 咖啡 (${coffeeDelivery === 'pickup' ? '到店自取' : '宅配寄送'})\n`;
+                msg += pickedCoffee.map(i => `• ${i.zh} x ${i.qty} = ${formatVND(i.qty * i.price)} đ`).join('\n');
+                msg += `\n咖啡小計：${formatVND(coffeeSubtotal)} đ`;
+                msg += `\n運費：${shippingFee === 0 ? '免運' : formatVND(shippingFee) + ' đ'}\n`;
+            }
+            msg += `\n---\n總計：${formatVND(bentoSubtotal + coffeeSubtotal + shippingFee)} đ`;
+            msg += `\n訂購人：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
             sendToZalo(msg);
         }
 
