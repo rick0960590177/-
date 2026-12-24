@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>個人營運系統 | 便當・咖啡・貿易・發包</title>
+    <title>個人營運系統 | 便當・咖啡・貿易・發包・B2B</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Serif TC & Inter -->
@@ -67,7 +67,7 @@
                 </button>
                 <div class="min-w-0">
                     <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁 · Trang chủ</h1>
-                    <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包</p>
+                    <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包・B2B</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -224,7 +224,7 @@
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 11200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
         ];
 
-        // --- 貿易與發包諮詢狀態 ---
+        // --- 貿易、發包、B2B 諮詢狀態 ---
         let tradeTab = 'form';
         let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
         let tradeHistory = [];
@@ -232,6 +232,10 @@
         let outsourceTab = 'form';
         let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
         let outsourceHistory = [];
+
+        let b2bTab = 'catalog';
+        let b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
+        let b2bHistory = [];
 
         // --- 工具函式 ---
         function t(zh, vi, separator = ' · ') {
@@ -344,8 +348,8 @@
             copyText(message);
             document.getElementById('submit-preview').textContent = message;
             document.getElementById('submit-modal-desc').textContent = synced
-                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}並清空購物車，內容已複製至剪貼簿。`
-                : '已清空購物車並複製內容至剪貼簿；若尚未同步至試算表，請稍後再試。';
+                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}，內容已複製至剪貼簿。`
+                : '已複製內容至剪貼簿；若尚未同步至試算表，請稍後再試。';
             document.getElementById('submit-modal').classList.remove('hidden');
         }
 
@@ -410,7 +414,7 @@
 
             if (page === 'home') {
                 titleEl.textContent = t('首頁', 'Trang chủ');
-                subEl.textContent = t('便當・咖啡・貿易・發包', 'Cơm・Cà phê・TM・Thuê ngoài');
+                subEl.textContent = t('便當・咖啡・貿易・發包・B2B', 'Cơm・Cà phê・TM・Thuê ngoài・B2B');
                 container.innerHTML = renderHome();
             } else if (page === 'bento') {
                 titleEl.textContent = t('便當預約', 'Đặt cơm trước');
@@ -433,6 +437,10 @@
                 titleEl.textContent = t('發包諮詢', 'Tư vấn thuê ngoài');
                 subEl.textContent = t('外包專案需求評估', 'Đánh giá dự án thuê ngoài');
                 container.innerHTML = renderOutsource();
+            } else if (page === 'b2b') {
+                titleEl.textContent = t('B2B 專區', 'Khu vực B2B');
+                subEl.textContent = t('批發報價・OEM/ODM 代工', 'Giá sỉ・Gia công OEM/ODM');
+                container.innerHTML = renderB2B();
             }
         }
 
@@ -449,7 +457,7 @@
             ];
 
             return `
-                <div class="fade-in space-y-4">
+                <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-3">
                         ${tiles.map(item => `
                             <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[128px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
@@ -465,6 +473,23 @@
                             </button>
                         `).join('')}
                     </div>
+
+                    <!-- B2B 專區入口 -->
+                    <button onclick="navigate('b2b')" class="w-full bg-[#fffdf9] border border-matcha/40 rounded-2xl p-4 text-left hover:border-matcha active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-oat border border-sand flex items-center justify-center text-xl shrink-0">🏢</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-serif font-bold text-ink text-base leading-snug">B2B 專區</span>
+                                    <span class="text-[9px] font-medium bg-matcha/15 text-matchaDark px-2 py-0.5 rounded-full">${t('企業批發', 'Khách sỉ')}</span>
+                                </div>
+                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">Khu vực B2B · Đối tác doanh nghiệp</div>` : ''}
+                                <div class="text-[10px] text-muted/80 mt-0.5">${t('咖啡熟豆批發・掛耳/浸泡代工 OEM/ODM', 'Hạt rang sỉ・Gia công phin giấy / túi ngâm')}</div>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold text-matcha shrink-0">→</span>
+                    </button>
+
                     ${totalCart > 0 ? `
                         <button onclick="navigate('cart')" class="w-full bg-ink text-washi rounded-2xl p-4 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
                             <div class="flex items-center gap-2.5">
@@ -977,6 +1002,77 @@
             outsourceTab = 'history';
             renderPage('outsource');
             openSubmitModal(msg, synced, outId);
+        }
+
+        // --- 7. B2B 專區 ---
+        function renderB2B() {
+            const programs = [
+                { icon: '☕', title: t('精品熟豆批發', 'Hạt rang sỉ'), desc: t('Arabica S16 / Robusta S16 與各比例商業配方豆，支援 250g、500g、1kg 規格供應。', 'Cung cấp Arabica S16 / Robusta S16 và công thức phối trộn quy cách 250g, 500g, 1kg.') },
+                { icon: '📦', title: t('浸泡式 & 濾掛代工', 'Gia công túi ngâm & phin giấy'), desc: t('10g 浸泡式咖啡包、12g 濾掛耳咖啡，提供穩定烘焙與客製化包裝。', 'Túi lọc ngâm 10g, phin giấy 12g, hỗ trợ đóng gói theo thương hiệu riêng.') },
+                { icon: '🏭', title: t('OEM / ODM 客製專案', 'Dự án OEM / ODM'), desc: t('協助咖啡館、餐廳與企業打造專屬配方與三合一即溶咖啡方案。', 'Phát triển công thức độc quyền cho quán cà phê, nhà hàng và doanh nghiệp.') },
+            ];
+
+            return `
+                <div class="fade-in space-y-3.5">
+                    <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
+                        <button onclick="b2bTab='catalog'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'catalog' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('合作項目', 'Hạng mục hợp tác')}</button>
+                        <button onclick="b2bTab='inquiry'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'inquiry' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('批發詢價', 'Yêu cầu báo giá')} (${b2bHistory.length})</button>
+                    </div>
+
+                    ${b2bTab === 'catalog' ? `
+                        <div class="space-y-2.5">
+                            ${programs.map(p => `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 flex items-start gap-3">
+                                    <span class="text-xl leading-none mt-0.5">${p.icon}</span>
+                                    <div class="space-y-1">
+                                        <div class="font-serif font-bold text-sm text-ink">${p.title}</div>
+                                        <p class="text-xs text-muted leading-relaxed">${p.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <button onclick="b2bTab='inquiry'; renderPage('b2b')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                                ${t('立即填寫 B2B 批發詢價單', 'Gửi yêu cầu báo giá B2B')}
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
+                            <input type="text" value="${b2bForm.company}" oninput="b2bForm.company = this.value" placeholder="${t('公司 / 店家名稱 (必填)', 'Tên công ty / quán (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <select onchange="b2bForm.productType = this.value" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                <option value="bean" ${b2bForm.productType === 'bean' ? 'selected' : ''}>${t('精品熟豆批發 (1kg)', 'Hạt rang sỉ (1kg)')}</option>
+                                <option value="steep" ${b2bForm.productType === 'steep' ? 'selected' : ''}>${t('浸泡式咖啡包 (10g)', 'Túi lọc ngâm (10g)')}</option>
+                                <option value="drip" ${b2bForm.productType === 'drip' ? 'selected' : ''}>${t('濾掛耳咖啡 (12g)', 'Phin giấy (12g)')}</option>
+                                <option value="oem" ${b2bForm.productType === 'oem' ? 'selected' : ''}>${t('OEM / ODM 客製代工', 'Gia công OEM / ODM')}</option>
+                            </select>
+                            <input type="text" value="${b2bForm.volume}" oninput="b2bForm.volume = this.value" placeholder="${t('預估月需求量 (例：50kg / 1,000包)', 'Sản lượng dự kiến / tháng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="text" value="${b2bForm.contact}" oninput="b2bForm.contact = this.value" placeholder="${t('聯絡人 / 電話 (必填)', 'Người liên hệ / SĐT (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <textarea rows="3" oninput="b2bForm.note = this.value" placeholder="${t('烘焙度偏好、包裝規格或其他需求...', 'Mức rang, quy cách đóng gói hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${b2bForm.note}</textarea>
+                            <button onclick="submitB2B()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                                ${t('送出 B2B 詢價單', 'Gửi yêu cầu B2B')}
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        async function submitB2B() {
+            if (!b2bForm.company.trim() || !b2bForm.contact.trim()) {
+                showToast('請填寫公司名稱與聯絡方式');
+                return;
+            }
+            const b2bId = genId('B2B');
+            const record = { ...b2bForm, date: nowStr() };
+            b2bHistory.unshift(record);
+            const msg = `【B2B 批發詢價 ${b2bId}】\n公司/店家：${record.company}\n需求品項：${record.productType}\n預估用量：${record.volume || '未填'}\n聯絡方式：${record.contact}\n需求說明：${record.note || '無'}`;
+            const synced = await syncToGoogleSheet({
+                id: b2bId, type: 'b2b', customer: record.company, phone: record.contact, address: record.volume || '未填',
+                summary: `B2B｜${record.productType} (${record.volume || '未填'})`,
+                detail: msg, amount: 0, bentoAmount: 0, coffeeAmount: 0, status: 'pending', createdAt: record.date
+            });
+            b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
+            b2bTab = 'catalog';
+            renderPage('b2b');
+            openSubmitModal(msg, synced, b2bId);
         }
 
         // 初始化
