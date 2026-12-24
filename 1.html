@@ -218,7 +218,8 @@
         }
 
         // --- Google Sheets API 讀取與寫入 ---
-        async function loadFromGoogleSheet() {
+        // silent = true 時為背景自動更新（不跳出 Toast 提示）
+        async function loadFromGoogleSheet(silent = false) {
             const statusEl = document.getElementById('sync-status');
             if (!GAS_API_URL) {
                 statusEl.textContent = '尚未填入 GAS_API_URL（目前為單機模式）';
@@ -226,19 +227,32 @@
                 renderList();
                 return;
             }
-            statusEl.textContent = '正在從 Google Sheets 同步資料...';
+            if (!silent) {
+                statusEl.textContent = '正在從 Google Sheets 同步資料...';
+            }
             try {
                 const res = await fetch(GAS_API_URL);
                 const data = await res.json();
                 if (data && data.ok && Array.isArray(data.records)) {
+                    const prevCount = records.length;
                     records = data.records;
-                    statusEl.textContent = `已與 Google Sheets 同步（${records.length} 筆）`;
-                    showToast(`已同步 ${records.length} 筆紀錄`);
-                } else {
+                    const now = new Date();
+                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    statusEl.textContent = `已同步 ${records.length} 筆 · 自動更新於 ${timeStr}`;
+
+                    if (!silent) {
+                        showToast(`已同步 ${records.length} 筆紀錄`);
+                    } else if (records.length > prevCount) {
+                        // 背景自動更新時，只有真的有新訂單/諮詢進來才跳提示
+                        showToast(`🔔 收到 ${records.length - prevCount} 筆新資料！`);
+                    }
+                } else if (!silent) {
                     statusEl.textContent = '同步失敗，請確認 Apps Script 設定';
                 }
             } catch (err) {
-                statusEl.textContent = '無法連線至 Google Sheets';
+                if (!silent) {
+                    statusEl.textContent = '無法連線至 Google Sheets';
+                }
             }
             renderStats();
             renderList();
@@ -482,7 +496,15 @@
         }
 
         window.onload = function () {
-            loadFromGoogleSheet();
+            loadFromGoogleSheet(false);
+            // 每 15 秒背景自動更新一次（開啟彈窗或分頁隱藏時暫停）
+            setInterval(() => {
+                const detailOpen = !document.getElementById('detail-modal').classList.contains('hidden');
+                const addOpen = !document.getElementById('add-modal').classList.contains('hidden');
+                if (!document.hidden && !detailOpen && !addOpen) {
+                    loadFromGoogleSheet(true);
+                }
+            }, 15000);
         };
     </script>
 </body>
