@@ -377,6 +377,7 @@
                 titleEl.textContent = t('便當預約', 'Đặt cơm trước');
                 subEl.textContent = t('填寫數量並併入購物車', 'Nhập số lượng vào giỏ');
                 container.innerHTML = renderBento();
+                showToast(t('提醒：訂購便當需於出餐前 2-3 小時預約', 'Lưu ý: Vui lòng đặt cơm trước giờ giao 2-3 tiếng'));
             } else if (page === 'coffee') {
                 titleEl.textContent = t('咖啡購物', 'Mua cà phê');
                 subEl.textContent = 'Viebucks Coffee Roasters';
@@ -448,6 +449,14 @@
 
             return `
                 <div class="fade-in space-y-3.5">
+                    <div class="bg-clay/10 border border-clay/30 rounded-2xl p-3 flex items-start gap-2">
+                        <span class="text-sm leading-none mt-0.5">⏰</span>
+                        <div class="text-xs text-ink leading-relaxed">
+                            <span class="font-bold text-clay">${t('訂購提醒', 'Lưu ý đặt cơm')}：</span>
+                            ${t('訂購便當的時間為出餐前 2-3 小時，送出訂單時間需距離取餐時間 2 小時以上。', 'Vui lòng đặt cơm trước giờ nhận 2-3 tiếng (tối thiểu trước 2 tiếng).')}
+                        </div>
+                    </div>
+
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between">
                         <span class="text-xs font-medium text-ink">🕒 ${t('取餐時段', 'Giờ lấy cơm')}</span>
                         <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-matchaDark bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -682,6 +691,17 @@
             if (pickedBento.length === 0 && pickedCoffee.length === 0) {
                 showToast('購物車是空的');
                 return;
+            }
+            if (pickedBento.length > 0) {
+                const startTimeStr = bentoPickupTime.split('-')[0].trim();
+                const [h, m] = startTimeStr.split(':').map(Number);
+                const now = new Date();
+                const pickupDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+                const diffHours = (pickupDate - now) / (1000 * 60 * 60);
+                if (diffHours < 2) {
+                    showToast(t('便當須於取餐前 2 小時以上訂購，請調整取餐時段', 'Vui lòng đặt cơm trước giờ nhận tối thiểu 2 tiếng'));
+                    return;
+                }
             }
             if (!cartCustomer.name.trim() || !cartCustomer.phone.trim()) {
                 showToast('請填寫訂購人名字與電話');
