@@ -120,23 +120,23 @@
             訊息
         </div>
 
-        <!-- Zalo 確認與傳送彈窗 -->
-        <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+        <!-- 送出確認彈窗 -->
+        <div id="submit-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
                     <div class="font-serif font-bold text-base text-ink">已送出並準備好 ✓</div>
-                    <button onclick="closeZaloModal()" class="p-1 text-muted hover:text-ink">✕</button>
+                    <button onclick="closeSubmitModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
-                <p id="zalo-modal-desc" class="text-xs text-muted leading-relaxed">
-                    內容已自動複製！請直接點擊下方按鈕開啟 Zalo，長按「貼上」即可送出。
+                <p id="submit-modal-desc" class="text-xs text-muted leading-relaxed">
+                    內容已自動複製，可隨時貼上留存或核對。
                 </p>
-                <pre id="zalo-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
+                <pre id="submit-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
                 <div class="flex flex-col gap-2 pt-1">
-                    <a id="zalo-direct-link" href="https://zalo.me/0839681380" target="_blank" rel="noopener noreferrer" onclick="closeZaloModal()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs text-center shadow hover:bg-matchaDark active:scale-[0.99] transition">
-                        一鍵開啟 Zalo 傳送 (0839681380)
-                    </a>
-                    <button onclick="copyLastZaloMsg()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
-                        再複製一次文字
+                    <button onclick="copyLastSubmittedMsg()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                        再複製一次內容
+                    </button>
+                    <button onclick="closeSubmitModal()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                        完成
                     </button>
                 </div>
             </div>
@@ -145,10 +145,9 @@
     </main>
 
     <script>
-        const MY_ZALO_PHONE = '0839681380';
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
 
-        let lastZaloMsg = '';
+        let lastSubmittedMsg = '';
         let currentLang = 'both';
         let currentPage = 'home';
 
@@ -328,24 +327,23 @@
             }
         }
 
-        function sendToZalo(message, synced) {
-            lastZaloMsg = message;
+        function openSubmitModal(message, synced, refId = '') {
+            lastSubmittedMsg = message;
             copyText(message);
-            document.getElementById('zalo-preview').textContent = message;
-            document.getElementById('zalo-direct-link').href = `https://zalo.me/${MY_ZALO_PHONE}`;
-            document.getElementById('zalo-modal-desc').textContent = synced
-                ? '已同步寫入後台試算表，並自動複製文字！點擊下方按鈕即可開啟 Zalo 傳送。'
-                : '內容已自動複製！請直接點擊下方按鈕開啟 Zalo，長按「貼上」即可送出。';
-            document.getElementById('zalo-modal').classList.remove('hidden');
+            document.getElementById('submit-preview').textContent = message;
+            document.getElementById('submit-modal-desc').textContent = synced
+                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}，並已複製內容至剪貼簿。`
+                : '內容已複製至剪貼簿；若尚未同步至試算表，請稍後再試。';
+            document.getElementById('submit-modal').classList.remove('hidden');
         }
 
-        function closeZaloModal() {
-            document.getElementById('zalo-modal').classList.add('hidden');
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
         }
 
-        function copyLastZaloMsg() {
-            copyText(lastZaloMsg);
-            showToast('已重新複製文字');
+        function copyLastSubmittedMsg() {
+            copyText(lastSubmittedMsg);
+            showToast('已重新複製內容');
         }
 
         function cycleLang() {
@@ -728,8 +726,8 @@
                                 <span class="text-xs font-bold">${t('總計金額', 'Tổng cộng')}</span>
                                 <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
                             </div>
-                            <button onclick="submitCartToZalo()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
-                                ${t('送出訂單並開啟 Zalo', 'Gửi đơn & mở Zalo')}
+                            <button onclick="submitCartOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                                ${t('送出訂單', 'Gửi đơn hàng')}
                             </button>
                         </div>
                     `}
@@ -754,7 +752,7 @@
             renderPage('cart');
         }
 
-        async function submitCartToZalo() {
+        async function submitCartOrder() {
             const pickedBento = bentoItems.filter(i => i.qty > 0);
             const pickedCoffeeEntries = [];
             coffeeItems.forEach(item => {
@@ -827,7 +825,7 @@
                 createdAt: nowStr()
             });
 
-            sendToZalo(msg, synced);
+            openSubmitModal(msg, synced, orderId);
         }
 
         // --- 5. 貿易諮詢 ---
@@ -854,7 +852,7 @@
                                     ${['FOB', 'CIF', 'EXW', 'DDP'].map(term => `<option value="${term}" ${tradeForm.incoterm === term ? 'selected' : ''}>${term}</option>`).join('')}
                                 </select>
                             </div>
-                            <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact = this.value" placeholder="${t('聯絡人 / 電話', 'Liên hệ / SĐT')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="tradeForm.note = this.value" placeholder="${t('規格、目的港或其他需求說明...', 'Quy cách, cảng đến hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${tradeForm.note}</textarea>
                             <button onclick="submitTrade()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('送出貿易諮詢', 'Gửi tư vấn')}
@@ -895,7 +893,7 @@
             tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
             tradeTab = 'history';
             renderPage('trade');
-            sendToZalo(msg, synced);
+            openSubmitModal(msg, synced, tradeId);
         }
 
         // --- 6. 發包諮詢 ---
@@ -921,7 +919,7 @@
                                 <input type="text" value="${outsourceForm.timeline}" oninput="outsourceForm.timeline = this.value" placeholder="${t('預期時程', 'Thời gian')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                                 <input type="text" value="${outsourceForm.budget}" oninput="outsourceForm.budget = this.value" placeholder="${t('預算範圍', 'Ngân sách')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             </div>
-                            <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact = this.value" placeholder="${t('聯絡人 / 電話', 'Liên hệ / SĐT')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="outsourceForm.desc = this.value" placeholder="${t('請簡述專案目標、交付項目與需求...', 'Mô tả ngắn về mục tiêu dự án...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${outsourceForm.desc}</textarea>
                             <button onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('送出發包諮詢', 'Gửi yêu cầu')}
@@ -963,7 +961,7 @@
             outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
             outsourceTab = 'history';
             renderPage('outsource');
-            sendToZalo(msg, synced);
+            openSubmitModal(msg, synced, outId);
         }
 
         // 初始化
