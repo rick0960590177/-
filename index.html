@@ -127,10 +127,10 @@
         <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
-                    <div class="font-serif font-bold text-base text-ink">訂單已準備好 ✓</div>
+                    <div class="font-serif font-bold text-base text-ink">已送出並準備好 ✓</div>
                     <button onclick="closeZaloModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
-                <p class="text-xs text-muted leading-relaxed">
+                <p id="zalo-modal-desc" class="text-xs text-muted leading-relaxed">
                     內容已自動複製！請直接點擊下方按鈕開啟 Zalo，長按「貼上」即可送出。
                 </p>
                 <pre id="zalo-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
@@ -148,8 +148,11 @@
     </main>
 
     <script>
-        // --- 全域設定與狀態 ---
+        // --- 全域設定 ---
         const MY_ZALO_PHONE = '0839681380';
+        // ⭐ Google Apps Script 網頁應用程式網址 (/exec)
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
+
         let lastZaloMsg = '';
         let currentLang = 'both'; // 'both' | 'zh' | 'vi'
         let currentPage = 'home';
@@ -199,7 +202,6 @@
             { id: 'drip', zh: '濾掛耳 (12g)', vi: 'Phin giấy (12g)' },
         ];
         let coffeeItems = [
-            // I. 精品熟豆 (1kg)
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', note: '中量 168k / 大量 162k', price: 175000, qty: 0 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', note: '中量 181k / 大量 174k', price: 188000, qty: 0 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', note: '中量 208k / 大量 200k', price: 217000, qty: 0 },
@@ -209,7 +211,6 @@
             { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 283000, qty: 0 },
             { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 327000, qty: 0 },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 392000, qty: 0 },
-            // II. 浸泡式咖啡包 (10g/包)
             { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 3800, qty: 0 },
             { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 3900, qty: 0 },
             { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 4200, qty: 0 },
@@ -219,7 +220,6 @@
             { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 4800, qty: 0 },
             { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 5300, qty: 0 },
             { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 5900, qty: 0 },
-            // III. 濾掛耳包 (12g/包)
             { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 7100, qty: 0 },
             { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 7300, qty: 0 },
             { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 7600, qty: 0 },
@@ -231,13 +231,13 @@
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 9700, qty: 0 },
         ];
 
-        // 3. 貿易諮詢狀態 (預設紀錄為 0 筆)
-        let tradeTab = 'form'; // 'form' | 'history'
+        // 3. 貿易諮詢狀態
+        let tradeTab = 'form';
         let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
         let tradeHistory = [];
 
-        // 4. 發包諮詢狀態 (預設紀錄為 0 筆)
-        let outsourceTab = 'form'; // 'form' | 'history'
+        // 4. 發包諮詢狀態
+        let outsourceTab = 'form';
         let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
         let outsourceHistory = [];
 
@@ -266,18 +266,45 @@
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.select();
-            try {
-                document.execCommand('copy');
-            } catch (e) {}
+            try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(textarea);
         }
 
-        // 簡單直接的傳送確認彈窗
-        function sendToZalo(message) {
+        // 產生時間字串與流水號
+        function nowStr() {
+            const d = new Date();
+            return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function genId(prefix) {
+            return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+
+        // 同步寫入 Google Sheets 後端（有填入 GAS_API_URL 時自動觸發）
+        async function syncToGoogleSheet(record) {
+            if (!GAS_API_URL) return false;
+            try {
+                await fetch(GAS_API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'create', record })
+                });
+                return true;
+            } catch (err) {
+                console.warn('Google Sheets 寫入失敗', err);
+                return false;
+            }
+        }
+
+        function sendToZalo(message, synced) {
             lastZaloMsg = message;
             copyText(message);
             document.getElementById('zalo-preview').textContent = message;
             document.getElementById('zalo-direct-link').href = `https://zalo.me/${MY_ZALO_PHONE}`;
+            document.getElementById('zalo-modal-desc').textContent = synced
+                ? '已同步寫入後台試算表，並自動複製文字！點擊下方按鈕即可開啟 Zalo 傳送。'
+                : '內容已自動複製！請直接點擊下方按鈕開啟 Zalo，長按「貼上」即可送出。';
             document.getElementById('zalo-modal').classList.remove('hidden');
         }
 
@@ -369,7 +396,6 @@
             }
         }
 
-        // --- 1. 首頁 (4 大核心入口 + 購物車快捷) ---
         function renderHome() {
             const bentoCount = bentoItems.reduce((s, i) => s + i.qty, 0);
             const coffeeCount = coffeeItems.reduce((s, i) => s + i.qty, 0);
@@ -383,7 +409,6 @@
 
             return `
                 <div class="fade-in space-y-4">
-                    <!-- 4 大核心入口 (2x2 日式文青卡片) -->
                     <div class="grid grid-cols-2 gap-3">
                         ${tiles.map(item => `
                             <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[128px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
@@ -416,17 +441,13 @@
             `;
         }
 
-        // --- 2. 便當預約 (多宮格 + 空白數量輸入欄) ---
         function renderBento() {
-            const filtered = activeBentoCategory === 'all'
-                ? bentoItems
-                : bentoItems.filter(i => i.cat === activeBentoCategory);
+            const filtered = activeBentoCategory === 'all' ? bentoItems : bentoItems.filter(i => i.cat === activeBentoCategory);
             const totalQty = bentoItems.reduce((s, i) => s + i.qty, 0);
             const totalPrice = bentoItems.reduce((s, i) => s + i.qty * i.price, 0);
 
             return `
                 <div class="fade-in space-y-3.5">
-                    <!-- 取餐時段 -->
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between">
                         <span class="text-xs font-medium text-ink">🕒 ${t('取餐時段', 'Giờ lấy cơm')}</span>
                         <select onchange="bentoPickupTime = this.value" class="text-xs font-medium text-matchaDark bg-oat border border-sand rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -436,7 +457,6 @@
                         </select>
                     </div>
 
-                    <!-- 分類標籤 -->
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${bentoCategories.map(cat => `
                             <button onclick="activeBentoCategory='${cat.id}'; renderPage('bento')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeBentoCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
@@ -445,7 +465,6 @@
                         `).join('')}
                     </div>
 
-                    <!-- 多宮格餐點清單 (空白數量輸入欄) -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -465,13 +484,11 @@
                         `).join('')}
                     </div>
 
-                    <!-- 備註欄 -->
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2">
                         <label class="block text-xs font-medium text-ink">📝 ${t('餐點備註', 'Ghi chú món ăn')}</label>
                         <textarea rows="2" oninput="bentoNote = this.value" placeholder="${t('例如：少飯、不加蔥、辣分開放...', 'VD: Ít cơm, không hành, ớt riêng...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${bentoNote}</textarea>
                     </div>
 
-                    <!-- 合計與前往購物車 -->
                     <div class="bg-ink text-washi rounded-2xl p-4 flex items-center justify-between">
                         <div>
                             <div class="text-[11px] text-sand/90">${t('便當已選', 'Cơm đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
@@ -494,7 +511,6 @@
             renderPage('bento');
         }
 
-        // --- 3. 咖啡購物 (Viebucks 多宮格 + 空白數量輸入欄) ---
         function renderCoffee() {
             const filtered = coffeeItems.filter(i => i.cat === activeCoffeeCategory);
             const subtotal = coffeeItems.reduce((s, i) => s + i.qty * i.price, 0);
@@ -505,13 +521,11 @@
 
             return `
                 <div class="fade-in space-y-3.5">
-                    <!-- 取貨方式 -->
                     <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
                         <button onclick="coffeeDelivery='pickup'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'pickup' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('到店自取', 'Tự đến lấy')}</button>
                         <button onclick="coffeeDelivery='delivery'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'delivery' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('宅配 (滿100萬免運)', 'Giao hàng (freeship 1tr)')}</button>
                     </div>
 
-                    <!-- 分類標籤 -->
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${coffeeCategories.map(cat => `
                             <button onclick="activeCoffeeCategory='${cat.id}'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
@@ -520,7 +534,6 @@
                         `).join('')}
                     </div>
 
-                    <!-- 多宮格商品清單 (空白數量輸入欄) -->
                     <div class="grid grid-cols-2 gap-2.5">
                         ${filtered.map(item => `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
@@ -538,7 +551,6 @@
                         `).join('')}
                     </div>
 
-                    <!-- 結帳摘要與前往購物車 -->
                     <div class="bg-oat border border-sand rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-xs text-muted">
                             <span>${t('咖啡小計', 'Cà phê')} (${totalQty} ${t('件', 'món')})</span>
@@ -569,7 +581,6 @@
             renderPage('coffee');
         }
 
-        // --- 3.5 統一購物車 (合併便當與咖啡) ---
         function renderCart() {
             const pickedBento = bentoItems.filter(i => i.qty > 0);
             const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
@@ -631,7 +642,6 @@
                             </div>
                         ` : ''}
 
-                        <!-- 統一訂購人資料 -->
                         <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
                             <div class="text-xs font-serif font-bold text-ink">👤 ${t('訂購人資料', 'Thông tin người đặt')}</div>
                             <input type="text" value="${cartCustomer.name}" oninput="cartCustomer.name = this.value" placeholder="${t('名字 (必填)', 'Họ tên (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -639,7 +649,6 @@
                             <input type="text" value="${cartCustomer.address}" oninput="cartCustomer.address = this.value" placeholder="${t('地址 / 送餐地點', 'Địa chỉ nhận hàng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
                         </div>
 
-                        <!-- 合併總計與送出 -->
                         <div class="bg-ink text-washi rounded-2xl p-4 space-y-2">
                             ${bentoSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('便當小計', 'Tổng cơm')}</span><span>${formatVND(bentoSubtotal)} đ</span></div>` : ''}
                             ${coffeeSubtotal > 0 ? `<div class="flex justify-between text-xs text-sand/90"><span>${t('咖啡小計', 'Tổng cà phê')}</span><span>${formatVND(coffeeSubtotal)} đ</span></div>` : ''}
@@ -649,7 +658,7 @@
                                 <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
                             </div>
                             <button onclick="submitCartToZalo()" class="w-full mt-1 py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
-                                ${t('送出訂單至 Zalo', 'Gửi đơn qua Zalo')}
+                                ${t('送出訂單', 'Gửi đơn hàng')}
                             </button>
                         </div>
                     `}
@@ -667,7 +676,7 @@
             renderPage('cart');
         }
 
-        function submitCartToZalo() {
+        async function submitCartToZalo() {
             const pickedBento = bentoItems.filter(i => i.qty > 0);
             const pickedCoffee = coffeeItems.filter(i => i.qty > 0);
             if (pickedBento.length === 0 && pickedCoffee.length === 0) {
@@ -681,26 +690,40 @@
             const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
             const coffeeSubtotal = pickedCoffee.reduce((s, i) => s + i.qty * i.price, 0);
             const shippingFee = (coffeeDelivery === 'delivery' && coffeeSubtotal > 0 && coffeeSubtotal < 1000000) ? 30000 : 0;
+            const grandTotal = bentoSubtotal + coffeeSubtotal + shippingFee;
 
-            let msg = `【訂購單】\n`;
+            const parts = [];
+            if (pickedBento.length > 0) parts.push(`便當(${bentoPickupTime}): ` + pickedBento.map(i => `${i.zh} x${i.qty}`).join(', '));
+            if (pickedCoffee.length > 0) parts.push(`咖啡(${coffeeDelivery === 'pickup' ? '自取' : '宅配'}): ` + pickedCoffee.map(i => `${i.zh} x${i.qty}`).join(', '));
+
+            const orderId = genId('ORD');
+            let msg = `【訂購單 ${orderId}】\n`;
             if (pickedBento.length > 0) {
-                msg += `🍱 便當 (${bentoPickupTime})\n`;
-                msg += pickedBento.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n');
-                if (bentoNote) msg += `\n備註：${bentoNote}`;
-                msg += `\n`;
+                msg += `🍱 便當 (${bentoPickupTime})\n` + pickedBento.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
+                if (bentoNote) msg += `備註：${bentoNote}\n`;
             }
             if (pickedCoffee.length > 0) {
-                msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n`;
-                msg += pickedCoffee.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n');
-                if (shippingFee > 0) msg += `\n運費：${formatVND(shippingFee)}`;
-                msg += `\n`;
+                msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n` + pickedCoffee.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
+                if (shippingFee > 0) msg += `運費：${formatVND(shippingFee)}\n`;
             }
-            msg += `總計：${formatVND(bentoSubtotal + coffeeSubtotal + shippingFee)} đ\n`;
-            msg += `姓名：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
-            sendToZalo(msg);
+            msg += `總計：${formatVND(grandTotal)} đ\n姓名：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
+
+            const synced = await syncToGoogleSheet({
+                id: orderId,
+                type: 'order',
+                customer: cartCustomer.name,
+                phone: cartCustomer.phone,
+                address: cartCustomer.address || '未填',
+                summary: parts.join(' | '),
+                detail: msg,
+                amount: grandTotal,
+                status: 'pending',
+                createdAt: nowStr()
+            });
+
+            sendToZalo(msg, synced);
         }
 
-        // --- 4. 貿易諮詢 (表單 + 紀錄 + Zalo) ---
         function renderTrade() {
             return `
                 <div class="fade-in space-y-3.5">
@@ -728,7 +751,7 @@
                             <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="tradeForm.note = this.value" placeholder="${t('規格、目的港或其他需求說明...', 'Quy cách, cảng đến hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${tradeForm.note}</textarea>
                             <button onclick="submitTrade()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
-                                ${t('送出貿易諮詢至 Zalo', 'Gửi tư vấn qua Zalo')}
+                                ${t('送出貿易諮詢', 'Gửi tư vấn')}
                             </button>
                         </div>
                     ` : `
@@ -753,21 +776,33 @@
             `;
         }
 
-        function submitTrade() {
+        async function submitTrade() {
             if (!tradeForm.product.trim() || !tradeForm.contact.trim()) {
                 showToast('請填寫產品名稱與聯絡方式');
                 return;
             }
-            const record = { ...tradeForm, date: new Date().toLocaleString('zh-TW') };
+            const tradeId = genId('TRD');
+            const record = { ...tradeForm, date: nowStr() };
             tradeHistory.unshift(record);
-            const msg = `【貿易諮詢】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'} (${record.incoterm})\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
+            const msg = `【貿易諮詢 ${tradeId}】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'} (${record.incoterm})\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
+            const synced = await syncToGoogleSheet({
+                id: tradeId,
+                type: 'trade',
+                customer: record.contact,
+                phone: record.contact,
+                address: record.incoterm,
+                summary: `${record.direction === 'import' ? '進口' : '出口'}｜${record.product} (${record.qty || '未填'})`,
+                detail: msg,
+                amount: 0,
+                status: 'pending',
+                createdAt: record.date
+            });
             tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
             tradeTab = 'history';
             renderPage('trade');
-            sendToZalo(msg);
+            sendToZalo(msg, synced);
         }
 
-        // --- 5. 發包諮詢 (表單 + 紀錄 + Zalo) ---
         function renderOutsource() {
             return `
                 <div class="fade-in space-y-3.5">
@@ -794,7 +829,7 @@
                             <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact = this.value" placeholder="${t('聯絡人 / 電話 / Zalo', 'Liên hệ / SĐT / Zalo')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="outsourceForm.desc = this.value" placeholder="${t('請簡述專案目標、交付項目與需求...', 'Mô tả ngắn về mục tiêu dự án...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${outsourceForm.desc}</textarea>
                             <button onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
-                                ${t('送出發包諮詢至 Zalo', 'Gửi yêu cầu qua Zalo')}
+                                ${t('送出發包諮詢', 'Gửi yêu cầu')}
                             </button>
                         </div>
                     ` : `
@@ -820,21 +855,33 @@
             `;
         }
 
-        function submitOutsource() {
+        async function submitOutsource() {
             if (!outsourceForm.desc.trim() || !outsourceForm.contact.trim()) {
                 showToast('請填寫需求說明與聯絡方式');
                 return;
             }
-            const record = { ...outsourceForm, date: new Date().toLocaleString('zh-TW') };
+            const outId = genId('OUT');
+            const record = { ...outsourceForm, date: nowStr() };
             outsourceHistory.unshift(record);
-            const msg = `【發包諮詢】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
+            const msg = `【發包諮詢 ${outId}】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
+            const synced = await syncToGoogleSheet({
+                id: outId,
+                type: 'outsource',
+                customer: record.contact,
+                phone: record.contact,
+                address: record.timeline,
+                summary: `${record.category}｜${record.budget}`,
+                detail: msg,
+                amount: 0,
+                status: 'pending',
+                createdAt: record.date
+            });
             outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
             outsourceTab = 'history';
             renderPage('outsource');
-            sendToZalo(msg);
+            sendToZalo(msg, synced);
         }
 
-        // 初始化
         window.onload = function () {
             navigate('home');
         };
