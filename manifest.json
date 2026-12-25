@@ -1,0 +1,26 @@
+{
+  "name": "個人營運系統 · Viebucks",
+  "short_name": "Viebucks Ops",
+  "description": "便當預約、咖啡購物、沖泡說明、貿易、發包、B2B 與叫貨專區",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f3ec",
+  "theme_color": "#3f3a34",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
