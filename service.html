@@ -40,7 +40,6 @@
             </div>
         </header>
 
-        <!-- 訂單紀錄視圖 -->
         <section id="panel-orders" class="space-y-4">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4"><div class="text-xs text-muted">總筆數</div><div id="stat-count" class="font-serif text-2xl font-bold mt-1">0</div></div>
@@ -81,7 +80,6 @@
             </div>
         </section>
 
-        <!-- 產品數量編輯視圖 -->
         <section id="panel-products" class="hidden space-y-4">
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -116,7 +114,6 @@
             </div>
         </section>
 
-        <!-- 叫貨專區帳號密碼管理視圖 -->
         <section id="panel-accounts" class="hidden space-y-4">
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -171,7 +168,7 @@
     </div>
 
     <script>
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzQD5yDMey5nxsjbmKeMkI8ex2e6cGIr-HB4stO0VkPqDjdY0suKcpnWt8nh8yUisB4zA/exec';
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx4nWavkaxgLd3d5NW7eKqrCxwOP0_wXqZBNqHVUU_scL4qcPJQLrQv5y62iuBx16Hg/exec';
         const ACCOUNTS_KEY = 'solo_ops_restock_accounts_v1';
         const PRODUCTS_KEY = 'solo_ops_restock_products_v1';
 
@@ -180,11 +177,12 @@
         const STATUS_LABELS = { pending: '待處理', processing: '處理中', done: '已完成', cancelled: '已取消' };
 
         const DEFAULT_PRODUCTS = [
-            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 0 },
-            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 0 },
-            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng', small: 392000, med: 376000, large: 362000, qty: 0 },
-            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 0 },
-            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 0 },
+            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 999 },
+            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 999 },
+            { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, qty: 999 },
+            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng', small: 392000, med: 376000, large: 362000, qty: 999 },
+            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 999 },
+            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 999 },
         ];
 
         let allRecords = [];
@@ -296,7 +294,7 @@
                 tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-muted">尚無產品資料</td></tr>';
                 return;
             }
-            tbody.innerHTML = list.map((p, idx) => `
+            tbody.innerHTML = list.map(p => `
                 <tr class="hover:bg-washi/70">
                     <td class="py-2 px-3">
                         <select onchange="updateProd('${escapeHtml(p.id)}','cat',this.value)" class="bg-washi border border-sand rounded-lg px-2 py-1">
@@ -340,7 +338,7 @@
             localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
             try {
                 const res = await postAction('save_products', { products });
-                document.getElementById('sync-status').textContent = res.ok ? `已儲存 ${products.length} 項產品數量（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）` : '已存本機（GAS 尚未啟用 save_products）';
+                document.getElementById('sync-status').textContent = res && res.ok ? `已儲存 ${products.length} 項產品數量（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）` : '已存本機';
             } catch {
                 document.getElementById('sync-status').textContent = '已存本機快取（請確認 GAS 已更新）';
             }
@@ -410,7 +408,7 @@
             localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
             try {
                 const res = await postAction('save_accounts', { accounts });
-                document.getElementById('sync-status').textContent = res.ok ? `已儲存 ${accounts.length} 組叫貨帳密（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）` : '已存本機（GAS 尚未啟用 save_accounts）';
+                document.getElementById('sync-status').textContent = res && res.ok ? `已儲存 ${accounts.length} 組叫貨帳密（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）` : '已存本機';
             } catch {
                 document.getElementById('sync-status').textContent = '已存本機快取（請確認 GAS 已更新）';
             }
@@ -440,11 +438,11 @@
                     fetch(`${GAS_API_URL}?resource=accounts&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
                     fetch(`${GAS_API_URL}?resource=products&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
                 ]);
-                if (aRes && Array.isArray(aRes.accounts) && aRes.accounts.length) {
+                if (aRes && aRes.ok && Array.isArray(aRes.accounts) && aRes.accounts.length) {
                     accounts = aRes.accounts;
                     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
                 }
-                if (pRes && Array.isArray(pRes.products) && pRes.products.length) {
+                if (pRes && pRes.ok && Array.isArray(pRes.products) && pRes.products.length) {
                     products = pRes.products;
                     localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
                 }
