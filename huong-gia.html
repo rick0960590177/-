@@ -89,8 +89,8 @@
     </main>
 
     <script>
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzQD5yDMey5nxsjbmKeMkI8ex2e6cGIr-HB4stO0VkPqDjdY0suKcpnWt8nh8yUisB4zA/exec';
-        const RESTOCK_PASSCODE = '54088';
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx4nWavkaxgLd3d5NW7eKqrCxwOP0_wXqZBNqHVUU_scL4qcPJQLrQv5y62iuBx16Hg/exec';
+        const FALLBACK_PASSCODE = '54088';
         const STORAGE_KEY = 'solo_ops_history_v1';
 
         let lastSubmittedMsg = '';
@@ -170,53 +170,31 @@
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 11200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
         ];
 
-        let tradeTab = 'form';
         let tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
         let tradeHistory = [];
 
-        let outsourceTab = 'form';
         let outsourceForm = { category: 'design', timeline: '1 個月內', budget: '1,000 - 3,000 萬 VND', desc: '', contact: '' };
         let outsourceHistory = [];
 
-        let b2bTab = 'catalog';
         let b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
         let b2bHistory = [];
 
-        let restockUnlocked = false;
+        let restockAccounts = [];
+        let restockLoggedInUser = '';
+        let restockAccInput = '';
         let restockPassInput = '';
         let restockPassError = '';
         let restockCat = 'bean';
         let restockTier = 'small';
         let restockCustomer = { name: '', phone: '', note: '' };
 
-        const restockItems = [
-            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 0 },
-            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 0 },
-            { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, qty: 0 },
-            { id: 'r_bean_4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', small: 197000, med: 189000, large: 182000, qty: 0 },
-            { id: 'r_bean_5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso Thương mại 80R : 20A', small: 218000, med: 210000, large: 202000, qty: 0 },
-            { id: 'r_bean_6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', small: 240000, med: 230000, large: 222000, qty: 0 },
-            { id: 'r_bean_7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', small: 283000, med: 272000, large: 262000, qty: 0 },
-            { id: 'r_bean_8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R : 70A', small: 327000, med: 314000, large: 302000, qty: 0 },
-            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng / Đà Lạt', small: 392000, med: 376000, large: 362000, qty: 0 },
-            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 0 },
-            { id: 'r_steep_2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Túi ngâm Robusta Clean', small: 3900, med: 3700, large: 3600, qty: 0 },
-            { id: 'r_steep_3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Túi ngâm Robusta Honey / Washed', small: 4200, med: 4000, large: 3800, qty: 0 },
-            { id: 'r_steep_4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Túi ngâm 90R : 10A', small: 4000, med: 3800, large: 3700, qty: 0 },
-            { id: 'r_steep_5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Túi ngâm 80R : 20A', small: 4200, med: 4000, large: 3900, qty: 0 },
-            { id: 'r_steep_6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Túi ngâm 70R : 30A', small: 4400, med: 4200, large: 4100, qty: 0 },
-            { id: 'r_steep_7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Túi ngâm 50R : 50A', small: 4800, med: 4600, large: 4500, qty: 0 },
-            { id: 'r_steep_8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Túi ngâm 30R : 70A', small: 5300, med: 5100, large: 4900, qty: 0 },
-            { id: 'r_steep_9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Túi ngâm 100% Arabica S16', small: 5900, med: 5700, large: 5500, qty: 0 },
-            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 0 },
-            { id: 'r_drip_2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', small: 7300, med: 7000, large: 6700, qty: 0 },
-            { id: 'r_drip_3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey / Washed', small: 7600, med: 7300, large: 7000, qty: 0 },
-            { id: 'r_drip_4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', small: 7400, med: 7100, large: 6800, qty: 0 },
-            { id: 'r_drip_5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', small: 7600, med: 7300, large: 7000, qty: 0 },
-            { id: 'r_drip_6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', small: 7900, med: 7600, large: 7300, qty: 0 },
-            { id: 'r_drip_7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', small: 8400, med: 8100, large: 7800, qty: 0 },
-            { id: 'r_drip_8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', small: 8900, med: 8600, large: 8200, qty: 0 },
-            { id: 'r_drip_9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica S16', small: 9700, med: 9300, large: 9000, qty: 0 },
+        let restockItems = [
+            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, stock: 999, qty: 0 },
+            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, stock: 999, qty: 0 },
+            { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, stock: 999, qty: 0 },
+            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng / Đà Lạt', small: 392000, med: 376000, large: 362000, stock: 999, qty: 0 },
+            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, stock: 999, qty: 0 },
+            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, stock: 999, qty: 0 },
         ];
 
         function loadLocalHistory() {
@@ -240,10 +218,31 @@
             } catch (e) {}
         }
 
-        function getRestockPackSpec(cat) {
-            if (cat === 'steep') return '10g/包';
-            if (cat === 'drip') return '12g/包';
-            return '500g';
+        async function loadRemoteRestockConfig() {
+            try {
+                const [aRes, pRes] = await Promise.all([
+                    fetch(`${GAS_API_URL}?resource=accounts&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+                    fetch(`${GAS_API_URL}?resource=products&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+                ]);
+                if (aRes && aRes.ok && Array.isArray(aRes.accounts)) {
+                    restockAccounts = aRes.accounts;
+                }
+                if (pRes && pRes.ok && Array.isArray(pRes.products) && pRes.products.length > 0) {
+                    const prevQtyMap = new Map(restockItems.map(i => [i.id, i.qty]));
+                    restockItems = pRes.products.map(p => ({
+                        id: String(p.id),
+                        cat: String(p.cat || 'bean'),
+                        zh: String(p.zh || ''),
+                        vi: String(p.vi || ''),
+                        small: Number(p.small || 0),
+                        med: Number(p.med || 0),
+                        large: Number(p.large || 0),
+                        stock: Number(p.qty || 0),
+                        qty: prevQtyMap.get(String(p.id)) || 0
+                    }));
+                    if (currentPage === 'restock') renderPage('restock');
+                }
+            } catch (e) {}
         }
 
         function calcRestockPrice(item, tier = restockTier) {
@@ -303,9 +302,7 @@
         }
 
         function copyText(text) {
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).catch(() => {});
-            }
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {});
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -369,7 +366,7 @@
                 descEl.textContent = `已確認寫入後台試算表${refId ? `（單號：${refId}）` : ''}，內容已複製至剪貼簿。`;
             } else if (syncResult.ok && syncResult.unverified) {
                 titleEl.textContent = '已送出（待後台核對）';
-                descEl.textContent = `已送出請求${refId ? `（單號：${refId}）` : ''}，因瀏覽器限制無法直接讀回確認，請至後台重新同步核對。`;
+                descEl.textContent = `已送出請求${refId ? `（單號：${refId}）` : ''}，請至後台重新同步核對。`;
             } else {
                 titleEl.textContent = '寫入失敗，請重試';
                 descEl.textContent = `錯誤：${syncResult.error || '網路異常'}。內容已複製，可先留存。`;
@@ -475,9 +472,9 @@
                     </button>
                     <button onclick="navigate('restock')" class="w-full bg-[#fffdf9] border border-clay/40 rounded-2xl p-4 text-left hover:border-clay active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockUnlocked ? '📦' : '🔒'}</div>
+                            <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockLoggedInUser ? '📦' : '🔒'}</div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2"><span class="font-serif font-bold text-ink text-base leading-snug">叫貨專區</span><span class="text-[9px] font-medium ${restockUnlocked ? 'bg-matcha/15 text-matchaDark' : 'bg-clay/15 text-clay'} px-2 py-0.5 rounded-full">${restockUnlocked ? t('已解鎖', 'Đã mở') : t('需密碼', 'Mật khẩu')}</span></div>
+                                <div class="flex items-center gap-2"><span class="font-serif font-bold text-ink text-base leading-snug">叫貨專區</span><span class="text-[9px] font-medium ${restockLoggedInUser ? 'bg-matcha/15 text-matchaDark' : 'bg-clay/15 text-clay'} px-2 py-0.5 rounded-full">${restockLoggedInUser ? restockLoggedInUser : t('需帳密', 'Đăng nhập')}</span></div>
                                 <div class="text-[10px] text-muted/80 mt-0.5">${t('熟豆 500g・浸泡 10g・濾掛 12g', 'Hạt 500g・Ngâm 10g・Phin 12g')}</div>
                             </div>
                         </div>
@@ -747,47 +744,98 @@
         }
 
         function unlockRestock() {
-            if (restockPassInput.trim() === RESTOCK_PASSCODE) { restockUnlocked = true; restockPassError = ''; restockPassInput = ''; renderPage('restock'); }
-            else { restockPassError = '密碼錯誤'; renderPage('restock'); }
+            const acc = restockAccInput.trim();
+            const pass = restockPassInput.trim();
+            if (restockAccounts.length > 0) {
+                const matched = restockAccounts.find(a => a.account === acc && a.password === pass);
+                if (!matched) { restockPassError = '帳號或密碼錯誤'; renderPage('restock'); return; }
+                if (matched.active === false) { restockPassError = '此帳號已停用'; renderPage('restock'); return; }
+                restockLoggedInUser = matched.account;
+                if (!restockCustomer.name) restockCustomer.name = matched.label || matched.account;
+            } else {
+                if (pass !== FALLBACK_PASSCODE) { restockPassError = '密碼錯誤'; renderPage('restock'); return; }
+                restockLoggedInUser = acc || 'internal';
+            }
+            restockPassError = '';
+            restockPassInput = '';
+            updateBottomNav();
+            renderPage('restock');
         }
-        function lockRestock() { restockUnlocked = false; renderPage('restock'); }
+
+        function lockRestock() {
+            restockLoggedInUser = '';
+            restockPassInput = '';
+            renderPage('restock');
+        }
+
         function setRestockQty(id, val) {
             const target = restockItems.find(i => i.id === id);
             if (!target) return;
             const parsed = parseInt(val, 10);
-            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            let qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            if (target.stock > 0 && qty > target.stock) {
+                qty = target.stock;
+                showToast(`已達可訂上限 ${target.stock}`);
+            }
+            target.qty = qty;
             renderPage('restock');
         }
+
         function renderRestock() {
-            if (!restockUnlocked) {
-                return `<div class="fade-in bg-[#fffdf9] border border-sand rounded-2xl p-5 space-y-3 text-center"><div class="text-2xl">🔒</div><div class="font-serif font-bold text-sm">叫貨專區密碼驗證</div><input type="password" value="${restockPassInput}" oninput="restockPassInput = this.value" onkeydown="if(event.key==='Enter') unlockRestock()" class="w-full text-center text-sm bg-washi border border-sand rounded-xl px-3 py-2">${restockPassError ? `<div class="text-xs text-clay">${restockPassError}</div>` : ''}<button onclick="unlockRestock()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">解鎖進入</button></div>`;
+            if (!restockLoggedInUser) {
+                return `
+                    <div class="fade-in bg-[#fffdf9] border border-sand rounded-2xl p-5 space-y-3 text-center">
+                        <div class="text-2xl">🔒</div>
+                        <div class="font-serif font-bold text-sm">叫貨專區登入</div>
+                        <input type="text" value="${restockAccInput}" placeholder="帳號（未設定雲端帳密可留空）" oninput="restockAccInput = this.value" class="w-full text-center text-sm bg-washi border border-sand rounded-xl px-3 py-2">
+                        <input type="password" value="${restockPassInput}" placeholder="密碼" oninput="restockPassInput = this.value" onkeydown="if(event.key==='Enter') unlockRestock()" class="w-full text-center text-sm bg-washi border border-sand rounded-xl px-3 py-2">
+                        ${restockPassError ? `<div class="text-xs text-clay">${restockPassError}</div>` : ''}
+                        <button onclick="unlockRestock()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">登入進入</button>
+                    </div>
+                `;
             }
             const filtered = restockItems.filter(i => i.cat === restockCat);
             const picked = restockItems.filter(i => i.qty > 0);
             const totalAmount = picked.reduce((s, i) => s + i.qty * calcRestockPrice(i, restockTier), 0);
             return `
                 <div class="fade-in space-y-3">
-                    <div class="flex justify-between items-center text-xs"><div class="flex gap-1.5">${['bean','steep','drip'].map(c => `<button onclick="restockCat='${c}'; renderPage('restock')" class="px-3 py-1 rounded-full border ${restockCat===c?'bg-matcha text-washi border-matcha':'bg-[#fffdf9] border-sand'}">${c==='bean'?'熟豆 500g':c==='steep'?'浸泡 10g':'濾掛 12g'}</button>`).join('')}</div><button onclick="lockRestock()" class="text-clay">鎖定</button></div>
-                    <div class="space-y-2">${filtered.map(item => `<div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex justify-between items-center text-xs"><div><div class="font-bold">${item.zh}</div><div class="text-matcha">${formatVND(calcRestockPrice(item, restockTier))} đ</div></div><input type="number" min="0" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setRestockQty('${item.id}', this.value)" class="w-16 text-center bg-washi border border-sand rounded-lg py-1"></div>`).join('')}</div>
+                    <div class="flex justify-between items-center text-xs">
+                        <div class="flex gap-1.5">${['bean','steep','drip'].map(c => `<button onclick="restockCat='${c}'; renderPage('restock')" class="px-3 py-1 rounded-full border ${restockCat===c?'bg-matcha text-washi border-matcha':'bg-[#fffdf9] border-sand'}">${c==='bean'?'熟豆 500g':c==='steep'?'浸泡 10g':'濾掛 12g'}</button>`).join('')}</div>
+                        <div class="flex items-center gap-2"><span class="text-muted">${restockLoggedInUser}</span><button onclick="lockRestock()" class="text-clay">登出</button></div>
+                    </div>
+                    <div class="space-y-2">${filtered.map(item => `
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex justify-between items-center text-xs">
+                            <div>
+                                <div class="font-bold">${item.zh}</div>
+                                <div class="text-matcha">${formatVND(calcRestockPrice(item, restockTier))} đ · <span class="text-muted">可訂 ${item.stock}</span></div>
+                            </div>
+                            <input type="number" min="0" max="${item.stock}" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setRestockQty('${item.id}', this.value)" class="w-16 text-center bg-washi border border-sand rounded-lg py-1">
+                        </div>
+                    `).join('')}</div>
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 space-y-2"><input type="text" value="${restockCustomer.name}" oninput="restockCustomer.name = this.value" placeholder="公司 / 聯絡人 (必填)" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2"><input type="tel" value="${restockCustomer.phone}" oninput="restockCustomer.phone = this.value" placeholder="電話 (必填)" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2"></div>
                     <div class="bg-ink text-washi rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs"><span>叫貨總額</span><span class="font-bold">${formatVND(totalAmount)} đ</span></div><button onclick="submitRestockOrder()" class="w-full py-2.5 rounded-xl bg-clay text-washi font-bold text-xs">送出叫貨單</button></div>
                 </div>
             `;
         }
+
         async function submitRestockOrder() {
             const picked = restockItems.filter(i => i.qty > 0);
             if (picked.length === 0) return showToast('請填寫叫貨數量');
             if (!restockCustomer.name.trim() || !restockCustomer.phone.trim()) return showToast('請填寫聯絡人與電話');
             const id = genId('RST');
             const totalAmount = picked.reduce((s, i) => s + i.qty * calcRestockPrice(i, restockTier), 0);
-            const msg = `【叫貨單 ${id}】\n` + picked.map(i => `${i.zh} x${i.qty}`).join('\n') + `\n總計：${formatVND(totalAmount)} đ\n聯絡：${restockCustomer.name} / ${restockCustomer.phone}`;
-            const res = await syncToGoogleSheet({ id, type: 'restock', customer: restockCustomer.name, phone: restockCustomer.phone, address: restockCustomer.note || restockTier, summary: picked.map(i => `${i.zh} x${i.qty}`).join(', '), detail: msg, amount: totalAmount, bentoAmount: 0, coffeeAmount: totalAmount, status: 'pending', createdAt: nowStr() });
+            const msg = `【叫貨單 ${id}】\n帳號：${restockLoggedInUser}\n` + picked.map(i => `${i.zh} x${i.qty}`).join('\n') + `\n總計：${formatVND(totalAmount)} đ\n聯絡：${restockCustomer.name} / ${restockCustomer.phone}`;
+            const res = await syncToGoogleSheet({ id, type: 'restock', customer: restockCustomer.name, phone: restockCustomer.phone, address: restockCustomer.note || restockLoggedInUser, summary: picked.map(i => `${i.zh} x${i.qty}`).join(', '), detail: msg, amount: totalAmount, bentoAmount: 0, coffeeAmount: totalAmount, status: 'pending', createdAt: nowStr() });
             if (res.ok) { restockItems.forEach(i => { i.qty = 0; }); restockCustomer = { name: '', phone: '', note: '' }; }
             renderPage('restock');
             openSubmitModal(msg, res, id);
         }
 
-        window.onload = function () { loadLocalHistory(); navigate('home'); };
+        window.onload = function () {
+            loadLocalHistory();
+            navigate('home');
+            loadRemoteRestockConfig();
+        };
     </script>
 </body>
 </html>
