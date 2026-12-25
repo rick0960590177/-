@@ -12,20 +12,8 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                        serif: ['Noto Serif TC', 'serif'],
-                    },
-                    colors: {
-                        washi: '#f7f3ec',
-                        oat: '#efe9de',
-                        ink: '#3f3a34',
-                        muted: '#7a7267',
-                        matcha: '#6b7b66',
-                        matchaDark: '#4f5d4b',
-                        clay: '#b87d63',
-                        sand: '#e5ddd0',
-                    }
+                    fontFamily: { sans: ['Inter', 'Noto Sans TC', 'sans-serif'], serif: ['Noto Serif TC', 'serif'] },
+                    colors: { washi: '#f7f3ec', oat: '#efe9de', ink: '#3f3a34', muted: '#7a7267', matcha: '#6b7b66', matchaDark: '#4f5d4b', clay: '#b87d63', sand: '#e5ddd0' }
                 }
             }
         }
@@ -33,7 +21,6 @@
 </head>
 <body class="min-h-screen bg-washi text-ink">
     <div class="max-w-5xl mx-auto px-4 py-6 space-y-5">
-        <!-- 頂部列 -->
         <header class="bg-[#fffdf9] border border-sand rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif font-bold text-xl text-ink">營運後台管理</h1>
@@ -44,33 +31,17 @@
                     <input id="auto-refresh-toggle" type="checkbox" checked onchange="toggleAutoRefresh()" class="accent-matcha">
                     <span>自動刷新 (30s)</span>
                 </label>
-                <button onclick="loadRecords(true)" class="px-3.5 py-2 rounded-xl bg-matcha text-washi text-xs font-bold hover:bg-matchaDark transition">
-                    重新同步
-                </button>
+                <button onclick="loadRecords(true)" class="px-3.5 py-2 rounded-xl bg-matcha text-washi text-xs font-bold hover:bg-matchaDark transition">重新同步</button>
             </div>
         </header>
 
-        <!-- 統計卡片 -->
         <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4">
-                <div class="text-xs text-muted">總筆數</div>
-                <div id="stat-count" class="font-serif text-2xl font-bold text-ink mt-1">0</div>
-            </div>
-            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4">
-                <div class="text-xs text-muted">總金額</div>
-                <div id="stat-total" class="font-serif text-2xl font-bold text-matchaDark mt-1">0 đ</div>
-            </div>
-            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4">
-                <div class="text-xs text-muted">便當金額</div>
-                <div id="stat-bento" class="font-serif text-2xl font-bold text-ink mt-1">0 đ</div>
-            </div>
-            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4">
-                <div class="text-xs text-muted">咖啡 / 叫貨金額</div>
-                <div id="stat-coffee" class="font-serif text-2xl font-bold text-clay mt-1">0 đ</div>
-            </div>
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4"><div class="text-xs text-muted">總筆數</div><div id="stat-count" class="font-serif text-2xl font-bold mt-1">0</div></div>
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4"><div class="text-xs text-muted">總金額</div><div id="stat-total" class="font-serif text-2xl font-bold text-matchaDark mt-1">0 đ</div></div>
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4"><div class="text-xs text-muted">便當金額</div><div id="stat-bento" class="font-serif text-2xl font-bold mt-1">0 đ</div></div>
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4"><div class="text-xs text-muted">咖啡 / 叫貨金額</div><div id="stat-coffee" class="font-serif text-2xl font-bold text-clay mt-1">0 đ</div></div>
         </section>
 
-        <!-- 篩選列 -->
         <section class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div id="type-tabs" class="flex flex-wrap gap-1.5 text-xs">
                 <button data-type="all" onclick="setTypeFilter('all')" class="type-btn px-3 py-1.5 rounded-full bg-matcha text-washi font-medium">全部</button>
@@ -80,10 +51,9 @@
                 <button data-type="trade" onclick="setTypeFilter('trade')" class="type-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">貿易</button>
                 <button data-type="outsource" onclick="setTypeFilter('outsource')" class="type-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">發包</button>
             </div>
-            <input id="search-input" type="text" oninput="renderTable()" placeholder="搜尋單號、客戶、電話、摘要..." class="w-full sm:w-64 text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+            <input id="search-input" type="text" oninput="renderTable()" placeholder="搜尋單號、客戶、電話、摘要..." class="w-full sm:w-64 text-xs bg-washi border border-sand rounded-xl px-3 py-2">
         </section>
 
-        <!-- 資料列表 -->
         <section class="bg-[#fffdf9] border border-sand rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
@@ -99,16 +69,13 @@
                         </tr>
                     </thead>
                     <tbody id="records-tbody" class="divide-y divide-sand/70">
-                        <tr>
-                            <td colspan="7" class="py-10 text-center text-muted">載入中...</td>
-                        </tr>
+                        <tr><td colspan="7" class="py-10 text-center text-muted">載入中...</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
     </div>
 
-    <!-- 明細 Modal -->
     <div id="detail-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4">
         <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-lg p-5 space-y-3 shadow-xl">
             <div class="flex items-center justify-between">
@@ -116,74 +83,49 @@
                 <button onclick="closeDetailModal()" class="text-muted hover:text-ink px-2 py-1">✕</button>
             </div>
             <pre id="detail-body" class="text-xs bg-washi border border-sand rounded-xl p-3.5 whitespace-pre-wrap font-sans max-h-80 overflow-y-auto"></pre>
-            <div class="flex justify-end gap-2">
-                <button onclick="copyDetail()" class="px-3.5 py-2 rounded-xl bg-oat border border-sand text-xs font-medium">複製內容</button>
-                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-bold">關閉</button>
+            <div class="flex items-center justify-between gap-2">
+                <span id="copy-feedback" class="text-xs text-matchaDark"></span>
+                <div class="flex gap-2">
+                    <button onclick="copyDetail()" class="px-3.5 py-2 rounded-xl bg-oat border border-sand text-xs font-medium">複製內容</button>
+                    <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-bold">關閉</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwdtJy9aEAvy0CY_FyJnzv-DP17fZxXWwteJD79Kg3lpgJjZZdmxjTMuv9vpFO2sxJs/exec';
-
-        const TYPE_LABELS = {
-            order: '訂單',
-            restock: '叫貨',
-            b2b: 'B2B',
-            trade: '貿易',
-            outsource: '發包'
-        };
-
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzQD5yDMey5nxsjbmKeMkI8ex2e6cGIr-HB4stO0VkPqDjdY0suKcpnWt8nh8yUisB4zA/exec';
+        const TYPE_LABELS = { order: '訂單', restock: '叫貨', b2b: 'B2B', trade: '貿易', outsource: '發包' };
         const STATUS_OPTIONS = ['pending', 'processing', 'done', 'cancelled'];
-        const STATUS_LABELS = {
-            pending: '待處理',
-            processing: '處理中',
-            done: '已完成',
-            cancelled: '已取消'
-        };
+        const STATUS_LABELS = { pending: '待處理', processing: '處理中', done: '已完成', cancelled: '已取消' };
 
         let allRecords = [];
         let activeType = 'all';
         let autoRefreshTimer = null;
+        const busyIds = new Set();
 
         function toNum(v) {
             if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
             const n = Number(String(v || '').replace(/[^\d.-]/g, ''));
             return Number.isFinite(n) ? n : 0;
         }
-
-        function formatVND(v) {
-            return toNum(v).toLocaleString('vi-VN') + ' đ';
-        }
-
+        function formatVND(v) { return toNum(v).toLocaleString('vi-VN') + ' đ'; }
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         function setTypeFilter(type) {
             activeType = type;
             document.querySelectorAll('.type-btn').forEach(btn => {
                 const active = btn.dataset.type === type;
-                btn.className = active
-                    ? 'type-btn px-3 py-1.5 rounded-full bg-matcha text-washi font-medium'
-                    : 'type-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand';
+                btn.className = active ? 'type-btn px-3 py-1.5 rounded-full bg-matcha text-washi font-medium' : 'type-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand';
             });
             renderTable();
         }
 
         function updateStats(records) {
-            let total = 0;
-            let bento = 0;
-            let coffee = 0;
-            records.forEach(r => {
-                total += toNum(r.amount);
-                bento += toNum(r.bentoAmount);
-                coffee += toNum(r.coffeeAmount);
-            });
+            let total = 0, bento = 0, coffee = 0;
+            records.forEach(r => { total += toNum(r.amount); bento += toNum(r.bentoAmount); coffee += toNum(r.coffeeAmount); });
             document.getElementById('stat-count').textContent = records.length;
             document.getElementById('stat-total').textContent = formatVND(total);
             document.getElementById('stat-bento').textContent = formatVND(bento);
@@ -195,10 +137,7 @@
             return allRecords.filter(r => {
                 if (activeType !== 'all' && String(r.type || 'order') !== activeType) return false;
                 if (!q) return true;
-                const haystack = [r.id, r.type, r.customer, r.phone, r.address, r.summary, r.status]
-                    .map(x => String(x || '').toLowerCase())
-                    .join(' ');
-                return haystack.includes(q);
+                return [r.id, r.type, r.customer, r.phone, r.address, r.summary, r.status].map(x => String(x || '').toLowerCase()).join(' ').includes(q);
             });
         }
 
@@ -206,46 +145,30 @@
             const list = getFilteredRecords();
             updateStats(list);
             const tbody = document.getElementById('records-tbody');
-
             if (list.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-muted">查無符合的紀錄</td></tr>';
                 return;
             }
-
             tbody.innerHTML = list.map(r => {
+                const id = String(r.id || '');
                 const typeKey = String(r.type || 'order');
                 const statusKey = STATUS_OPTIONS.includes(r.status) ? r.status : 'pending';
-                const safeId = encodeURIComponent(String(r.id || ''));
+                const disabled = busyIds.has(id) ? 'disabled' : '';
                 return `
                     <tr class="hover:bg-washi/70 align-top">
+                        <td class="py-3 px-3.5 whitespace-nowrap"><div class="font-bold text-ink">${escapeHtml(id)}</div><div class="text-[11px] text-muted">${escapeHtml(r.createdAt || r.updatedAt || '')}</div></td>
+                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-oat border border-sand text-[11px] text-matchaDark font-medium">${escapeHtml(TYPE_LABELS[typeKey] || typeKey)}</span></td>
+                        <td class="py-3 px-3.5"><div class="font-medium text-ink">${escapeHtml(r.customer || '-')}</div><div class="text-[11px] text-muted">${escapeHtml(r.phone || '')}</div></td>
+                        <td class="py-3 px-3.5 max-w-[260px]"><div class="text-ink line-clamp-2">${escapeHtml(r.summary || '')}</div></td>
+                        <td class="py-3 px-3.5 text-right whitespace-nowrap font-bold text-matchaDark">${formatVND(r.amount)}</td>
                         <td class="py-3 px-3.5 whitespace-nowrap">
-                            <div class="font-bold text-ink">${escapeHtml(r.id)}</div>
-                            <div class="text-[11px] text-muted">${escapeHtml(r.createdAt || r.updatedAt || '')}</div>
-                        </td>
-                        <td class="py-3 px-3.5 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-full bg-oat border border-sand text-[11px] text-matchaDark font-medium">
-                                ${escapeHtml(TYPE_LABELS[typeKey] || typeKey)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-3.5">
-                            <div class="font-medium text-ink">${escapeHtml(r.customer || '-')}</div>
-                            <div class="text-[11px] text-muted">${escapeHtml(r.phone || '')}</div>
-                            ${r.address ? `<div class="text-[11px] text-muted/80 truncate max-w-[180px]">${escapeHtml(r.address)}</div>` : ''}
-                        </td>
-                        <td class="py-3 px-3.5 max-w-[260px]">
-                            <div class="text-ink line-clamp-2">${escapeHtml(r.summary || '')}</div>
-                        </td>
-                        <td class="py-3 px-3.5 text-right whitespace-nowrap font-bold text-matchaDark">
-                            ${formatVND(r.amount)}
-                        </td>
-                        <td class="py-3 px-3.5 whitespace-nowrap">
-                            <select onchange="updateStatus(decodeURIComponent('${safeId}'), this.value)" class="text-xs bg-washi border border-sand rounded-lg px-2 py-1">
+                            <select data-action="status" data-id="${escapeHtml(id)}" ${disabled} class="text-xs bg-washi border border-sand rounded-lg px-2 py-1 disabled:opacity-50">
                                 ${STATUS_OPTIONS.map(st => `<option value="${st}" ${st === statusKey ? 'selected' : ''}>${STATUS_LABELS[st]}</option>`).join('')}
                             </select>
                         </td>
                         <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1">
-                            <button onclick="openDetail(decodeURIComponent('${safeId}'))" class="px-2.5 py-1 rounded-lg bg-oat border border-sand text-ink hover:bg-sand/60">明細</button>
-                            <button onclick="deleteRecord(decodeURIComponent('${safeId}'))" class="px-2.5 py-1 rounded-lg bg-clay/15 text-clay hover:bg-clay/25">刪除</button>
+                            <button data-action="detail" data-id="${escapeHtml(id)}" class="px-2.5 py-1 rounded-lg bg-oat border border-sand text-ink hover:bg-sand/60">明細</button>
+                            <button data-action="delete" data-id="${escapeHtml(id)}" ${disabled} class="px-2.5 py-1 rounded-lg bg-clay/15 text-clay hover:bg-clay/25 disabled:opacity-50">刪除</button>
                         </td>
                     </tr>
                 `;
@@ -263,74 +186,105 @@
                 renderTable();
                 const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
                 statusEl.textContent = `已同步（${rows.length} 筆 · ${now}）`;
-                if (showNotice) statusEl.className = 'text-xs text-matchaDark mt-0.5';
+                statusEl.className = showNotice ? 'text-xs text-matchaDark mt-0.5' : 'text-xs text-muted mt-0.5';
             } catch (err) {
                 statusEl.textContent = `同步失敗：${err.message || err}`;
                 statusEl.className = 'text-xs text-clay mt-0.5';
-                if (allRecords.length === 0) {
-                    document.getElementById('records-tbody').innerHTML =
-                        '<tr><td colspan="7" class="py-10 text-center text-clay">無法讀取試算表資料，請確認 GAS 部署權限為「所有人」。</td></tr>';
-                }
             }
         }
 
         async function postAction(action, record) {
-            await fetch(GAS_API_URL, {
+            const res = await fetch(GAS_API_URL, {
                 method: 'POST',
-                mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action, record })
             });
+            if (res.type === 'opaque') return { ok: true, unverified: true };
+            return res.json();
         }
 
-        async function updateStatus(id, status) {
+        async function handleStatusChange(id, status) {
             const target = allRecords.find(r => String(r.id) === String(id));
-            if (target) target.status = status;
+            if (!target) return;
+            const prev = target.status;
+            busyIds.add(id);
+            target.status = status;
             renderTable();
-            await postAction('update', { id, status });
-            setTimeout(() => loadRecords(false), 900);
+            try {
+                const res = await postAction('update', { id, status });
+                if (res && res.ok === false) throw new Error(res.error || '更新失敗');
+                await loadRecords(false);
+            } catch (err) {
+                target.status = prev;
+                document.getElementById('sync-status').textContent = `狀態更新失敗：${err.message || err}`;
+            } finally {
+                busyIds.delete(id);
+                renderTable();
+            }
         }
 
-        async function deleteRecord(id) {
+        async function handleDelete(id) {
             if (!confirm(`確定要刪除單號 ${id} 嗎？`)) return;
+            const backup = [...allRecords];
+            busyIds.add(id);
             allRecords = allRecords.filter(r => String(r.id) !== String(id));
             renderTable();
-            await postAction('delete', { id });
-            setTimeout(() => loadRecords(false), 900);
+            try {
+                const res = await postAction('delete', { id });
+                if (res && res.ok === false) throw new Error(res.error || '刪除失敗');
+                await loadRecords(false);
+            } catch (err) {
+                allRecords = backup;
+                document.getElementById('sync-status').textContent = `刪除失敗：${err.message || err}`;
+            } finally {
+                busyIds.delete(id);
+                renderTable();
+            }
         }
 
         function openDetail(id) {
             const target = allRecords.find(r => String(r.id) === String(id));
             if (!target) return;
+            document.getElementById('copy-feedback').textContent = '';
             document.getElementById('detail-title').textContent = `明細 · ${target.id}`;
             document.getElementById('detail-body').textContent = target.detail || JSON.stringify(target, null, 2);
             document.getElementById('detail-modal').classList.remove('hidden');
         }
-
-        function closeDetailModal() {
-            document.getElementById('detail-modal').classList.add('hidden');
-        }
-
+        function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
         function copyDetail() {
             const text = document.getElementById('detail-body').textContent || '';
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
             navigator.clipboard?.writeText(text).catch(() => {});
+            document.getElementById('copy-feedback').textContent = '已複製';
         }
 
         function toggleAutoRefresh() {
             const enabled = document.getElementById('auto-refresh-toggle').checked;
-            if (autoRefreshTimer) {
-                clearInterval(autoRefreshTimer);
-                autoRefreshTimer = null;
-            }
-            if (enabled) {
-                autoRefreshTimer = setInterval(() => loadRecords(false), 30000);
-            }
+            if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+            if (enabled) autoRefreshTimer = setInterval(() => loadRecords(false), 30000);
         }
 
-        window.onload = function () {
-            loadRecords(false);
-            toggleAutoRefresh();
-        };
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            if (btn.dataset.action === 'detail') openDetail(id);
+            if (btn.dataset.action === 'delete') handleDelete(id);
+        });
+        document.addEventListener('change', (e) => {
+            const sel = e.target.closest('select[data-action="status"]');
+            if (!sel) return;
+            handleStatusChange(sel.dataset.id, sel.value);
+        });
+
+        window.onload = function () { loadRecords(false); toggleAutoRefresh(); };
     </script>
 </body>
 </html>
