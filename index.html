@@ -164,6 +164,180 @@
         // 統一購物車訂購人資料
         let cartCustomer = { name: '', phone: '', address: '' };
 
+        // --- 咖啡沖泡說明與計時器狀態 ---
+        let activeBrewMethod = 'v60';
+        let brewTimerSec = 150;
+        let brewTimerRunning = false;
+        let brewTimerInterval = null;
+
+        const brewGuides = [
+            {
+                id: 'v60',
+                icon: '🫗',
+                zh: '手沖 V60',
+                vi: 'Pour-over V60',
+                ratio: '1 : 15（15g 粉 : 225g 水）',
+                temp: '88°C - 93°C',
+                grind: '中細研磨（略粗於砂糖）',
+                durationSec: 150,
+                bloomSec: 30,
+                steps: [
+                    '濾紙先以熱水潤濕並溫杯，倒掉潤紙水以去除紙味與提升粉床溫度。',
+                    '倒入 15g 咖啡粉並輕拍整平；0:00 注入約 30-40g 熱水悶蒸 30 秒，讓氣體排出。',
+                    '0:30 起以同心圓緩慢注水至 150g，避免直接沖刷濾紙邊緣。',
+                    '1:15-1:45 完成第二段注水至 225g，總萃取時間控制在 2:15-2:45 內移開濾杯。'
+                ],
+                care: '每次使用後倒除濾紙並以清水沖洗濾杯；玻璃或陶瓷杯可定期用小蘇打水浸泡去漬，避免金屬刷刮傷塗層。'
+            },
+            {
+                id: 'drip',
+                icon: '挂',
+                zh: '濾掛耳 12g',
+                vi: 'Phin giấy 12g',
+                ratio: '1 : 13（12g 粉 : 150-160ml 水）',
+                temp: '90°C - 93°C',
+                grind: '出廠已調校中細度',
+                durationSec: 120,
+                bloomSec: 25,
+                steps: [
+                    '撕開包裝並將雙耳確實掛穩於杯緣，確保濾袋底部懸空不浸泡在咖啡液中。',
+                    '先注入約 25-30ml 熱水悶蒸 25 秒，待粉層膨脹後再續注。',
+                    '分 2-3 次緩慢注水至 150-160ml，水位勿超過袋口以免溢出。',
+                    '液面滴完即可取下濾掛袋，建議攪拌均勻後飲用。'
+                ],
+                care: '搭配口徑 6-9cm 的馬克杯最穩固；若杯口太寬，可改用小型濾杯架承托。'
+            },
+            {
+                id: 'steep',
+                icon: '🫖',
+                zh: '浸泡式 10g',
+                vi: 'Túi lọc ngâm 10g',
+                ratio: '1 : 18（10g 粉 : 180ml 水）',
+                temp: '90°C - 95°C',
+                grind: '出廠中粗研磨',
+                durationSec: 240,
+                bloomSec: 0,
+                steps: [
+                    '將 10g 浸泡式咖啡包放入杯中，注入 180ml 熱水並輕晃使粉包完全浸潤。',
+                    '加蓋保溫浸泡 3.5-4 分鐘（想喝濃郁可至 5 分鐘）。',
+                    '取出咖啡包前可輕壓 1-2 次調整醇厚度，勿過度擠壓以免雜味。'
+                ],
+                care: '適合辦公室與旅途使用；選用耐熱玻璃或陶瓷杯可減少熱流失，使用後以中性洗劑清洗即可。'
+            },
+            {
+                id: 'phin',
+                icon: '🇻🇳',
+                zh: '越南 Phin 壺',
+                vi: 'Phin cà phê Việt',
+                ratio: '1 : 4-5（20-25g 粉 : 80-100ml 水）',
+                temp: '92°C - 96°C',
+                grind: '中細至中研磨（Robusta/配方適用）',
+                durationSec: 300,
+                bloomSec: 30,
+                steps: [
+                    '壺底放濾網，倒入 20-25g 咖啡粉並輕搖平整，放上壓片輕壓（勿死壓）。',
+                    '注入約 20ml 熱水悶蒸 30 秒，再倒入 60-80ml 熱水並蓋上壺蓋。',
+                    '理想滴速約每秒 1 滴，總時間約 4-6 分鐘；可依喜好加入煉乳或冰塊。'
+                ],
+                care: '不鏽鋼或鋁製 Phin 壺每次沖完需拆下壓片清洗孔洞，晾乾後收納；避免用強酸鹼清潔劑造成氧化變色。'
+            },
+            {
+                id: 'moka',
+                icon: '♨️',
+                zh: '摩卡壺 / 義式',
+                vi: 'Moka / Espresso',
+                ratio: '1 : 2-7（依機型調整）',
+                temp: '下壺預熱水 / 9 bar 萃取',
+                grind: '細研磨（比手沖更細）',
+                durationSec: 120,
+                bloomSec: 0,
+                steps: [
+                    '摩卡壺下壺加水至洩壓閥下方，粉槽裝滿咖啡粉並刮平（不需像義式重壓）。',
+                    '鎖緊上下壺並以中小火加熱，咖啡液開始湧出時可調小火維持平穩流速。',
+                    '出現明顯氣泡嘶嘶聲時立即離火，可沖洗壺底降溫停止過萃。'
+                ],
+                care: '定期檢查矽膠墊圈與洩壓閥是否暢通；清洗後務必完全晾乾再組裝，防止鋁壺產生白斑或異味。'
+            },
+            {
+                id: 'cold',
+                icon: '🧊',
+                zh: '冷萃 Cold Brew',
+                vi: 'Ủ lạnh Cold Brew',
+                ratio: '1 : 8-10（濃縮）或 1 : 12（即飲）',
+                temp: '冷水 / 4°C 冷藏',
+                grind: '粗研磨（減少細粉混濁）',
+                durationSec: 900,
+                bloomSec: 0,
+                steps: [
+                    '將咖啡粉與冷水放入萃取瓶或濾袋中攪拌均勻，確保無乾粉結塊。',
+                    '密封後置於冰箱 4°C 冷藏浸泡 12-18 小時。',
+                    '以濾紙或細網過濾兩次取得清澈原液，飲用時依比例加水、冰塊或牛奶。'
+                ],
+                care: '萃取瓶與濾網需徹底除味並晾乾；冷萃原液建議冷藏 3-5 天內飲用完畢以維持最佳風味。'
+            }
+        ];
+
+        function getActiveBrewGuide() {
+            return brewGuides.find(g => g.id === activeBrewMethod) || brewGuides[0];
+        }
+
+        function stopBrewTimer() {
+            brewTimerRunning = false;
+            if (brewTimerInterval) {
+                clearInterval(brewTimerInterval);
+                brewTimerInterval = null;
+            }
+        }
+
+        function selectBrewMethod(id) {
+            stopBrewTimer();
+            activeBrewMethod = id;
+            const guide = getActiveBrewGuide();
+            brewTimerSec = guide.durationSec;
+            renderPage('brew');
+        }
+
+        function toggleBrewTimer() {
+            if (brewTimerRunning) {
+                stopBrewTimer();
+                renderPage('brew');
+                return;
+            }
+            const guide = getActiveBrewGuide();
+            if (brewTimerSec <= 0) brewTimerSec = guide.durationSec;
+            brewTimerRunning = true;
+            renderPage('brew');
+
+            brewTimerInterval = setInterval(() => {
+                if (brewTimerSec > 0) {
+                    brewTimerSec -= 1;
+                    const elapsed = guide.durationSec - brewTimerSec;
+                    if (guide.bloomSec > 0 && elapsed === guide.bloomSec) {
+                        showToast(t('悶蒸完成！開始注水', 'Hoàn tất ủ! Bắt đầu rót nước'));
+                    }
+                    const display = document.getElementById('brew-timer-display');
+                    if (display) display.textContent = formatTimer(brewTimerSec);
+                } else {
+                    stopBrewTimer();
+                    showToast(t('沖煮時間到！', 'Hết giờ pha cà phê!'));
+                    renderPage('brew');
+                }
+            }, 1000);
+        }
+
+        function resetBrewTimer() {
+            stopBrewTimer();
+            brewTimerSec = getActiveBrewGuide().durationSec;
+            renderPage('brew');
+        }
+
+        function formatTimer(sec) {
+            const s = Math.max(0, Number(sec) || 0);
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
         // --- 便當預約資料 (統一 80,000 VND) ---
         let activeBentoCategory = 'all';
         let bentoPickupTime = '12:00 - 12:30';
@@ -181,7 +355,7 @@
             { id: 'b12', cat: 'signature', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, tag: '新品' },
         ];
 
-        // --- 咖啡購物資料 (熟豆/濾掛已調漲 15%，浸泡式已調整為原價 * 2.5，支援標準 / 250g / 500g 包裝) ---
+        // --- 咖啡購物資料 ---
         let activeCoffeeCategory = 'bean';
         let coffeeDelivery = 'pickup';
         let coffeePackSize = 'base';
@@ -238,16 +412,15 @@
         let b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
         let b2bHistory = [];
 
-        // --- 叫貨專區狀態 (PDF 報價單整合，統一 500g，計價：原價/2 + 6000) ---
+        // --- 叫貨專區狀態 ---
         let restockUnlocked = false;
         let restockPassInput = '';
         let restockPassError = '';
         let restockCat = 'bean';
-        let restockTier = 'small'; // small | med | large
+        let restockTier = 'small';
         let restockCustomer = { name: '', phone: '', note: '' };
 
         const restockItems = [
-            // I. Cà Phê Hạt Rang & Phối Trộn S16 (VND/kg -> 500g: price/2 + 6000)
             { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 0 },
             { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 0 },
             { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, qty: 0 },
@@ -258,7 +431,6 @@
             { id: 'r_bean_8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R : 70A', small: 327000, med: 314000, large: 302000, qty: 0 },
             { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng / Đà Lạt', small: 392000, med: 376000, large: 362000, qty: 0 },
 
-            // II. Túi Lọc Ngâm 10g (VND/gói -> 500g: price/2 + 6000)
             { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 0 },
             { id: 'r_steep_2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Túi ngâm Robusta Clean', small: 3900, med: 3700, large: 3600, qty: 0 },
             { id: 'r_steep_3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Túi ngâm Robusta Honey / Washed', small: 4200, med: 4000, large: 3800, qty: 0 },
@@ -269,7 +441,6 @@
             { id: 'r_steep_8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Túi ngâm 30R : 70A', small: 5300, med: 5100, large: 4900, qty: 0 },
             { id: 'r_steep_9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Túi ngâm 100% Arabica S16', small: 5900, med: 5700, large: 5500, qty: 0 },
 
-            // III. Phin Giấy Treo Tai 12g (VND/gói -> 500g: price/2 + 6000)
             { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 0 },
             { id: 'r_drip_2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', small: 7300, med: 7000, large: 6700, qty: 0 },
             { id: 'r_drip_3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey / Washed', small: 7600, med: 7300, large: 7000, qty: 0 },
@@ -366,9 +537,7 @@
         }
 
         function clearCartState() {
-            bentoItems.forEach(item => {
-                item.qty = 0;
-            });
+            bentoItems.forEach(item => { item.qty = 0; });
             coffeeItems.forEach(item => {
                 item.qty = 0;
                 item.packQtys = { base: 0, '250g': 0, '500g': 0 };
@@ -449,6 +618,9 @@
         }
 
         function navigate(page) {
+            if (currentPage === 'brew' && page !== 'brew') {
+                stopBrewTimer();
+            }
             currentPage = page;
             document.getElementById('back-btn').classList.toggle('hidden', page === 'home');
             updateBottomNav();
@@ -474,6 +646,10 @@
                 titleEl.textContent = t('咖啡購物', 'Mua cà phê');
                 subEl.textContent = 'Viebucks Coffee Roasters';
                 container.innerHTML = renderCoffee();
+            } else if (page === 'brew') {
+                titleEl.textContent = t('咖啡沖泡說明', 'Hướng dẫn pha cà phê');
+                subEl.textContent = t('沖煮方式・器具使用・計時器', 'Phương pháp・Dụng cụ・Hẹn giờ');
+                container.innerHTML = renderBrew();
             } else if (page === 'cart') {
                 titleEl.textContent = t('購物車', 'Giỏ hàng');
                 subEl.textContent = t('便當與咖啡合併結帳', 'Gộp đơn cơm & cà phê');
@@ -505,6 +681,7 @@
             const tiles = [
                 { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
                 { id: 'coffee', zh: '咖啡購物', vi: 'Cà phê', icon: '☕', badge: `${coffeeCount} ${t('件', 'món')}`, desc: 'Viebucks Roasters' },
+                { id: 'brew', zh: '咖啡沖泡說明', vi: 'Hướng dẫn pha', icon: '🫗', badge: t('6 種器具', '6 dụng cụ'), desc: t('沖煮方式・器具保養', 'Cách pha & vệ sinh') },
                 { id: 'trade', zh: '貿易諮詢', vi: 'Tư vấn TM', icon: '🌐', badge: `${tradeHistory.length} ${t('筆', 'mục')}`, desc: t('進出口報價・通關', 'XNK & báo giá') },
                 { id: 'outsource', zh: '發包諮詢', vi: 'Thuê ngoài', icon: '🤝', badge: `${outsourceHistory.length} ${t('筆', 'mục')}`, desc: t('外包專案・需求評估', 'Đánh giá dự án') },
             ];
@@ -512,8 +689,10 @@
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-3">
-                        ${tiles.map(item => `
-                            <button onclick="navigate('${item.id}')" class="bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[128px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
+                        ${tiles.map((item, idx) => {
+                            const isLastOdd = idx === tiles.length - 1 && tiles.length % 2 === 1;
+                            return `
+                            <button onclick="navigate('${item.id}')" class="${isLastOdd ? 'col-span-2' : ''} bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[124px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-2xl">${item.icon}</span>
                                     <span class="text-[10px] font-medium bg-oat text-matchaDark px-2 py-0.5 rounded-full border border-sand">${item.badge}</span>
@@ -524,7 +703,8 @@
                                     <div class="text-[10px] text-muted/80 mt-1">${item.desc}</div>
                                 </div>
                             </button>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
 
                     <!-- B2B 專區入口 -->
@@ -571,6 +751,80 @@
                             <span class="text-xs text-clay font-bold">→</span>
                         </button>
                     ` : ''}
+                </div>
+            `;
+        }
+
+        // --- 咖啡沖泡說明 ---
+        function renderBrew() {
+            const guide = getActiveBrewGuide();
+
+            return `
+                <div class="fade-in space-y-3.5">
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                        ${brewGuides.map(g => `
+                            <button onclick="selectBrewMethod('${g.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeBrewMethod === g.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
+                                ${g.icon} ${t(g.zh, g.vi)}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
+                        <div class="flex items-center justify-between border-b border-sand pb-2.5">
+                            <div>
+                                <div class="font-serif font-bold text-base text-ink">${guide.icon} ${guide.zh}</div>
+                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted">${guide.vi}</div>` : ''}
+                            </div>
+                            <span class="text-[10px] font-medium bg-oat text-matchaDark px-2.5 py-1 rounded-full border border-sand">${t('建議', 'Gợi ý')} ${formatTimer(guide.durationSec)}</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-washi border border-sand rounded-xl p-2">
+                                <div class="text-[10px] text-muted">${t('粉水比', 'Tỷ lệ')}</div>
+                                <div class="text-[11px] font-bold text-ink mt-0.5 leading-snug">${guide.ratio}</div>
+                            </div>
+                            <div class="bg-washi border border-sand rounded-xl p-2">
+                                <div class="text-[10px] text-muted">${t('水溫', 'Nhiệt độ')}</div>
+                                <div class="text-[11px] font-bold text-clay mt-0.5 leading-snug">${guide.temp}</div>
+                            </div>
+                            <div class="bg-washi border border-sand rounded-xl p-2">
+                                <div class="text-[10px] text-muted">${t('研磨度', 'Độ xay')}</div>
+                                <div class="text-[11px] font-bold text-matchaDark mt-0.5 leading-snug">${guide.grind}</div>
+                            </div>
+                        </div>
+
+                        <!-- 互動計時器 -->
+                        <div class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-[10px] text-muted">${t('沖煮計時器', 'Đồng hồ pha')}</div>
+                                <div id="brew-timer-display" class="font-serif text-2xl font-bold text-ink tracking-wider">${formatTimer(brewTimerSec)}</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleBrewTimer()" class="px-3.5 py-2 rounded-xl ${brewTimerRunning ? 'bg-clay' : 'bg-matcha'} text-washi text-xs font-bold shadow active:scale-95 transition">
+                                    ${brewTimerRunning ? t('暫停', 'Tạm dừng') : t('開始', 'Bắt đầu')}
+                                </button>
+                                <button onclick="resetBrewTimer()" class="px-3 py-2 rounded-xl bg-[#fffdf9] border border-sand text-ink text-xs font-medium hover:bg-sand/50 transition">
+                                    ${t('重設', 'Đặt lại')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5">
+                        <div class="font-serif font-bold text-xs text-ink">📋 ${t('沖煮步驟', 'Các bước pha')}</div>
+                        <ol class="space-y-2 text-xs text-ink/90 leading-relaxed list-decimal list-inside">
+                            ${guide.steps.map(step => `<li>${step}</li>`).join('')}
+                        </ol>
+                    </div>
+
+                    <div class="bg-oat/80 border border-sand rounded-2xl p-3.5 space-y-1.5">
+                        <div class="font-serif font-bold text-xs text-ink">🧼 ${t('器具使用與清潔保養', 'Vệ sinh & bảo quản dụng cụ')}</div>
+                        <p class="text-xs text-muted leading-relaxed">${guide.care}</p>
+                    </div>
+
+                    <button onclick="navigate('coffee')" class="w-full py-3 rounded-xl bg-ink text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                        ☕ ${t('前往挑選咖啡豆 / 濾掛 / 浸泡包', 'Chọn mua cà phê ngay')}
+                    </button>
                 </div>
             `;
         }
@@ -1144,7 +1398,7 @@
             openSubmitModal(msg, synced, b2bId);
         }
 
-        // --- 8. 叫貨專區 (密碼鎖定 + PDF 報價單整合 + 統一 500g 計價: 原價/2 + 6000) ---
+        // --- 8. 叫貨專區 ---
         function unlockRestock() {
             if (restockPassInput.trim() === RESTOCK_PASSCODE) {
                 restockUnlocked = true;
