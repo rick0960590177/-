@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>個人營運系統 | 便當・咖啡・貿易・發包・B2B</title>
+    <title>個人營運系統 | 便當・咖啡・貿易・發包・B2B・叫貨</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Serif TC & Inter -->
@@ -67,7 +67,7 @@
                 </button>
                 <div class="min-w-0">
                     <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁 · Trang chủ</h1>
-                    <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包・B2B</p>
+                    <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包・B2B・叫貨</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -146,6 +146,7 @@
 
     <script>
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
+        const RESTOCK_PASSCODE = '54088';
 
         let lastSubmittedMsg = '';
         let currentLang = 'both';
@@ -236,6 +237,54 @@
         let b2bTab = 'catalog';
         let b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
         let b2bHistory = [];
+
+        // --- 叫貨專區狀態 (PDF 報價單整合，統一 500g，計價：原價/2 + 6000) ---
+        let restockUnlocked = false;
+        let restockPassInput = '';
+        let restockPassError = '';
+        let restockCat = 'bean';
+        let restockTier = 'small'; // small | med | large
+        let restockCustomer = { name: '', phone: '', note: '' };
+
+        const restockItems = [
+            // I. Cà Phê Hạt Rang & Phối Trộn S16 (VND/kg -> 500g: price/2 + 6000)
+            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 0 },
+            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 0 },
+            { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, qty: 0 },
+            { id: 'r_bean_4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', small: 197000, med: 189000, large: 182000, qty: 0 },
+            { id: 'r_bean_5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso Thương mại 80R : 20A', small: 218000, med: 210000, large: 202000, qty: 0 },
+            { id: 'r_bean_6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', small: 240000, med: 230000, large: 222000, qty: 0 },
+            { id: 'r_bean_7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', small: 283000, med: 272000, large: 262000, qty: 0 },
+            { id: 'r_bean_8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R : 70A', small: 327000, med: 314000, large: 302000, qty: 0 },
+            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng / Đà Lạt', small: 392000, med: 376000, large: 362000, qty: 0 },
+
+            // II. Túi Lọc Ngâm 10g (VND/gói -> 500g: price/2 + 6000)
+            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 0 },
+            { id: 'r_steep_2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Túi ngâm Robusta Clean', small: 3900, med: 3700, large: 3600, qty: 0 },
+            { id: 'r_steep_3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Túi ngâm Robusta Honey / Washed', small: 4200, med: 4000, large: 3800, qty: 0 },
+            { id: 'r_steep_4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Túi ngâm 90R : 10A', small: 4000, med: 3800, large: 3700, qty: 0 },
+            { id: 'r_steep_5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Túi ngâm 80R : 20A', small: 4200, med: 4000, large: 3900, qty: 0 },
+            { id: 'r_steep_6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Túi ngâm 70R : 30A', small: 4400, med: 4200, large: 4100, qty: 0 },
+            { id: 'r_steep_7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Túi ngâm 50R : 50A', small: 4800, med: 4600, large: 4500, qty: 0 },
+            { id: 'r_steep_8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Túi ngâm 30R : 70A', small: 5300, med: 5100, large: 4900, qty: 0 },
+            { id: 'r_steep_9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Túi ngâm 100% Arabica S16', small: 5900, med: 5700, large: 5500, qty: 0 },
+
+            // III. Phin Giấy Treo Tai 12g (VND/gói -> 500g: price/2 + 6000)
+            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 0 },
+            { id: 'r_drip_2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', small: 7300, med: 7000, large: 6700, qty: 0 },
+            { id: 'r_drip_3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey / Washed', small: 7600, med: 7300, large: 7000, qty: 0 },
+            { id: 'r_drip_4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', small: 7400, med: 7100, large: 6800, qty: 0 },
+            { id: 'r_drip_5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', small: 7600, med: 7300, large: 7000, qty: 0 },
+            { id: 'r_drip_6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', small: 7900, med: 7600, large: 7300, qty: 0 },
+            { id: 'r_drip_7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', small: 8400, med: 8100, large: 7800, qty: 0 },
+            { id: 'r_drip_8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', small: 8900, med: 8600, large: 8200, qty: 0 },
+            { id: 'r_drip_9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica S16', small: 9700, med: 9300, large: 9000, qty: 0 },
+        ];
+
+        function calcRestock500gPrice(item, tier = restockTier) {
+            const base = Number(item[tier] || item.small || 0);
+            return Math.round(base / 2) + 6000;
+        }
 
         // --- 工具函式 ---
         function t(zh, vi, separator = ' · ') {
@@ -414,7 +463,7 @@
 
             if (page === 'home') {
                 titleEl.textContent = t('首頁', 'Trang chủ');
-                subEl.textContent = t('便當・咖啡・貿易・發包・B2B', 'Cơm・Cà phê・TM・Thuê ngoài・B2B');
+                subEl.textContent = t('便當・咖啡・貿易・發包・B2B・叫貨', 'Cơm・Cà phê・TM・Thuê ngoài・B2B・Đặt sỉ');
                 container.innerHTML = renderHome();
             } else if (page === 'bento') {
                 titleEl.textContent = t('便當預約', 'Đặt cơm trước');
@@ -441,6 +490,10 @@
                 titleEl.textContent = t('B2B 專區', 'Khu vực B2B');
                 subEl.textContent = t('批發報價・OEM/ODM 代工', 'Giá sỉ・Gia công OEM/ODM');
                 container.innerHTML = renderB2B();
+            } else if (page === 'restock') {
+                titleEl.textContent = t('叫貨專區', 'Đặt hàng nội bộ');
+                subEl.textContent = t('統一 500g 包裝・報價單專區', 'Quy cách 500g・Bảng giá sỉ');
+                container.innerHTML = renderRestock();
             }
         }
 
@@ -488,6 +541,22 @@
                             </div>
                         </div>
                         <span class="text-sm font-bold text-matcha shrink-0">→</span>
+                    </button>
+
+                    <!-- 叫貨專區入口 (密碼鎖定) -->
+                    <button onclick="navigate('restock')" class="w-full bg-[#fffdf9] border border-clay/40 rounded-2xl p-4 text-left hover:border-clay active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockUnlocked ? '📦' : '🔒'}</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-serif font-bold text-ink text-base leading-snug">叫貨專區</span>
+                                    <span class="text-[9px] font-medium ${restockUnlocked ? 'bg-matcha/15 text-matchaDark' : 'bg-clay/15 text-clay'} px-2 py-0.5 rounded-full">${restockUnlocked ? t('已解鎖', 'Đã mở') : t('需密碼', 'Mật khẩu')}</span>
+                                </div>
+                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">Đặt sỉ 500g · Báo giá Viebucks</div>` : ''}
+                                <div class="text-[10px] text-muted/80 mt-0.5">${t('統一 500g 包裝・熟豆/浸泡/濾掛叫貨', 'Thống nhất 500g・Hạt / Ngâm / Phin giấy')}</div>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold text-clay shrink-0">→</span>
                     </button>
 
                     ${totalCart > 0 ? `
@@ -1073,6 +1142,175 @@
             b2bTab = 'catalog';
             renderPage('b2b');
             openSubmitModal(msg, synced, b2bId);
+        }
+
+        // --- 8. 叫貨專區 (密碼鎖定 + PDF 報價單整合 + 統一 500g 計價: 原價/2 + 6000) ---
+        function unlockRestock() {
+            if (restockPassInput.trim() === RESTOCK_PASSCODE) {
+                restockUnlocked = true;
+                restockPassError = '';
+                restockPassInput = '';
+                showToast('已解鎖叫貨專區');
+                renderPage('restock');
+            } else {
+                restockPassError = t('密碼錯誤，請重新輸入', 'Mật khẩu không đúng');
+                renderPage('restock');
+            }
+        }
+
+        function lockRestock() {
+            restockUnlocked = false;
+            restockPassInput = '';
+            restockPassError = '';
+            showToast('已鎖定叫貨專區');
+            renderPage('restock');
+        }
+
+        function setRestockQty(id, val) {
+            const target = restockItems.find(i => i.id === id);
+            if (!target) return;
+            const parsed = parseInt(val, 10);
+            target.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            renderPage('restock');
+        }
+
+        function renderRestock() {
+            if (!restockUnlocked) {
+                return `
+                    <div class="fade-in bg-[#fffdf9] border border-sand rounded-2xl p-5 space-y-4 shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
+                        <div class="text-center space-y-1.5">
+                            <div class="text-3xl">🔒</div>
+                            <div class="font-serif font-bold text-base text-ink">${t('叫貨專區密碼驗證', 'Xác thực mật khẩu')}</div>
+                            <p class="text-xs text-muted">${t('請輸入專區密碼以檢視 Viebucks 報價單與 500g 叫貨清單。', 'Nhập mật khẩu để truy cập bảng giá 500g.')}</p>
+                        </div>
+                        <input type="password" inputmode="numeric" value="${restockPassInput}" oninput="restockPassInput = this.value" onkeydown="if(event.key==='Enter') unlockRestock()" placeholder="${t('請輸入密碼', 'Nhập mật khẩu')}" class="w-full text-center tracking-widest text-sm bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        ${restockPassError ? `<div class="text-xs text-clay text-center font-medium">${restockPassError}</div>` : ''}
+                        <button onclick="unlockRestock()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            ${t('解鎖進入', 'Mở khóa')}
+                        </button>
+                    </div>
+                `;
+            }
+
+            const catTabs = [
+                { id: 'bean', zh: '熟豆/配方 (500g)', vi: 'Hạt rang (500g)' },
+                { id: 'steep', zh: '浸泡式 (500g)', vi: 'Túi ngâm (500g)' },
+                { id: 'drip', zh: '濾掛耳 (500g)', vi: 'Phin giấy (500g)' },
+            ];
+            const tierTabs = [
+                { id: 'small', zh: '小量級', vi: 'Nhỏ' },
+                { id: 'med', zh: '中量級', vi: 'Vừa' },
+                { id: 'large', zh: '大量級', vi: 'Lớn' },
+            ];
+
+            const filtered = restockItems.filter(i => i.cat === restockCat);
+            const picked = restockItems.filter(i => i.qty > 0);
+            const totalQty = picked.reduce((s, i) => s + i.qty, 0);
+            const totalAmount = picked.reduce((s, i) => s + i.qty * calcRestock500gPrice(i, restockTier), 0);
+
+            return `
+                <div class="fade-in space-y-3.5">
+                    <div class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+                        <div class="text-muted">
+                            <span class="font-bold text-ink">Viebucks</span> · ${t('統一 500g（原價/2 + 6,000）', 'Quy cách 500g')}
+                        </div>
+                        <button onclick="lockRestock()" class="px-2.5 py-1 rounded-lg bg-[#fffdf9] border border-sand text-[11px] text-clay font-medium">🔒 ${t('鎖定', 'Khóa')}</button>
+                    </div>
+
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                        ${catTabs.map(c => `
+                            <button onclick="restockCat='${c.id}'; renderPage('restock')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${restockCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">
+                                ${t(c.zh, c.vi)}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
+                        ${tierTabs.map(tr => `
+                            <button onclick="restockTier='${tr.id}'; renderPage('restock')" class="py-1.5 rounded-lg transition ${restockTier === tr.id ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">
+                                ${t(tr.zh, tr.vi)}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="space-y-2">
+                        ${filtered.map(item => {
+                            const unit500 = calcRestock500gPrice(item, restockTier);
+                            return `
+                                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-serif font-bold text-xs text-ink truncate">${item.zh}</div>
+                                        ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted truncate">${item.vi}</div>` : ''}
+                                        <div class="text-[11px] font-bold text-matcha mt-0.5">${formatVND(unit500)} đ <span class="text-[10px] font-normal text-muted">/ 500g</span></div>
+                                    </div>
+                                    <input type="number" min="0" inputmode="numeric" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setRestockQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2">
+                        <div class="text-xs font-serif font-bold text-ink">📋 ${t('叫貨聯絡資訊', 'Thông tin đặt sỉ')}</div>
+                        <input type="text" value="${restockCustomer.name}" oninput="restockCustomer.name = this.value" placeholder="${t('公司 / 聯絡人 (必填)', 'Tên công ty / liên hệ (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="tel" value="${restockCustomer.phone}" oninput="restockCustomer.phone = this.value" placeholder="${t('電話 (必填)', 'Số điện thoại (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                        <input type="text" value="${restockCustomer.note}" oninput="restockCustomer.note = this.value" placeholder="${t('交貨備註 (選填)', 'Ghi chú giao hàng (tùy chọn)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                    </div>
+
+                    <div class="bg-ink text-washi rounded-2xl p-4 space-y-2.5">
+                        <div class="flex justify-between text-xs text-sand/90">
+                            <span>${t('已選 500g 件數', 'Số lượng 500g')}</span>
+                            <span>${totalQty} ${t('袋', 'túi')}</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1 border-t border-sand/20">
+                            <span class="text-xs font-bold">${t('叫貨總額', 'Tổng cộng')}</span>
+                            <span class="font-serif text-xl font-bold text-washi">${formatVND(totalAmount)} đ</span>
+                        </div>
+                        <button onclick="submitRestockOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                            ${t('送出叫貨單', 'Gửi đơn đặt sỉ')}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function submitRestockOrder() {
+            const picked = restockItems.filter(i => i.qty > 0);
+            if (picked.length === 0) {
+                showToast('請至少填寫一項叫貨數量');
+                return;
+            }
+            if (!restockCustomer.name.trim() || !restockCustomer.phone.trim()) {
+                showToast('請填寫公司/聯絡人與電話');
+                return;
+            }
+            const tierLabel = restockTier === 'small' ? '小量級' : restockTier === 'med' ? '中量級' : '大量級';
+            const totalAmount = picked.reduce((s, i) => s + i.qty * calcRestock500gPrice(i, restockTier), 0);
+            const restockId = genId('RST');
+            const lines = picked.map(i => {
+                const unit = calcRestock500gPrice(i, restockTier);
+                return `${i.zh} (500g) x${i.qty} = ${formatVND(i.qty * unit)}`;
+            });
+            const msg = `【叫貨單 ${restockId}】\n級距：${tierLabel}（統一 500g）\n` + lines.join('\n') + `\n總計：${formatVND(totalAmount)} đ\n聯絡：${restockCustomer.name} / ${restockCustomer.phone}\n備註：${restockCustomer.note || '無'}`;
+
+            const synced = await syncToGoogleSheet({
+                id: restockId,
+                type: 'restock',
+                customer: restockCustomer.name,
+                phone: restockCustomer.phone,
+                address: restockCustomer.note || tierLabel,
+                summary: `叫貨 500g (${tierLabel})｜${picked.map(i => `${i.zh} x${i.qty}`).join(', ')}`,
+                detail: msg,
+                amount: totalAmount,
+                bentoAmount: 0,
+                coffeeAmount: totalAmount,
+                status: 'pending',
+                createdAt: nowStr()
+            });
+
+            restockItems.forEach(i => { i.qty = 0; });
+            restockCustomer = { name: '', phone: '', note: '' };
+            renderPage('restock');
+            openSubmitModal(msg, synced, restockId);
         }
 
         // 初始化
