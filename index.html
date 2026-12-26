@@ -36,7 +36,6 @@
 </head>
 <body class="min-h-screen bg-washi text-ink flex flex-col">
 
-    <!-- 頂部列 -->
     <header class="sticky top-0 z-30 bg-washi/95 backdrop-blur border-b border-sand px-4 py-3">
         <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -44,13 +43,13 @@
                 <p class="text-[11px] text-muted">Zalo: 0839681380 · 咖啡滿 1,000,000đ 免運 · 便當需提前 2 小時</p>
             </div>
             <nav class="flex flex-wrap items-center gap-1.5 text-xs">
-                <button onclick="switchTab('home')" data-tab="home" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-oat">首頁</button>
-                <button onclick="switchTab('bento')" data-tab="bento" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">便當</button>
-                <button onclick="switchTab('coffee')" data-tab="coffee" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">咖啡</button>
-                <button onclick="switchTab('restock')" data-tab="restock" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">叫貨專區</button>
-                <button onclick="switchTab('b2b')" data-tab="b2b" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">B2B</button>
-                <button onclick="switchTab('consult')" data-tab="consult" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">貿易/發包</button>
-                <button onclick="openCartModal()" class="px-3 py-1.5 rounded-full bg-matcha text-washi font-bold">
+                <button type="button" onclick="switchTab('home')" data-tab="home" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-oat">首頁</button>
+                <button type="button" onclick="switchTab('bento')" data-tab="bento" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">便當</button>
+                <button type="button" onclick="switchTab('coffee')" data-tab="coffee" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">咖啡</button>
+                <button type="button" onclick="switchTab('restock')" data-tab="restock" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">叫貨專區</button>
+                <button type="button" onclick="switchTab('b2b')" data-tab="b2b" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">B2B</button>
+                <button type="button" onclick="switchTab('consult')" data-tab="consult" class="tab-btn px-3 py-1.5 rounded-full border border-sand bg-[#fffdf9]">貿易/發包</button>
+                <button type="button" onclick="openCartModal()" class="px-3 py-1.5 rounded-full bg-matcha text-washi font-bold">
                     購物車 (<span id="cart-badge">0</span>)
                 </button>
             </nav>
@@ -58,89 +57,58 @@
     </header>
 
     <main class="flex-1 w-full max-w-5xl mx-auto p-4 pb-24 space-y-6">
-        <!-- 首頁多宮格 -->
         <section id="view-home" class="space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                <button onclick="switchTab('bento')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="switchTab('bento')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">🍱</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">便當訂購</div>
-                        <div class="text-[11px] text-muted mt-0.5">需提前 2 小時預訂</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">便當訂購</div><div class="text-[11px] text-muted mt-0.5">需提前 2 小時預訂</div></div>
                 </button>
-                <button onclick="switchTab('coffee')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="switchTab('coffee')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">☕</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">咖啡選購</div>
-                        <div class="text-[11px] text-muted mt-0.5">熟豆／浸泡／濾掛</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">咖啡選購</div><div class="text-[11px] text-muted mt-0.5">熟豆／浸泡／濾掛</div></div>
                 </button>
-                <button onclick="switchTab('restock')" class="bg-[#fffdf9] border border-clay/40 rounded-2xl p-5 text-left hover:border-clay transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="switchTab('restock')" class="bg-[#fffdf9] border border-clay/40 rounded-2xl p-5 text-left hover:border-clay transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">📦</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">叫貨專區</div>
-                        <div class="text-[11px] text-muted mt-0.5">需帳號密碼 · 統一 500g</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">叫貨專區</div><div class="text-[11px] text-muted mt-0.5">需帳號密碼 · 統一 500g</div></div>
                 </button>
-                <button onclick="switchTab('b2b')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="switchTab('b2b')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">🏢</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">B2B 批發</div>
-                        <div class="text-[11px] text-muted mt-0.5">OEM / ODM 詢價</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">B2B 批發</div><div class="text-[11px] text-muted mt-0.5">OEM / ODM 詢價</div></div>
                 </button>
-                <button onclick="switchTab('consult')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="switchTab('consult')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">🌐</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">貿易／發包</div>
-                        <div class="text-[11px] text-muted mt-0.5">進出口與專案諮詢</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">貿易／發包</div><div class="text-[11px] text-muted mt-0.5">進出口與專案諮詢</div></div>
                 </button>
-                <button onclick="openCartModal()" class="bg-matcha text-washi border border-matcha rounded-2xl p-5 text-left hover:bg-matchaDark transition flex flex-col justify-between min-h-[130px]">
+                <button type="button" onclick="openCartModal()" class="bg-matcha text-washi border border-matcha rounded-2xl p-5 text-left hover:bg-matchaDark transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">🛒</span>
-                    <div>
-                        <div class="font-serif font-bold text-sm sm:text-base">購物車結帳</div>
-                        <div class="text-[11px] opacity-85 mt-0.5">咖啡滿 1,000,000đ 免運</div>
-                    </div>
+                    <div><div class="font-serif font-bold text-sm sm:text-base">購物車結帳</div><div class="text-[11px] opacity-85 mt-0.5">咖啡滿 1,000,000đ 免運</div></div>
                 </button>
             </div>
         </section>
 
-        <!-- 便當 -->
         <section id="view-bento" class="hidden space-y-3">
             <h2 class="font-serif font-bold text-lg">便當訂購（需提前 2 小時）</h2>
             <div id="list-bento" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
         </section>
 
-        <!-- 咖啡 -->
         <section id="view-coffee" class="hidden space-y-5">
-            <div>
-                <h2 class="font-serif font-bold text-lg mb-2">精品熟豆（1kg）</h2>
-                <div id="list-bean" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-            </div>
-            <div>
-                <h2 class="font-serif font-bold text-lg mb-2">浸泡式咖啡包（10g · 零售 ×2.5）</h2>
-                <div id="list-steep" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-            </div>
-            <div>
-                <h2 class="font-serif font-bold text-lg mb-2">濾掛式咖啡包（12g）</h2>
-                <div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-            </div>
+            <div><h2 class="font-serif font-bold text-lg mb-2">精品熟豆（1kg）</h2><div id="list-bean" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
+            <div><h2 class="font-serif font-bold text-lg mb-2">浸泡式咖啡包（10g · 零售 ×2.5）</h2><div id="list-steep" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
+            <div><h2 class="font-serif font-bold text-lg mb-2">濾掛式咖啡包（12g）</h2><div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
         </section>
 
-        <!-- 叫貨專區 -->
         <section id="view-restock" class="hidden space-y-4">
             <div id="restock-login-box" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 max-w-md space-y-3">
                 <h2 class="font-serif font-bold text-lg">叫貨專區登入</h2>
                 <p class="text-xs text-muted">統一 500g 計價（原價 ÷ 2 + 6,000đ）；浸泡式 10g、濾掛式 12g。</p>
                 <input id="login-user" type="text" placeholder="帳號" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <input id="login-pass" type="password" placeholder="密碼" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
-                <button onclick="loginRestock()" class="w-full py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">驗證並進入</button>
+                <button type="button" onclick="loginRestock()" class="w-full py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">驗證並進入</button>
             </div>
             <div id="restock-panel" class="hidden space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-serif font-bold text-lg">叫貨專區（已登入：<span id="restock-user-label"></span>）</h2>
-                    <button onclick="logoutRestock()" class="px-3 py-1.5 rounded-xl bg-oat border border-sand text-xs">登出</button>
+                    <button type="button" onclick="logoutRestock()" class="px-3 py-1.5 rounded-xl bg-oat border border-sand text-xs">登出</button>
                 </div>
                 <div id="list-restock" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5 max-w-xl">
@@ -148,64 +116,78 @@
                     <input id="rs-customer" type="text" placeholder="客戶／門市名稱 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                     <input id="rs-phone" type="text" placeholder="聯絡電話 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                     <input id="rs-address" type="text" placeholder="配送地址 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
-                    <button onclick="submitRestockOrder(this)" class="px-4 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">送出叫貨單</button>
+                    <button type="button" onclick="submitRestockOrder(this)" class="px-4 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">送出叫貨單</button>
                 </div>
             </div>
         </section>
 
-        <!-- B2B -->
         <section id="view-b2b" class="hidden">
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-5 max-w-xl space-y-3">
                 <h2 class="font-serif font-bold text-lg">B2B 批發與 OEM/ODM 詢價</h2>
                 <input id="b2b-company" type="text" placeholder="公司／咖啡廳名稱 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <input id="b2b-phone" type="text" placeholder="聯絡電話 / Zalo *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <textarea id="b2b-note" rows="4" placeholder="需求品項、預估月用量、包裝規格…" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs"></textarea>
-                <button onclick="submitInquiry('b2b', this)" class="px-4 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出 B2B 詢價</button>
+                <button type="button" onclick="submitInquiry('b2b', this)" class="px-4 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出 B2B 詢價</button>
             </div>
         </section>
 
-        <!-- 貿易 / 發包 -->
         <section id="view-consult" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-5 space-y-3">
                 <h2 class="font-serif font-bold text-lg">貿易諮詢</h2>
                 <input id="tr-name" type="text" placeholder="姓名／公司 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <input id="tr-phone" type="text" placeholder="電話 / Zalo *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <textarea id="tr-note" rows="3" placeholder="進出口品項、HS Code、交期…" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs"></textarea>
-                <button onclick="submitInquiry('trade', this)" class="px-4 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出貿易諮詢</button>
+                <button type="button" onclick="submitInquiry('trade', this)" class="px-4 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出貿易諮詢</button>
             </div>
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-5 space-y-3">
                 <h2 class="font-serif font-bold text-lg">發包諮詢</h2>
                 <input id="os-name" type="text" placeholder="姓名／公司 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <input id="os-phone" type="text" placeholder="電話 / Zalo *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <textarea id="os-note" rows="3" placeholder="代工／包裝／硬體或系統發包需求…" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs"></textarea>
-                <button onclick="submitInquiry('outsource', this)" class="px-4 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">送出發包諮詢</button>
+                <button type="button" onclick="submitInquiry('outsource', this)" class="px-4 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">送出發包諮詢</button>
             </div>
         </section>
     </main>
 
-    <!-- 購物車結帳彈窗 -->
     <div id="cart-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeCartModal()">
         <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-lg p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-sand pb-2">
                 <h3 class="font-serif font-bold text-base">合併購物車結帳</h3>
-                <button onclick="closeCartModal()" class="text-muted">✕</button>
+                <button type="button" onclick="closeCartModal()" class="text-muted">✕</button>
             </div>
             <div id="cart-items" class="space-y-2 text-xs"></div>
             <div class="text-xs space-y-2 border-t border-sand pt-3">
                 <input id="ord-customer" type="text" placeholder="收件人姓名 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
                 <input id="ord-phone" type="text" placeholder="聯絡電話 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
                 <input id="ord-address" type="text" placeholder="配送地址 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
-                <input id="ord-pickup" type="datetime-local" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
+                <div>
+                    <label for="ord-pickup" class="block text-[11px] text-muted mb-1">取餐／送達時間（含便當者必填，需提前 2 小時）</label>
+                    <input id="ord-pickup" type="datetime-local" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
+                </div>
             </div>
             <div class="flex items-center justify-between text-sm font-bold pt-1">
                 <span>合計（含運）</span>
                 <span id="cart-total">0 đ</span>
             </div>
-            <button onclick="submitRetailOrder(this)" class="w-full py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出訂單並清空購物車</button>
+            <button type="button" onclick="submitRetailOrder(this)" class="w-full py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">送出訂單並清空購物車</button>
         </div>
     </div>
 
-    <!-- 便當與咖啡底部固定結帳列 -->
+    <div id="zalo-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeZaloModal()">
+        <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-md p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-sand pb-2">
+                <h3 class="font-serif font-bold text-base">已送出 · Zalo 帶單摘要</h3>
+                <button type="button" onclick="closeZaloModal()" class="text-muted">✕</button>
+            </div>
+            <p class="text-xs text-muted">請複製下方摘要並傳送至 Zalo（0839681380）完成確認。</p>
+            <textarea id="zalo-summary-text" rows="8" readonly class="w-full bg-washi border border-sand rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="copyZaloSummary()" class="flex-1 py-2.5 rounded-xl bg-oat border border-sand text-xs font-bold">一鍵複製摘要</button>
+                <a href="https://zalo.me/0839681380" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold text-center">開啟 Zalo</a>
+            </div>
+        </div>
+    </div>
+
     <div id="sticky-checkout-bar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#fffdf9]/95 backdrop-blur border-t border-sand px-4 py-3 shadow-[0_-4px_16px_rgba(63,58,52,0.06)]">
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -214,9 +196,7 @@
                 </div>
                 <div id="sticky-ship-hint" class="text-[10px] text-muted truncate">咖啡滿 1,000,000đ 免運</div>
             </div>
-            <button type="button" onclick="openCartModal()" class="shrink-0 px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-bold hover:bg-matchaDark active:scale-95 transition">
-                前往結帳
-            </button>
+            <button type="button" onclick="openCartModal()" class="shrink-0 px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-bold hover:bg-matchaDark active:scale-95 transition">前往結帳</button>
         </div>
     </div>
 
@@ -226,6 +206,7 @@
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
         const FREE_SHIPPING_COFFEE_THRESHOLD = 1000000;
         const STEEP_RETAIL_MULT = 2.5;
+        const ZALO_PHONE = '0839681380';
 
         const CATALOG = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000 },
@@ -234,7 +215,6 @@
             { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 80000 },
             { id: 'b11', cat: 'bento', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000 },
             { id: 'b12', cat: 'bento', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000 },
-
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', price: 201300 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', price: 216200 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', price: 249600 },
@@ -244,7 +224,6 @@
             { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', price: 325500 },
             { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', price: 376100 },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', price: 450800 },
-
             { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', price: 11000 },
             { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', price: 11250 },
             { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', price: 12000 },
@@ -254,7 +233,6 @@
             { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', price: 13750 },
             { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', price: 15250 },
             { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', price: 17000 },
-
             { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', price: 8200 },
             { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', price: 8400 },
             { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', price: 8700 },
@@ -267,384 +245,171 @@
         ];
 
         const RESTOCK_CATALOG = CATALOG.filter(p => p.cat !== 'bento').map(p => ({
-            id: 'r_' + p.id,
-            sourceId: p.id,
-            cat: p.cat,
-            zh: `${p.zh} (500g)`,
-            vi: `${p.vi} 500g`,
-            price: Math.round(p.price / 2) + 6000,
+            id: 'r_' + p.id, sourceId: p.id, cat: p.cat, zh: `${p.zh} (500g)`, vi: `${p.vi} 500g`, price: Math.round(p.price / 2) + 6000,
         }));
 
-        let cart = [];
-        let restockQty = {};
-        let remoteAccounts = [];
-        let loggedInRestockUser = '';
-        let currentAppTab = 'home';
-        let isSubmitting = false;
+        let cart = [], restockQty = {}, remoteAccounts = [], loggedInRestockUser = '', currentAppTab = 'home', isSubmitting = false;
 
         function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
-
-        function toast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('opacity-0');
-            setTimeout(() => el.classList.add('opacity-0'), 2200);
-        }
-
+        function escapeHtml(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('opacity-0'); setTimeout(() => el.classList.add('opacity-0'), 2200); }
         function setBtnLoading(btn, loading, loadingText = '送出中…') {
             if (!btn) return;
-            if (loading) {
-                btn.dataset.origText = btn.textContent;
-                btn.textContent = loadingText;
-                btn.disabled = true;
-                btn.classList.add('opacity-60', 'cursor-not-allowed');
-            } else {
-                btn.textContent = btn.dataset.origText || btn.textContent;
-                btn.disabled = false;
-                btn.classList.remove('opacity-60', 'cursor-not-allowed');
-            }
+            if (loading) { btn.dataset.origText = btn.textContent; btn.textContent = loadingText; btn.disabled = true; btn.classList.add('opacity-60', 'cursor-not-allowed'); }
+            else { btn.textContent = btn.dataset.origText || btn.textContent; btn.disabled = false; btn.classList.remove('opacity-60', 'cursor-not-allowed'); }
         }
-
-        function getRetailPrice(item) {
-            return item.cat === 'steep' ? Math.round(item.price * STEEP_RETAIL_MULT) : item.price;
+        function getRetailPrice(item) { return item.cat === 'steep' ? Math.round(item.price * STEEP_RETAIL_MULT) : item.price; }
+        function buildZaloOrderText({ id, typeLabel, customer, phone, address, amount, detail }) {
+            return [`【Viebucks & Phoenix ${typeLabel}】`, `單號：${id}`, `Zalo 窗口：${ZALO_PHONE}`, `客戶：${customer} (${phone})`, address ? `地址：${address}` : '', amount > 0 ? `金額：${fmt(amount)} đ` : '', `明細：\n${detail}`].filter(Boolean).join('\n');
         }
-
+        function openZaloModal(text) { document.getElementById('zalo-summary-text').value = text; document.getElementById('zalo-modal').classList.remove('hidden'); }
+        function closeZaloModal() { document.getElementById('zalo-modal').classList.add('hidden'); }
+        async function copyZaloSummary() {
+            const text = document.getElementById('zalo-summary-text').value;
+            try { await navigator.clipboard.writeText(text); } catch { const el = document.getElementById('zalo-summary-text'); el.select(); document.execCommand('copy'); }
+            toast('已複製 Zalo 訂單摘要');
+        }
         function switchTab(tab) {
             currentAppTab = tab;
-            ['home', 'bento', 'coffee', 'restock', 'b2b', 'consult'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-            });
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                const active = b.dataset.tab === tab;
-                b.classList.toggle('bg-oat', active);
-                b.classList.toggle('font-bold', active);
-            });
+            ['home', 'bento', 'coffee', 'restock', 'b2b', 'consult'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+            document.querySelectorAll('.tab-btn').forEach(b => { const active = b.dataset.tab === tab; b.classList.toggle('bg-oat', active); b.classList.toggle('font-bold', active); });
             updateStickyBar();
         }
-
-        function getCartQty(id) {
-            const found = cart.find(x => x.id === id);
-            return found ? found.qty : 0;
-        }
-
+        function getCartQty(id) { return cart.find(x => x.id === id)?.qty || 0; }
         function setCartQty(id, rawQty) {
             const qty = Math.max(0, parseInt(rawQty, 10) || 0);
             const p = CATALOG.find(x => x.id === id);
             if (!p) return;
             const idx = cart.findIndex(x => x.id === id);
-            if (qty === 0) {
-                if (idx >= 0) cart.splice(idx, 1);
-            } else if (idx >= 0) {
-                cart[idx].qty = qty;
-            } else {
-                cart.push({ id: p.id, cat: p.cat, zh: p.zh, price: getRetailPrice(p), qty });
-            }
+            if (qty === 0) { if (idx >= 0) cart.splice(idx, 1); }
+            else if (idx >= 0) cart[idx].qty = qty;
+            else cart.push({ id: p.id, cat: p.cat, zh: p.zh, price: getRetailPrice(p), qty });
             updateCartBadge();
-            const inputEl = document.getElementById(`qty-retail-${id}`);
-            if (inputEl) inputEl.value = qty;
+            const el = document.getElementById(`qty-retail-${id}`);
+            if (el) el.value = qty;
         }
-
-        function stepCartQty(id, delta) {
-            setCartQty(id, getCartQty(id) + delta);
-        }
-
-        function setRestockQty(id, rawQty) {
-            const qty = Math.max(0, parseInt(rawQty, 10) || 0);
-            restockQty[id] = qty;
-            const inputEl = document.getElementById(`qty-restock-${id}`);
-            if (inputEl) inputEl.value = qty;
-        }
-
-        function stepRestockQty(id, delta) {
-            setRestockQty(id, (restockQty[id] || 0) + delta);
-        }
-
+        function stepCartQty(id, delta) { setCartQty(id, getCartQty(id) + delta); }
+        function setRestockQty(id, rawQty) { const qty = Math.max(0, parseInt(rawQty, 10) || 0); restockQty[id] = qty; const el = document.getElementById(`qty-restock-${id}`); if (el) el.value = qty; }
+        function stepRestockQty(id, delta) { setRestockQty(id, (restockQty[id] || 0) + delta); }
         function renderCatalog() {
-            const gridClass = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3';
-            ['list-bento', 'list-bean', 'list-steep', 'list-drip', 'list-restock'].forEach(elId => {
-                const el = document.getElementById(elId);
-                if (el) el.className = gridClass;
-            });
-
             const makeCard = (p, isRetail) => {
                 const price = isRetail ? getRetailPrice(p) : p.price;
                 const currentQty = isRetail ? getCartQty(p.id) : (restockQty[p.id] || 0);
                 const inputId = isRetail ? `qty-retail-${p.id}` : `qty-restock-${p.id}`;
-                const minusAction = isRetail ? `stepCartQty('${p.id}', -1)` : `stepRestockQty('${p.id}', -1)`;
-                const plusAction = isRetail ? `stepCartQty('${p.id}', 1)` : `stepRestockQty('${p.id}', 1)`;
-                const changeAction = isRetail ? `setCartQty('${p.id}', this.value)` : `setRestockQty('${p.id}', this.value)`;
-
-                return `
-                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5">
-                        <div class="min-w-0">
-                            <div class="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">${p.zh}</div>
-                            <div class="text-[10px] sm:text-[11px] text-muted truncate mt-0.5">${p.vi}</div>
-                        </div>
-                        <div class="space-y-2">
-                            <div class="font-bold text-xs sm:text-sm text-matchaDark">${fmt(price)} đ</div>
-                            <div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1">
-                                <button type="button" onclick="${minusAction}" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button>
-                                <input id="${inputId}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="${changeAction}" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none">
-                                <button type="button" onclick="${plusAction}" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button>
-                            </div>
-                        </div>
-                    </div>`;
+                const safeId = escapeHtml(p.id);
+                return `<div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5"><div class="min-w-0"><div class="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(p.zh)}</div><div class="text-[10px] sm:text-[11px] text-muted truncate mt-0.5">${escapeHtml(p.vi)}</div></div><div class="space-y-2"><div class="font-bold text-xs sm:text-sm text-matchaDark">${fmt(price)} đ</div><div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',-1)` : `stepRestockQty('${safeId}',-1)`}" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button><input id="${escapeHtml(inputId)}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="${isRetail ? `setCartQty('${safeId}',this.value)` : `setRestockQty('${safeId}',this.value)`}" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',1)` : `stepRestockQty('${safeId}',1)`}" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button></div></div></div>`;
             };
-
             document.getElementById('list-bento').innerHTML = CATALOG.filter(p => p.cat === 'bento').map(p => makeCard(p, true)).join('');
             document.getElementById('list-bean').innerHTML = CATALOG.filter(p => p.cat === 'bean').map(p => makeCard(p, true)).join('');
             document.getElementById('list-steep').innerHTML = CATALOG.filter(p => p.cat === 'steep').map(p => makeCard(p, true)).join('');
             document.getElementById('list-drip').innerHTML = CATALOG.filter(p => p.cat === 'drip').map(p => makeCard(p, true)).join('');
             document.getElementById('list-restock').innerHTML = RESTOCK_CATALOG.map(p => makeCard(p, false)).join('');
         }
-
         function updateStickyBar() {
             const bar = document.getElementById('sticky-checkout-bar');
             if (!bar) return;
-
-            const showOnTab = currentAppTab === 'bento' || currentAppTab === 'coffee';
-            if (!showOnTab) {
-                bar.classList.add('hidden');
-                return;
-            }
-
+            if (currentAppTab !== 'bento' && currentAppTab !== 'coffee') { bar.classList.add('hidden'); return; }
             const totalQty = cart.reduce((s, x) => s + x.qty, 0);
             const coffeeSum = cart.filter(x => x.cat !== 'bento').reduce((s, x) => s + x.price * x.qty, 0);
             const bentoSum = cart.filter(x => x.cat === 'bento').reduce((s, x) => s + x.price * x.qty, 0);
-            const subtotal = coffeeSum + bentoSum;
-
             document.getElementById('sticky-count').textContent = totalQty;
-            document.getElementById('sticky-subtotal').textContent = `${fmt(subtotal)} đ`;
-
+            document.getElementById('sticky-subtotal').textContent = `${fmt(coffeeSum + bentoSum)} đ`;
             const hintEl = document.getElementById('sticky-ship-hint');
-            if (coffeeSum === 0) {
-                hintEl.textContent = bentoSum > 0 ? '便當需提前至少 2 小時預訂' : '咖啡滿 1,000,000đ 免運';
-            } else if (coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD) {
-                hintEl.textContent = `咖啡再加 ${fmt(FREE_SHIPPING_COFFEE_THRESHOLD - coffeeSum)} đ 即享免運`;
-            } else {
-                hintEl.textContent = '已達咖啡免運門檻（0 đ 運費）';
-            }
-
+            hintEl.textContent = coffeeSum === 0 ? (bentoSum > 0 ? '便當需提前至少 2 小時預訂' : '咖啡滿 1,000,000đ 免運') : (coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD ? `咖啡再加 ${fmt(FREE_SHIPPING_COFFEE_THRESHOLD - coffeeSum)} đ 即享免運` : '已達咖啡免運門檻（0 đ 運費）');
             bar.classList.remove('hidden');
         }
-
-        function updateCartBadge() {
-            document.getElementById('cart-badge').textContent = cart.reduce((s, x) => s + x.qty, 0);
-            updateStickyBar();
-        }
-
+        function updateCartBadge() { document.getElementById('cart-badge').textContent = cart.reduce((s, x) => s + x.qty, 0); updateStickyBar(); }
         function openCartModal() {
             const wrap = document.getElementById('cart-items');
-            wrap.innerHTML = cart.length === 0
-                ? '<div class="text-muted py-4 text-center">購物車目前是空的</div>'
-                : cart.map((x, i) => `
-                    <div class="flex items-center justify-between bg-washi border border-sand rounded-xl px-3 py-2">
-                        <span>${x.zh} × ${x.qty}</span>
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold">${fmt(x.price * x.qty)} đ</span>
-                            <button onclick="removeCartItem(${i})" class="text-clay">移除</button>
-                        </div>
-                    </div>`).join('');
+            wrap.innerHTML = cart.length === 0 ? '<div class="text-muted py-4 text-center">購物車目前是空的</div>' : cart.map((x, i) => `<div class="flex items-center justify-between bg-washi border border-sand rounded-xl px-3 py-2"><span>${escapeHtml(x.zh)} × ${x.qty}</span><div class="flex items-center gap-2"><span class="font-bold">${fmt(x.price * x.qty)} đ</span><button type="button" onclick="removeCartItem(${i})" class="text-clay">移除</button></div></div>`).join('');
             const coffeeSum = cart.filter(x => x.cat !== 'bento').reduce((s, x) => s + x.price * x.qty, 0);
             const bentoSum = cart.filter(x => x.cat === 'bento').reduce((s, x) => s + x.price * x.qty, 0);
             const shipFee = (coffeeSum > 0 && coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD) ? 35000 : 0;
             document.getElementById('cart-total').textContent = `${fmt(coffeeSum + bentoSum + shipFee)} đ`;
             document.getElementById('cart-modal').classList.remove('hidden');
         }
-
-        function removeCartItem(index) {
-            const removed = cart[index];
-            cart.splice(index, 1);
-            if (removed) {
-                const inputEl = document.getElementById(`qty-retail-${removed.id}`);
-                if (inputEl) inputEl.value = 0;
-            }
-            updateCartBadge();
-            openCartModal();
-        }
-
+        function removeCartItem(index) { const r = cart[index]; cart.splice(index, 1); if (r) { const el = document.getElementById(`qty-retail-${r.id}`); if (el) el.value = 0; } updateCartBadge(); openCartModal(); }
         function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
-
         async function postGAS(payload) {
-            try {
-                await fetch(GAS_API_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload),
-                });
-                return true;
-            } catch {
-                return false;
-            }
+            try { await fetch(GAS_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); return true; } catch { return false; }
         }
-
         async function loadRemoteAccounts() {
             try {
                 const res = await fetch(`${GAS_API_URL}?action=list`);
                 const data = await res.json();
-                if (Array.isArray(data.accounts)) remoteAccounts = data.accounts;
+                const accs = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data.restockAccounts) ? data.restockAccounts : []);
+                if (accs.length > 0) remoteAccounts = accs;
             } catch {}
         }
-
         function loginRestock() {
-            const u = document.getElementById('login-user').value.trim();
-            const p = document.getElementById('login-pass').value.trim();
-            const pool = remoteAccounts.length > 0
-                ? remoteAccounts.filter(a => a.active !== false)
-                : [{ username: 'admin', password: '54088', active: true }];
-            if (!pool.some(a => String(a.username).trim() === u && String(a.password).trim() === p)) {
-                return toast('帳號或密碼錯誤');
-            }
+            const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value.trim();
+            const pool = remoteAccounts.length > 0 ? remoteAccounts.filter(a => a.active !== false) : [{ username: 'admin', password: '54088', active: true }];
+            if (!pool.some(a => String(a.username).trim() === u && String(a.password).trim() === p)) return toast('帳號或密碼錯誤');
             loggedInRestockUser = u;
             document.getElementById('restock-user-label').textContent = u;
             document.getElementById('restock-login-box').classList.add('hidden');
             document.getElementById('restock-panel').classList.remove('hidden');
             toast('叫貨專區登入成功');
         }
-
-        function logoutRestock() {
-            loggedInRestockUser = '';
-            document.getElementById('restock-panel').classList.add('hidden');
-            document.getElementById('restock-login-box').classList.remove('hidden');
-        }
-
+        function logoutRestock() { loggedInRestockUser = ''; document.getElementById('restock-panel').classList.add('hidden'); document.getElementById('restock-login-box').classList.remove('hidden'); }
         async function submitRetailOrder(btn) {
-            if (isSubmitting) return;
-            if (cart.length === 0) return toast('請先輸入至少一項商品數量');
-
-            const customerEl = document.getElementById('ord-customer');
-            const phoneEl = document.getElementById('ord-phone');
-            const addressEl = document.getElementById('ord-address');
-            const pickupEl = document.getElementById('ord-pickup');
-
-            const customer = customerEl.value.trim();
-            const phone = phoneEl.value.trim();
-            const address = addressEl.value.trim();
-            const pickupVal = pickupEl.value;
-
+            if (isSubmitting || cart.length === 0) return toast('請先輸入至少一項商品數量');
+            const customerEl = document.getElementById('ord-customer'), phoneEl = document.getElementById('ord-phone'), addressEl = document.getElementById('ord-address'), pickupEl = document.getElementById('ord-pickup');
+            const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), address = addressEl.value.trim(), pickupVal = pickupEl ? pickupEl.value : '';
             if (!customer || !phone || !address) return toast('請填寫完整收件資料');
-            if (cart.some(x => x.cat === 'bento') && pickupVal && (new Date(pickupVal).getTime() - Date.now()) / 3600000 < 2) {
-                return toast('便當需提前至少 2 小時預訂');
+            if (cart.some(x => x.cat === 'bento')) {
+                if (!pickupVal) return toast('訂購便當請填寫取餐／送達時間（需提前至少 2 小時）');
+                if ((new Date(pickupVal).getTime() - Date.now()) / 3600000 < 2) return toast('便當需提前至少 2 小時預訂');
             }
-
-            isSubmitting = true;
-            setBtnLoading(btn, true, '訂單送出中…');
+            isSubmitting = true; setBtnLoading(btn, true, '訂單送出中…');
             try {
                 const coffeeSum = cart.filter(x => x.cat !== 'bento').reduce((s, x) => s + x.price * x.qty, 0);
                 const bentoSum = cart.filter(x => x.cat === 'bento').reduce((s, x) => s + x.price * x.qty, 0);
-                const shipFee = (coffeeSum > 0 && coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD) ? 35000 : 0;
-                const amount = coffeeSum + bentoSum + shipFee;
-                const id = 'ORD-' + Date.now();
-                const items = cart.map(x => ({ id: x.id, qty: x.qty }));
+                const amount = coffeeSum + bentoSum + ((coffeeSum > 0 && coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD) ? 35000 : 0);
+                const id = 'ORD-' + Date.now(), items = cart.map(x => ({ id: x.id, qty: x.qty }));
                 const detail = cart.map(x => `${x.zh} (id:${x.id}) × ${x.qty}`).join('\n') + (pickupVal ? `\n取餐時間：${pickupVal}` : '');
-
-                await postGAS({ action: 'order', id, type: 'order', customer, phone, address, amount, detail, items });
-
-                cart = [];
-                customerEl.value = '';
-                phoneEl.value = '';
-                addressEl.value = '';
-                pickupEl.value = '';
-                updateCartBadge();
-                renderCatalog();
-                closeCartModal();
+                await postGAS({ action: 'order', id, type: 'order', status: 'pending', customer, phone, address, amount, detail, items });
+                cart = []; customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; if (pickupEl) pickupEl.value = '';
+                updateCartBadge(); renderCatalog(); closeCartModal();
+                openZaloModal(buildZaloOrderText({ id, typeLabel: '零售訂單', customer, phone, address, amount, detail }));
                 toast(`訂單 ${id} 已送出，購物車與表單已清空`);
-            } finally {
-                setBtnLoading(btn, false);
-                isSubmitting = false;
-            }
+            } finally { setBtnLoading(btn, false); isSubmitting = false; }
         }
-
         async function submitRestockOrder(btn) {
             if (isSubmitting) return;
-            const items = Object.entries(restockQty)
-                .filter(([, q]) => Number(q) > 0)
-                .map(([id, qty]) => ({ id, qty: Number(qty) }));
+            const items = Object.entries(restockQty).filter(([, q]) => Number(q) > 0).map(([id, qty]) => ({ id, qty: Number(qty) }));
             if (items.length === 0) return toast('請輸入至少一項叫貨數量');
-
-            const customerEl = document.getElementById('rs-customer');
-            const phoneEl = document.getElementById('rs-phone');
-            const addressEl = document.getElementById('rs-address');
-
-            const customer = customerEl.value.trim();
-            const phone = phoneEl.value.trim();
-            const address = addressEl.value.trim();
+            const customerEl = document.getElementById('rs-customer'), phoneEl = document.getElementById('rs-phone'), addressEl = document.getElementById('rs-address');
+            const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), address = addressEl.value.trim();
             if (!customer || !phone || !address) return toast('請填寫完整叫貨資料');
-
-            isSubmitting = true;
-            setBtnLoading(btn, true, '叫貨單送出中…');
+            isSubmitting = true; setBtnLoading(btn, true, '叫貨單送出中…');
             try {
-                const amount = items.reduce((sum, it) => {
-                    const p = RESTOCK_CATALOG.find(x => x.id === it.id);
-                    return sum + (p ? p.price * it.qty : 0);
-                }, 0);
-                const detail = items.map(it => {
-                    const p = RESTOCK_CATALOG.find(x => x.id === it.id);
-                    return `${p ? p.zh : it.id} (id:${it.id}) × ${it.qty}`;
-                }).join('\n');
-                const id = 'RST-' + Date.now();
-
-                await postGAS({
-                    action: 'restock',
-                    id,
-                    type: 'restock',
-                    customer: `${customer} [${loggedInRestockUser || 'guest'}]`,
-                    phone,
-                    address,
-                    amount,
-                    detail,
-                    items,
-                });
-
-                restockQty = {};
-                customerEl.value = '';
-                phoneEl.value = '';
-                addressEl.value = '';
-                renderCatalog();
+                const amount = items.reduce((sum, it) => sum + ((RESTOCK_CATALOG.find(x => x.id === it.id)?.price || 0) * it.qty), 0);
+                const detail = items.map(it => `${RESTOCK_CATALOG.find(x => x.id === it.id)?.zh || it.id} (id:${it.id}) × ${it.qty}`).join('\n');
+                const id = 'RST-' + Date.now(), customerTag = `${customer} [${loggedInRestockUser || 'guest'}]`;
+                await postGAS({ action: 'restock', id, type: 'restock', status: 'pending', customer: customerTag, phone, address, amount, detail, items });
+                restockQty = {}; customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; renderCatalog();
+                openZaloModal(buildZaloOrderText({ id, typeLabel: '叫貨單', customer: customerTag, phone, address, amount, detail }));
                 toast(`叫貨單 ${id} 已送出，欄位已清空`);
-            } finally {
-                setBtnLoading(btn, false);
-                isSubmitting = false;
-            }
+            } finally { setBtnLoading(btn, false); isSubmitting = false; }
         }
-
         async function submitInquiry(type, btn) {
             if (isSubmitting) return;
-            const map = {
-                b2b: ['b2b-company', 'b2b-phone', 'b2b-note'],
-                trade: ['tr-name', 'tr-phone', 'tr-note'],
-                outsource: ['os-name', 'os-phone', 'os-note'],
-            };
-            const [cId, pId, nId] = map[type];
-            const customerEl = document.getElementById(cId);
-            const phoneEl = document.getElementById(pId);
-            const noteEl = document.getElementById(nId);
-
-            const customer = customerEl.value.trim();
-            const phone = phoneEl.value.trim();
-            const detail = noteEl.value.trim();
+            const map = { b2b: ['b2b-company', 'b2b-phone', 'b2b-note', 'B2B 詢價'], trade: ['tr-name', 'tr-phone', 'tr-note', '貿易諮詢'], outsource: ['os-name', 'os-phone', 'os-note', '發包諮詢'] };
+            const [cId, pId, nId, typeLabel] = map[type];
+            const customerEl = document.getElementById(cId), phoneEl = document.getElementById(pId), noteEl = document.getElementById(nId);
+            const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), detail = noteEl.value.trim();
             if (!customer || !phone) return toast('請填寫聯絡資訊');
-
-            isSubmitting = true;
-            setBtnLoading(btn, true, '資料送出中…');
+            isSubmitting = true; setBtnLoading(btn, true, '資料送出中…');
             try {
                 const id = type.toUpperCase() + '-' + Date.now();
-                await postGAS({ action: type, id, type, customer, phone, address: '', amount: 0, detail });
-
-                customerEl.value = '';
-                phoneEl.value = '';
-                noteEl.value = '';
-                toast(`已送出 ${type.toUpperCase()} 諮詢 (${id})，欄位已清空`);
-            } finally {
-                setBtnLoading(btn, false);
-                isSubmitting = false;
-            }
+                await postGAS({ action: type, id, type, status: 'pending', customer, phone, address: '', amount: 0, detail });
+                customerEl.value = ''; phoneEl.value = ''; noteEl.value = '';
+                openZaloModal(buildZaloOrderText({ id, typeLabel, customer, phone, address: '', amount: 0, detail: detail || '（無備註）' }));
+                toast(`已送出 ${typeLabel} (${id})，欄位已清空`);
+            } finally { setBtnLoading(btn, false); isSubmitting = false; }
         }
-
-        renderCatalog();
-        switchTab('home');
-        loadRemoteAccounts();
+        renderCatalog(); switchTab('home'); loadRemoteAccounts();
     </script>
 </body>
 </html>
