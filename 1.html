@@ -152,23 +152,90 @@
     <script>
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
         const STORAGE_KEYS = {
-            products: 'vb_admin_products_v1',
+            products: 'vb_admin_products_v2',
             accounts: 'vb_admin_restock_accounts_v1',
             records: 'vb_admin_records_v1',
         };
 
         let currentView = 'grid';
         let activeProdCat = 'all';
+        let toastTimer = null;
 
-        // 預設資料（首次開啟載入）
+        // 完整 60 項產品（便當 6 ＋ 熟豆 9 ＋ 浸泡式 9 ＋ 濾掛耳 9 ＋ 叫貨 500g 27）
         const defaultProducts = [
+            // --- 便當 (6) ---
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000, qty: 0, stock: 30 },
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 80000, qty: 0, stock: 25 },
+            { id: 'b9', cat: 'bento', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 80000, qty: 0, stock: 30 },
+            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 80000, qty: 0, stock: 25 },
+            { id: 'b11', cat: 'bento', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, stock: 30 },
+            { id: 'b12', cat: 'bento', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, stock: 20 },
+
+            // --- 精品熟豆 1kg (9) ---
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', price: 201300, qty: 0, stock: 50 },
+            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', price: 216200, qty: 0, stock: 50 },
+            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', price: 249600, qty: 0, stock: 50 },
+            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', price: 226600, qty: 0, stock: 50 },
+            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', price: 250700, qty: 0, stock: 50 },
+            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', price: 276000, qty: 0, stock: 50 },
+            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', price: 325500, qty: 0, stock: 50 },
+            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', price: 376100, qty: 0, stock: 50 },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', price: 450800, qty: 0, stock: 20 },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬 (10g)', vi: 'Ngâm Robusta Natural', price: 11000, qty: 0, stock: 200 },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬 (12g)', vi: 'Phin giấy Robusta Natural', price: 8200, qty: 0, stock: 200 },
+
+            // --- 浸泡式 10g (9) ---
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', price: 11000, qty: 0, stock: 200 },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', price: 11250, qty: 0, stock: 200 },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', price: 12000, qty: 0, stock: 200 },
+            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', price: 11500, qty: 0, stock: 200 },
+            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', price: 12000, qty: 0, stock: 200 },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', price: 12750, qty: 0, stock: 200 },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', price: 13750, qty: 0, stock: 200 },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', price: 15250, qty: 0, stock: 200 },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', price: 17000, qty: 0, stock: 200 },
+
+            // --- 濾掛耳 12g (9) ---
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', price: 8200, qty: 0, stock: 200 },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', price: 8400, qty: 0, stock: 200 },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', price: 8700, qty: 0, stock: 200 },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', price: 8500, qty: 0, stock: 200 },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', price: 8700, qty: 0, stock: 200 },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', price: 9100, qty: 0, stock: 200 },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 9700, qty: 0, stock: 200 },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 10200, qty: 0, stock: 200 },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', price: 11200, qty: 0, stock: 200 },
+
+            // --- 叫貨專區 500g：熟豆 (9) ---
             { id: 'r_bean_1', cat: 'restock', zh: '100% Robusta S16 自然日曬 (500g)', vi: '100% Robusta S16 Natural 500g', price: 93500, qty: 0, stock: 80 },
+            { id: 'r_bean_2', cat: 'restock', zh: '100% Robusta S16 水洗色選 (500g)', vi: '100% Robusta S16 Clean 500g', price: 100000, qty: 0, stock: 80 },
+            { id: 'r_bean_3', cat: 'restock', zh: '100% Robusta S16 蜜處理 (500g)', vi: '100% Robusta S16 Honey 500g', price: 114500, qty: 0, stock: 80 },
+            { id: 'r_bean_4', cat: 'restock', zh: '經典配方 90R : 10A (500g)', vi: 'Cổ điển 90R : 10A 500g', price: 104500, qty: 0, stock: 80 },
+            { id: 'r_bean_5', cat: 'restock', zh: '義式商業 80R : 20A (500g)', vi: 'Espresso 80R : 20A 500g', price: 115000, qty: 0, stock: 80 },
+            { id: 'r_bean_6', cat: 'restock', zh: '均衡配方 70R : 30A (500g)', vi: 'Cân bằng 70R : 30A 500g', price: 126000, qty: 0, stock: 80 },
+            { id: 'r_bean_7', cat: 'restock', zh: '精品商業 50R : 50A (500g)', vi: 'Cao cấp 50R : 50A 500g', price: 147500, qty: 0, stock: 80 },
+            { id: 'r_bean_8', cat: 'restock', zh: '花果香氣 30R : 70A (500g)', vi: 'Thiên Hương Thơm 30R:70A 500g', price: 169500, qty: 0, stock: 80 },
+            { id: 'r_bean_9', cat: 'restock', zh: '100% Arabica S16 大叻水洗 (500g)', vi: '100% Arabica S16 Lâm Đồng 500g', price: 202000, qty: 0, stock: 60 },
+
+            // --- 叫貨專區 500g：浸泡式 (9) ---
+            { id: 'r_steep_1', cat: 'restock', zh: '浸泡 100% Robusta 日曬 (500g)', vi: 'Túi ngâm Robusta Natural 500g', price: 7900, qty: 0, stock: 200 },
+            { id: 'r_steep_2', cat: 'restock', zh: '浸泡 100% Robusta 色選 (500g)', vi: 'Túi ngâm Robusta Clean 500g', price: 7950, qty: 0, stock: 200 },
+            { id: 'r_steep_3', cat: 'restock', zh: '浸泡 100% Robusta 蜜處理 (500g)', vi: 'Túi ngâm Robusta Honey 500g', price: 8100, qty: 0, stock: 200 },
+            { id: 'r_steep_4', cat: 'restock', zh: '浸泡 經典 90R : 10A (500g)', vi: 'Túi ngâm 90R : 10A 500g', price: 8000, qty: 0, stock: 200 },
+            { id: 'r_steep_5', cat: 'restock', zh: '浸泡 義式 80R : 20A (500g)', vi: 'Túi ngâm 80R : 20A 500g', price: 8100, qty: 0, stock: 200 },
+            { id: 'r_steep_6', cat: 'restock', zh: '浸泡 均衡 70R : 30A (500g)', vi: 'Túi ngâm 70R : 30A 500g', price: 8200, qty: 0, stock: 200 },
+            { id: 'r_steep_7', cat: 'restock', zh: '浸泡 精品 50R : 50A (500g)', vi: 'Túi ngâm 50R : 50A 500g', price: 8400, qty: 0, stock: 200 },
+            { id: 'r_steep_8', cat: 'restock', zh: '浸泡 香氣 30R : 70A (500g)', vi: 'Túi ngâm 30R : 70A 500g', price: 8650, qty: 0, stock: 200 },
+            { id: 'r_steep_9', cat: 'restock', zh: '浸泡 100% Arabica 大叻 (500g)', vi: 'Túi ngâm 100% Arabica S16 500g', price: 8950, qty: 0, stock: 200 },
+
+            // --- 叫貨專區 500g：濾掛耳 (9) ---
+            { id: 'r_drip_1', cat: 'restock', zh: '濾掛 100% Robusta 日曬 (500g)', vi: 'Phin giấy Robusta Natural 500g', price: 9550, qty: 0, stock: 200 },
+            { id: 'r_drip_2', cat: 'restock', zh: '濾掛 100% Robusta 色選 (500g)', vi: 'Phin giấy Robusta Clean 500g', price: 9650, qty: 0, stock: 200 },
+            { id: 'r_drip_3', cat: 'restock', zh: '濾掛 100% Robusta 蜜處理 (500g)', vi: 'Phin giấy Robusta Honey 500g', price: 9800, qty: 0, stock: 200 },
+            { id: 'r_drip_4', cat: 'restock', zh: '濾掛 經典 90R : 10A (500g)', vi: 'Phin giấy 90R : 10A 500g', price: 9700, qty: 0, stock: 200 },
+            { id: 'r_drip_5', cat: 'restock', zh: '濾掛 義式 80R : 20A (500g)', vi: 'Phin giấy 80R : 20A 500g', price: 9800, qty: 0, stock: 200 },
+            { id: 'r_drip_6', cat: 'restock', zh: '濾掛 均衡 70R : 30A (500g)', vi: 'Phin giấy 70R : 30A 500g', price: 9950, qty: 0, stock: 200 },
+            { id: 'r_drip_7', cat: 'restock', zh: '濾掛 精品 50R : 50A (500g)', vi: 'Phin giấy 50R : 50A 500g', price: 10200, qty: 0, stock: 200 },
+            { id: 'r_drip_8', cat: 'restock', zh: '濾掛 香氣 30R : 70A (500g)', vi: 'Phin giấy 30R : 70A 500g', price: 10450, qty: 0, stock: 200 },
+            { id: 'r_drip_9', cat: 'restock', zh: '濾掛 100% Arabica 大叻 (500g)', vi: 'Phin giấy 100% Arabica S16 500g', price: 10850, qty: 0, stock: 200 },
         ];
 
         const defaultAccounts = [
@@ -189,9 +256,11 @@
         }
 
         function saveLocal() {
-            localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
-            localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(restockAccounts));
-            localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+            try {
+                localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+                localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(restockAccounts));
+                localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+            } catch {}
         }
 
         function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
@@ -200,7 +269,8 @@
             const el = document.getElementById('toast');
             el.textContent = msg;
             el.classList.remove('opacity-0');
-            setTimeout(() => el.classList.add('opacity-0'), 2200);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
         }
 
         async function postToGAS(payload) {
@@ -216,6 +286,12 @@
             } catch {
                 return false;
             }
+        }
+
+        async function syncAllProductsToGAS() {
+            showToast(`正在同步 ${products.length} 項產品至 GAS…`);
+            const ok = await postToGAS({ action: 'syncAllProducts', products });
+            showToast(ok ? `已送出 ${products.length} 項產品至 GAS` : '同步失敗，請檢查 GAS 網址');
         }
 
         async function fetchAllFromGAS() {
@@ -265,7 +341,7 @@
                 main.innerHTML = renderGrid();
             } else if (currentView === 'products') {
                 title.textContent = '產品與庫存管理';
-                sub.textContent = '新增產品、修改單價、數量與庫存水位';
+                sub.textContent = `共 ${products.length} 項產品 · 新增、修改單價、數量與庫存`;
                 main.innerHTML = renderProducts();
             } else if (currentView === 'accounts') {
                 title.textContent = '叫貨專區帳號密碼';
@@ -364,9 +440,14 @@
                                 <button onclick="activeProdCat='${c.id}'; render()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeProdCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">${c.label}</button>
                             `).join('')}
                         </div>
-                        <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold shadow-sm hover:brightness-105 transition">
-                            ＋ 新增產品
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="syncAllProductsToGAS()" class="px-3.5 py-2 rounded-xl bg-matcha text-washi text-xs font-bold shadow-sm hover:bg-matchaDark transition">
+                                推送全部至 GAS
+                            </button>
+                            <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold shadow-sm hover:brightness-105 transition">
+                                ＋ 新增產品
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl overflow-x-auto">
