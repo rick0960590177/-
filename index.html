@@ -861,10 +861,11 @@
         function updateCartBadge() { document.getElementById('cart-badge').textContent = cart.reduce((s, x) => s + x.qty, 0); updateStickyBar(); }
         function toDateTimeLocalValue(dateObj) { const pad = n => String(n).padStart(2, '0'); return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`; }
         function getMinBentoDateTimeLocalValue() { return toDateTimeLocalValue(new Date(Date.now() + MIN_BENTO_LEAD_HOURS * 3600000)); }
-        function renderQuickSlots() {
+                function renderQuickSlots() {
             const wrap = document.getElementById('ord-quick-slots'); if (!wrap) return;
             const now = Date.now(), today = new Date(), tomorrow = new Date(now + 86400000);
             const slots = [
+                { label: currentLang === 'zh' ? '今 12:00' : '12:00 Today', dt: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0) },
                 { label: currentLang === 'zh' ? '今 18:00' : '18:00 Today', dt: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 18, 0) },
                 { label: currentLang === 'zh' ? '明 12:00' : '12:00 +1d', dt: new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 12, 0) },
                 { label: currentLang === 'zh' ? '明 18:00' : '18:00 +1d', dt: new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 18, 0) },
