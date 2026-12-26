@@ -87,7 +87,10 @@
                     <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包・B2B・叫貨</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-full bg-matcha text-washi text-[11px] font-bold shadow-xs hover:bg-matchaDark active:scale-95 transition">
+                    安裝 App
+                </button>
                 <button onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -159,6 +162,24 @@
             </div>
         </div>
 
+        <!-- iOS Safari 安裝引導彈窗 -->
+        <div id="ios-install-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-end justify-center p-4">
+            <div class="bg-[#fffdf9] border border-sand w-full max-w-[440px] rounded-2xl p-5 shadow-xl space-y-3 fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="font-serif font-bold text-sm text-ink">在 iPhone 安裝 Viebucks Ops</div>
+                    <button onclick="closeIosInstallModal()" class="p-1 text-muted hover:text-ink">✕</button>
+                </div>
+                <ol class="text-xs text-ink/90 space-y-1.5 list-decimal list-inside leading-relaxed">
+                    <li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li>
+                    <li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li>
+                    <li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>
+                </ol>
+                <button onclick="closeIosInstallModal()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">
+                    知道了
+                </button>
+            </div>
+        </div>
+
     </main>
 
     <script>
@@ -168,6 +189,7 @@
         let lastSubmittedMsg = '';
         let currentLang = 'both';
         let currentPage = 'home';
+        let deferredPwaPrompt = null;
 
         const navLabels = {
             nav_home: { zh: '首頁', vi: 'Trang chủ' },
@@ -298,6 +320,63 @@
             }
         ];
 
+        // --- PWA 安裝控制 ---
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isIosSafari() {
+            const ua = window.navigator.userAgent;
+            const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+            const isWebkit = /WebKit/.test(ua);
+            const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS/.test(ua);
+            return isIos && isWebkit && !isOtherIosBrowser;
+        }
+
+        function syncInstallButtonVisibility() {
+            const btn = document.getElementById('pwa-install-btn');
+            if (!btn) return;
+            if (isStandaloneMode()) {
+                btn.classList.add('hidden');
+                return;
+            }
+            if (deferredPwaPrompt || isIosSafari()) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            syncInstallButtonVisibility();
+        });
+
+        async function triggerPwaInstall() {
+            if (deferredPwaPrompt) {
+                deferredPwaPrompt.prompt();
+                const { outcome } = await deferredPwaPrompt.userChoice;
+                deferredPwaPrompt = null;
+                syncInstallButtonVisibility();
+                showToast(outcome === 'accepted' ? '已開始安裝 App' : '已取消安裝');
+                return;
+            }
+            if (isIosSafari()) {
+                document.getElementById('ios-install-modal')?.classList.remove('hidden');
+            }
+        }
+
+        function closeIosInstallModal() {
+            document.getElementById('ios-install-modal')?.classList.add('hidden');
+        }
+
+        window.addEventListener('appinstalled', () => {
+            deferredPwaPrompt = null;
+            syncInstallButtonVisibility();
+            showToast('App 已安裝至桌面');
+        });
+
         function getActiveBrewGuide() {
             return brewGuides.find(g => g.id === activeBrewMethod) || brewGuides[0];
         }
@@ -359,13 +438,26 @@
         }
 
         // --- QR Code 生成函式 ---
-        function applyQrPreset(url, badge) {
-            qrTargetUrl = url;
-            qrCenterBadge = badge;
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function applyQrPreset(idx) {
+            const preset = qrPresets[idx];
+            if (!preset) return;
+            qrTargetUrl = preset.url;
+            qrCenterBadge = preset.badge;
             const urlInput = document.getElementById('qr-url-input');
             const badgeInput = document.getElementById('qr-badge-input');
-            if (urlInput) urlInput.value = url;
-            if (badgeInput) badgeInput.value = badge;
+            if (urlInput) urlInput.value = preset.url;
+            if (badgeInput) badgeInput.value = preset.badge;
             renderBrewQRCode();
         }
 
@@ -389,7 +481,6 @@
                 correctLevel: QRCode.CorrectLevel.H
             });
 
-            // 疊加中心字元標記
             setTimeout(() => {
                 const canvas = wrap.querySelector('canvas');
                 const badgeText = (qrCenterBadge || '').trim().slice(0, 3);
@@ -401,13 +492,11 @@
                     const y = Math.round((size - boxSize) / 2);
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.beginPath();
-                    ctx.roundRect ? ctx.roundRect(x - 4, y - 4, boxSize + 8, boxSize + 8, 8) : ctx.rect(x - 4, y - 4, boxSize + 8, boxSize + 8);
+                    drawRoundRect(ctx, x - 4, y - 4, boxSize + 8, boxSize + 8, 8);
                     ctx.fill();
 
                     ctx.fillStyle = qrColorDark;
-                    ctx.beginPath();
-                    ctx.roundRect ? ctx.roundRect(x, y, boxSize, boxSize, 6) : ctx.rect(x, y, boxSize, boxSize);
+                    drawRoundRect(ctx, x, y, boxSize, boxSize, 6);
                     ctx.fill();
 
                     ctx.fillStyle = '#f7f3ec';
@@ -532,7 +621,6 @@
             { id: 'r_bean_7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', small: 283000, med: 272000, large: 262000, qty: 0 },
             { id: 'r_bean_8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R : 70A', small: 327000, med: 314000, large: 302000, qty: 0 },
             { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng / Đà Lạt', small: 392000, med: 376000, large: 362000, qty: 0 },
-
             { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 0 },
             { id: 'r_steep_2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Túi ngâm Robusta Clean', small: 3900, med: 3700, large: 3600, qty: 0 },
             { id: 'r_steep_3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Túi ngâm Robusta Honey / Washed', small: 4200, med: 4000, large: 3800, qty: 0 },
@@ -542,7 +630,6 @@
             { id: 'r_steep_7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Túi ngâm 50R : 50A', small: 4800, med: 4600, large: 4500, qty: 0 },
             { id: 'r_steep_8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Túi ngâm 30R : 70A', small: 5300, med: 5100, large: 4900, qty: 0 },
             { id: 'r_steep_9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Túi ngâm 100% Arabica S16', small: 5900, med: 5700, large: 5500, qty: 0 },
-
             { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 0 },
             { id: 'r_drip_2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', small: 7300, med: 7000, large: 6700, qty: 0 },
             { id: 'r_drip_3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey / Washed', small: 7600, med: 7300, large: 7000, qty: 0 },
@@ -576,12 +663,8 @@
         function getCoffeePackPrice(item, packSize) {
             const basePrice = Number(item.price) || 0;
             if (item.cat !== 'bean') return basePrice;
-            if (packSize === '250g') {
-                return Math.round(basePrice / 4) + 10000;
-            }
-            if (packSize === '500g') {
-                return Math.round(basePrice / 2) + 10000;
-            }
+            if (packSize === '250g') return Math.round(basePrice / 4) + 10000;
+            if (packSize === '500g') return Math.round(basePrice / 2) + 10000;
             return basePrice;
         }
 
@@ -810,7 +893,6 @@
                         }).join('')}
                     </div>
 
-                    <!-- B2B 專區入口 -->
                     <button onclick="navigate('b2b')" class="w-full bg-[#fffdf9] border border-matcha/40 rounded-2xl p-4 text-left hover:border-matcha active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-oat border border-sand flex items-center justify-center text-xl shrink-0">🏢</div>
@@ -826,7 +908,6 @@
                         <span class="text-sm font-bold text-matcha shrink-0">→</span>
                     </button>
 
-                    <!-- 叫貨專區入口 (密碼鎖定) -->
                     <button onclick="navigate('restock')" class="w-full bg-[#fffdf9] border border-clay/40 rounded-2xl p-4 text-left hover:border-clay active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockUnlocked ? '📦' : '🔒'}</div>
@@ -858,7 +939,7 @@
             `;
         }
 
-        // --- 咖啡沖泡說明（含產品專屬配方 + 計時器 + QR Code 生成器） ---
+        // --- 咖啡沖泡說明 ---
         function renderBrew() {
             const guide = getActiveBrewGuide();
 
@@ -901,7 +982,6 @@
                             </div>
                         </div>
 
-                        <!-- 互動計時器 -->
                         <div class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-between gap-3">
                             <div>
                                 <div class="text-[10px] text-muted">${t('沖煮計時器', 'Đồng hồ pha')}</div>
@@ -930,7 +1010,6 @@
                         <p class="text-xs text-muted leading-relaxed">${guide.care}</p>
                     </div>
 
-                    <!-- QR Code 生成器 -->
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
                         <div class="flex items-center justify-between border-b border-sand pb-2">
                             <div class="font-serif font-bold text-sm text-ink">QR Code 生成器</div>
@@ -938,8 +1017,8 @@
                         </div>
 
                         <div class="flex flex-wrap gap-1.5">
-                            ${qrPresets.map(p => `
-                                <button onclick="applyQrPreset('${p.url}', '${p.badge}')" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-oat border border-sand text-ink hover:border-matcha transition">
+                            ${qrPresets.map((p, idx) => `
+                                <button onclick="applyQrPreset(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-oat border border-sand text-ink hover:border-matcha transition">
                                     ${p.label}
                                 </button>
                             `).join('')}
@@ -1716,17 +1795,14 @@
             openSubmitModal(msg, synced, restockId);
         }
 
-        // 初始化
-        window.onload = function () {
+        // 初始化與 PWA 註冊
+        window.addEventListener('load', () => {
             navigate('home');
-        };
-
-        // PWA Service Worker 註冊
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-            window.addEventListener('load', () => {
+            syncInstallButtonVisibility();
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
+            }
+        });
     </script>
 </body>
 </html>
