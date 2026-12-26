@@ -88,16 +88,16 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-full bg-matcha text-washi text-[11px] font-bold shadow-xs hover:bg-matchaDark active:scale-95 transition">
+                <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-full bg-matcha text-washi text-[11px] font-bold shadow-xs hover:bg-matchaDark active:scale-95 transition items-center gap-1" aria-label="安裝 App">
                     安裝 App
                 </button>
-                <button onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
+                <button type="button" onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span id="header-cart-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-clay text-washi text-[9px] font-bold flex items-center justify-center">0</span>
                 </button>
-                <button onclick="cycleLang()" class="px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
+                <button type="button" onclick="cycleLang()" class="px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
                     中 / VI
                 </button>
             </div>
@@ -108,28 +108,28 @@
 
         <!-- 底部導覽列 -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-washi/95 backdrop-blur border-t border-sand px-1.5 py-2 flex items-center justify-around shrink-0 z-20">
-            <button onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
+            <button type="button" onclick="navigate('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-matcha font-semibold p-1.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 <span class="text-[10px]" data-i18n="nav_home">首頁</span>
             </button>
-            <button onclick="navigate('bento')" data-nav="bento" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+            <button type="button" onclick="navigate('bento')" data-nav="bento" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                 <span class="text-lg leading-none">🍱</span>
                 <span class="text-[10px]" data-i18n="nav_bento">便當</span>
             </button>
-            <button onclick="navigate('coffee')" data-nav="coffee" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+            <button type="button" onclick="navigate('coffee')" data-nav="coffee" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                 <span class="text-lg leading-none">☕</span>
                 <span class="text-[10px]" data-i18n="nav_coffee">咖啡</span>
             </button>
-            <button onclick="navigate('cart')" data-nav="cart" class="nav-item relative flex flex-col items-center gap-0.5 text-muted p-1.5">
+            <button type="button" onclick="navigate('cart')" data-nav="cart" class="nav-item relative flex flex-col items-center gap-0.5 text-muted p-1.5">
                 <span class="text-lg leading-none">🛒</span>
                 <span class="text-[10px]" data-i18n="nav_cart">購物車</span>
                 <span id="nav-cart-badge" class="hidden absolute top-0.5 right-0 min-w-[15px] h-[15px] px-1 rounded-full bg-clay text-washi text-[9px] font-bold flex items-center justify-center">0</span>
             </button>
-            <button onclick="navigate('trade')" data-nav="trade" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+            <button type="button" onclick="navigate('trade')" data-nav="trade" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                 <span class="text-lg leading-none">🌐</span>
                 <span class="text-[10px]" data-i18n="nav_trade">貿易</span>
             </button>
-            <button onclick="navigate('outsource')" data-nav="outsource" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
+            <button type="button" onclick="navigate('outsource')" data-nav="outsource" class="nav-item flex flex-col items-center gap-0.5 text-muted p-1.5">
                 <span class="text-lg leading-none">🤝</span>
                 <span class="text-[10px]" data-i18n="nav_outsource">發包</span>
             </button>
@@ -145,38 +145,57 @@
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
                     <div class="font-serif font-bold text-base text-ink">已送出並準備好 ✓</div>
-                    <button onclick="closeSubmitModal()" class="p-1 text-muted hover:text-ink">✕</button>
+                    <button type="button" onclick="closeSubmitModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
                 <p id="submit-modal-desc" class="text-xs text-muted leading-relaxed">
                     內容已自動複製，可隨時貼上留存或核對。
                 </p>
                 <pre id="submit-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
                 <div class="flex flex-col gap-2 pt-1">
-                    <button onclick="copyLastSubmittedMsg()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                    <button type="button" onclick="copyLastSubmittedMsg()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                         再複製一次內容
                     </button>
-                    <button onclick="closeSubmitModal()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                    <button type="button" onclick="closeSubmitModal()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
                         完成
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- iOS Safari 安裝引導彈窗 -->
-        <div id="ios-install-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-end justify-center p-4">
-            <div class="bg-[#fffdf9] border border-sand w-full max-w-[440px] rounded-2xl p-5 shadow-xl space-y-3 fade-in">
-                <div class="flex items-center justify-between">
-                    <div class="font-serif font-bold text-sm text-ink">在 iPhone 安裝 Viebucks Ops</div>
-                    <button onclick="closeIosInstallModal()" class="p-1 text-muted hover:text-ink">✕</button>
+        <!-- iOS / In-App / Manual 安裝引導與 PWA 診斷彈窗 -->
+        <div id="ios-install-modal" class="hidden fixed inset-0 bg-ink/45 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4">
+            <div class="bg-[#fffdf9] border border-sand w-full max-w-[440px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in max-h-[88vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-sand pb-2.5">
+                    <div id="install-modal-title" class="font-serif font-bold text-sm text-ink">在 iPhone 安裝 Viebucks Ops</div>
+                    <button type="button" onclick="closeIosInstallModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
-                <ol class="text-xs text-ink/90 space-y-1.5 list-decimal list-inside leading-relaxed">
+
+                <ol id="install-modal-steps" class="text-xs text-ink/90 space-y-1.5 list-decimal list-inside leading-relaxed">
                     <li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li>
                     <li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li>
                     <li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>
                 </ol>
-                <button onclick="closeIosInstallModal()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">
-                    知道了
-                </button>
+
+                <!-- 內建 PWA 診斷面板 -->
+                <div class="bg-washi border border-sand rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-ink">PWA 環境診斷</span>
+                        <button type="button" onclick="runPwaDiagnostics(true)" class="text-[10px] px-2 py-0.5 rounded bg-oat border border-sand text-matchaDark font-medium hover:bg-sand/60">
+                            重新檢測
+                        </button>
+                    </div>
+                    <div id="pwa-diag-list" class="grid grid-cols-2 gap-1.5 text-[10px] text-muted"></div>
+                    <div id="pwa-diag-note" class="text-[10px] text-clay leading-relaxed"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="copyCurrentPageUrl()" class="flex-1 py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                        複製網址
+                    </button>
+                    <button type="button" onclick="closeIosInstallModal()" class="flex-1 py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs hover:bg-matchaDark transition">
+                        知道了
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -190,6 +209,8 @@
         let currentLang = 'both';
         let currentPage = 'home';
         let deferredPwaPrompt = null;
+        let swStatusText = '未檢查';
+        let manifestStatusText = '未檢查';
 
         const navLabels = {
             nav_home: { zh: '首頁', vi: 'Trang chủ' },
@@ -320,31 +341,150 @@
             }
         ];
 
-        // --- PWA 安裝控制 ---
+        // --- PWA 安裝控制與診斷 ---
         function isStandaloneMode() {
-            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            return (
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true ||
+                document.referrer.startsWith('android-app://')
+            );
         }
 
-        function isIosSafari() {
-            const ua = window.navigator.userAgent;
+        function getBrowserInstallKind() {
+            const ua = window.navigator.userAgent || '';
             const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-            const isWebkit = /WebKit/.test(ua);
-            const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS/.test(ua);
-            return isIos && isWebkit && !isOtherIosBrowser;
+            const isInApp = /Zalo|FBAN|FBAV|Line|Instagram|MicroMessenger|wv/i.test(ua);
+            const isSafari = isIos && /WebKit/.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+
+            if (deferredPwaPrompt) return 'prompt';
+            if (isInApp) return 'inapp';
+            if (isSafari || isIos) return 'ios';
+            return 'manual';
         }
 
         function syncInstallButtonVisibility() {
             const btn = document.getElementById('pwa-install-btn');
             if (!btn) return;
+
             if (isStandaloneMode()) {
                 btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
                 return;
             }
-            if (deferredPwaPrompt || isIosSafari()) {
-                btn.classList.remove('hidden');
+
+            const kind = getBrowserInstallKind();
+            btn.classList.remove('hidden');
+            btn.classList.add('inline-flex');
+            btn.dataset.installKind = kind;
+            btn.textContent = kind === 'ios' ? 'iOS 安裝' : kind === 'inapp' ? '外部開啟' : '安裝 App';
+        }
+
+        function copyCurrentPageUrl() {
+            copyText(window.location.href);
+            showToast('已複製目前網址');
+        }
+
+        async function runPwaDiagnostics(showFeedback = false) {
+            const listEl = document.getElementById('pwa-diag-list');
+            const noteEl = document.getElementById('pwa-diag-note');
+            if (!listEl || !noteEl) return;
+
+            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            const standalone = isStandaloneMode();
+            const kind = getBrowserInstallKind();
+
+            if ('serviceWorker' in navigator && isHttps) {
+                try {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    swStatusText = reg ? (reg.active ? '已啟用' : '註冊中') : '未註冊';
+                } catch (e) {
+                    swStatusText = '受限';
+                }
             } else {
-                btn.classList.add('hidden');
+                swStatusText = '預覽/非HTTPS';
             }
+
+            if (isHttps) {
+                try {
+                    const res = await fetch('./manifest.json', { cache: 'no-store' });
+                    manifestStatusText = res.ok ? '正常 (200)' : `缺檔 (${res.status})`;
+                } catch (e) {
+                    manifestStatusText = '未偵測到';
+                }
+            } else {
+                manifestStatusText = '預覽沙盒';
+            }
+
+            const items = [
+                { label: '安全協定', value: isHttps ? 'HTTPS/Local' : '非 HTTPS' },
+                { label: '安裝模式', value: kind.toUpperCase() },
+                { label: 'Manifest', value: manifestStatusText },
+                { label: 'Service Worker', value: swStatusText },
+            ];
+
+            listEl.innerHTML = items.map(it => `
+                <div class="bg-[#fffdf9] border border-sand rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1">
+                    <span class="truncate">${it.label}</span>
+                    <span class="font-bold text-ink shrink-0">${it.value}</span>
+                </div>
+            `).join('');
+
+            if (standalone) {
+                noteEl.textContent = '目前已在獨立 App 視窗中執行。';
+            } else if (!isHttps) {
+                noteEl.textContent = '目前在預覽或非 HTTPS 環境，瀏覽器不會觸發自動安裝提示；部署至 GitHub Pages (HTTPS) 即可安裝。';
+            } else if (kind === 'inapp') {
+                noteEl.textContent = '偵測到 App 內建瀏覽器，請改用 Chrome 或 Safari 開啟以安裝。';
+            } else if (kind === 'ios') {
+                noteEl.textContent = 'iOS 需透過 Safari 分享選單 →「加入主畫面」安裝。';
+            } else {
+                noteEl.textContent = '若未跳出自動安裝視窗，請確認同層有 manifest.json、sw.js 與 icon-192.png / icon-512.png。';
+            }
+
+            if (showFeedback) showToast('已完成 PWA 診斷');
+        }
+
+        function openInstallGuideModal(kind) {
+            const modal = document.getElementById('ios-install-modal');
+            if (!modal) return;
+
+            const listEl = document.getElementById('install-modal-steps');
+            const titleEl = document.getElementById('install-modal-title');
+            if (titleEl) {
+                titleEl.textContent =
+                    kind === 'inapp'
+                        ? '請改用外部瀏覽器開啟以安裝 App'
+                        : kind === 'manual'
+                        ? '手動安裝 Viebucks Ops'
+                        : '在 iPhone 安裝 Viebucks Ops';
+            }
+            if (listEl) {
+                if (kind === 'inapp') {
+                    listEl.innerHTML =
+                        '<li>目前位於 App 內建瀏覽器（如 Zalo／LINE），可能無法直接安裝。</li>' +
+                        '<li>請點選右上角或底部選單的 <strong>「在瀏覽器開啟」</strong>（Safari / Chrome）。</li>' +
+                        '<li>開啟後再點一次 <strong>安裝 App</strong> 或加入主畫面。</li>';
+                } else if (kind === 'manual') {
+                    listEl.innerHTML =
+                        '<li>確認網址為 <strong>HTTPS</strong> 且 <code>manifest.json</code> 可正常載入。</li>' +
+                        '<li>Chrome / Edge：點網址列右側安裝圖示或選單 <strong>「安裝應用程式」</strong>。</li>' +
+                        '<li>若仍無選項，請至 DevTools → Application 檢查 Manifest 與 Service Worker 錯誤。</li>';
+                } else {
+                    listEl.innerHTML =
+                        '<li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li>' +
+                        '<li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li>' +
+                        '<li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>';
+                }
+            }
+
+            modal.classList.remove('hidden');
+            runPwaDiagnostics(false);
+        }
+
+        function closeIosInstallModal() {
+            const modal = document.getElementById('ios-install-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -354,6 +494,7 @@
         });
 
         async function triggerPwaInstall() {
+            const kind = getBrowserInstallKind();
             if (deferredPwaPrompt) {
                 deferredPwaPrompt.prompt();
                 const { outcome } = await deferredPwaPrompt.userChoice;
@@ -362,13 +503,7 @@
                 showToast(outcome === 'accepted' ? '已開始安裝 App' : '已取消安裝');
                 return;
             }
-            if (isIosSafari()) {
-                document.getElementById('ios-install-modal')?.classList.remove('hidden');
-            }
-        }
-
-        function closeIosInstallModal() {
-            document.getElementById('ios-install-modal')?.classList.add('hidden');
+            openInstallGuideModal(kind);
         }
 
         window.addEventListener('appinstalled', () => {
@@ -878,7 +1013,7 @@
                         ${tiles.map((item, idx) => {
                             const isLastOdd = idx === tiles.length - 1 && tiles.length % 2 === 1;
                             return `
-                            <button onclick="navigate('${item.id}')" class="${isLastOdd ? 'col-span-2' : ''} bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[124px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
+                            <button type="button" onclick="navigate('${item.id}')" class="${isLastOdd ? 'col-span-2' : ''} bg-[#fffdf9] border border-sand rounded-2xl p-4 text-left hover:border-matcha/60 active:scale-[0.98] transition flex flex-col justify-between min-h-[124px] shadow-[0_2px_10px_rgba(63,58,52,0.04)]">
                                 <div class="flex items-center justify-between w-full">
                                     <span class="text-2xl">${item.icon}</span>
                                     <span class="text-[10px] font-medium bg-oat text-matchaDark px-2 py-0.5 rounded-full border border-sand">${item.badge}</span>
@@ -893,7 +1028,7 @@
                         }).join('')}
                     </div>
 
-                    <button onclick="navigate('b2b')" class="w-full bg-[#fffdf9] border border-matcha/40 rounded-2xl p-4 text-left hover:border-matcha active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
+                    <button type="button" onclick="navigate('b2b')" class="w-full bg-[#fffdf9] border border-matcha/40 rounded-2xl p-4 text-left hover:border-matcha active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-oat border border-sand flex items-center justify-center text-xl shrink-0">🏢</div>
                             <div class="min-w-0">
@@ -908,7 +1043,7 @@
                         <span class="text-sm font-bold text-matcha shrink-0">→</span>
                     </button>
 
-                    <button onclick="navigate('restock')" class="w-full bg-[#fffdf9] border border-clay/40 rounded-2xl p-4 text-left hover:border-clay active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
+                    <button type="button" onclick="navigate('restock')" class="w-full bg-[#fffdf9] border border-clay/40 rounded-2xl p-4 text-left hover:border-clay active:scale-[0.99] transition shadow-[0_2px_10px_rgba(63,58,52,0.04)] flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockUnlocked ? '📦' : '🔒'}</div>
                             <div class="min-w-0">
@@ -924,7 +1059,7 @@
                     </button>
 
                     ${totalCart > 0 ? `
-                        <button onclick="navigate('cart')" class="w-full bg-ink text-washi rounded-2xl p-4 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
+                        <button type="button" onclick="navigate('cart')" class="w-full bg-ink text-washi rounded-2xl p-4 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
                             <div class="flex items-center gap-2.5">
                                 <span class="text-lg">🛒</span>
                                 <div class="text-left">
@@ -947,7 +1082,7 @@
                 <div class="fade-in space-y-3.5">
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${brewGuides.map(g => `
-                            <button onclick="selectBrewMethod('${g.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeBrewMethod === g.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
+                            <button type="button" onclick="selectBrewMethod('${g.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeBrewMethod === g.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${g.icon} ${t(g.zh, g.vi)}
                             </button>
                         `).join('')}
@@ -988,10 +1123,10 @@
                                 <div id="brew-timer-display" class="font-serif text-2xl font-bold text-ink tracking-wider">${formatTimer(brewTimerSec)}</div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button onclick="toggleBrewTimer()" class="px-3.5 py-2 rounded-xl ${brewTimerRunning ? 'bg-clay' : 'bg-matcha'} text-washi text-xs font-bold shadow active:scale-95 transition">
+                                <button type="button" onclick="toggleBrewTimer()" class="px-3.5 py-2 rounded-xl ${brewTimerRunning ? 'bg-clay' : 'bg-matcha'} text-washi text-xs font-bold shadow active:scale-95 transition">
                                     ${brewTimerRunning ? t('暫停', 'Tạm dừng') : t('開始', 'Bắt đầu')}
                                 </button>
-                                <button onclick="resetBrewTimer()" class="px-3 py-2 rounded-xl bg-[#fffdf9] border border-sand text-ink text-xs font-medium hover:bg-sand/50 transition">
+                                <button type="button" onclick="resetBrewTimer()" class="px-3 py-2 rounded-xl bg-[#fffdf9] border border-sand text-ink text-xs font-medium hover:bg-sand/50 transition">
                                     ${t('重設', 'Đặt lại')}
                                 </button>
                             </div>
@@ -1018,7 +1153,7 @@
 
                         <div class="flex flex-wrap gap-1.5">
                             ${qrPresets.map((p, idx) => `
-                                <button onclick="applyQrPreset(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-oat border border-sand text-ink hover:border-matcha transition">
+                                <button type="button" onclick="applyQrPreset(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-oat border border-sand text-ink hover:border-matcha transition">
                                     ${p.label}
                                 </button>
                             `).join('')}
@@ -1041,16 +1176,16 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <button onclick="copyBrewQrUrl()" class="py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                            <button type="button" onclick="copyBrewQrUrl()" class="py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
                                 ${t('複製連結', 'Sao chép link')}
                             </button>
-                            <button onclick="downloadBrewQR()" class="py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            <button type="button" onclick="downloadBrewQR()" class="py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('下載 PNG', 'Tải ảnh PNG')}
                             </button>
                         </div>
                     </div>
 
-                    <button onclick="navigate('coffee')" class="w-full py-3 rounded-xl bg-ink text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                    <button type="button" onclick="navigate('coffee')" class="w-full py-3 rounded-xl bg-ink text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
                         ☕ ${t('前往挑選咖啡豆 / 濾掛 / 浸泡包', 'Chọn mua cà phê ngay')}
                     </button>
                 </div>
@@ -1082,7 +1217,7 @@
                     </div>
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${bentoCategories.map(cat => `
-                            <button onclick="activeBentoCategory='${cat.id}'; renderPage('bento')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeBentoCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
+                            <button type="button" onclick="activeBentoCategory='${cat.id}'; renderPage('bento')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeBentoCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${t(cat.zh, cat.vi)}
                             </button>
                         `).join('')}
@@ -1114,7 +1249,7 @@
                             <div class="text-[11px] text-sand/90">${t('便當已選', 'Cơm đã chọn')} ${totalQty} ${t('份', 'phần')}</div>
                             <div class="font-serif text-lg font-bold text-washi">${formatVND(totalPrice)} đ</div>
                         </div>
-                        <button onclick="navigate('cart')" class="px-4 py-2.5 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-95 transition">
+                        <button type="button" onclick="navigate('cart')" class="px-4 py-2.5 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-95 transition">
                             🛒 ${t('前往購物車', 'Xem giỏ hàng')}
                         </button>
                     </div>
@@ -1144,12 +1279,12 @@
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
-                        <button onclick="coffeeDelivery='pickup'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'pickup' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('到店自取', 'Tự đến lấy')}</button>
-                        <button onclick="coffeeDelivery='delivery'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'delivery' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('宅配 (滿100萬免運)', 'Giao hàng (freeship 1tr)')}</button>
+                        <button type="button" onclick="coffeeDelivery='pickup'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'pickup' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('到店自取', 'Tự đến lấy')}</button>
+                        <button type="button" onclick="coffeeDelivery='delivery'; renderPage('coffee')" class="py-2 rounded-lg transition ${coffeeDelivery === 'delivery' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('宅配 (滿100萬免運)', 'Giao hàng (freeship 1tr)')}</button>
                     </div>
                     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                         ${coffeeCategories.map(cat => `
-                            <button onclick="activeCoffeeCategory='${cat.id}'; if('${cat.id}'!=='bean') coffeePackSize='base'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
+                            <button type="button" onclick="activeCoffeeCategory='${cat.id}'; if('${cat.id}'!=='bean') coffeePackSize='base'; renderPage('coffee')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${activeCoffeeCategory === cat.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand hover:border-matcha/50'}">
                                 ${t(cat.zh, cat.vi)}
                             </button>
                         `).join('')}
@@ -1158,7 +1293,7 @@
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-2.5 space-y-1.5">
                         <div class="grid grid-cols-3 gap-1.5 text-xs font-medium">
                             ${coffeePackSizes.map(pk => `
-                                <button onclick="coffeePackSize='${pk.id}'; renderPage('coffee')" class="py-1.5 rounded-xl border transition ${coffeePackSize === pk.id ? 'bg-ink text-washi border-ink' : 'bg-washi text-muted border-sand hover:border-matcha/50'}">
+                                <button type="button" onclick="coffeePackSize='${pk.id}'; renderPage('coffee')" class="py-1.5 rounded-xl border transition ${coffeePackSize === pk.id ? 'bg-ink text-washi border-ink' : 'bg-washi text-muted border-sand hover:border-matcha/50'}">
                                     ${pk.id === 'base' ? t('1kg 包裝', 'Gói 1kg') : t(pk.zh, pk.vi)}
                                 </button>
                             `).join('')}
@@ -1201,7 +1336,7 @@
                             <span class="text-xs font-bold text-ink">${t('咖啡預估', 'Tạm tính')}</span>
                             <span class="font-serif text-lg font-bold text-matchaDark">${formatVND(grandTotal)} đ</span>
                         </div>
-                        <button onclick="navigate('cart')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                        <button type="button" onclick="navigate('cart')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                             🛒 ${t('前往購物車合併結帳', 'Xem giỏ hàng')}
                         </button>
                     </div>
@@ -1255,8 +1390,8 @@
                             <div class="font-serif font-bold text-sm text-ink">${t('購物車目前是空的', 'Giỏ hàng đang trống')}</div>
                             <p class="text-xs text-muted">${t('請先前往「便當預約」或「咖啡購物」填入數量。', 'Vui lòng chọn cơm hoặc cà phê trước.')}</p>
                             <div class="flex justify-center gap-2 pt-2">
-                                <button onclick="navigate('bento')" class="px-4 py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">🍱 ${t('去訂便當', 'Đặt cơm')}</button>
-                                <button onclick="navigate('coffee')" class="px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-medium">☕ ${t('去買咖啡', 'Mua cà phê')}</button>
+                                <button type="button" onclick="navigate('bento')" class="px-4 py-2 rounded-xl bg-oat border border-sand text-xs font-medium text-ink">🍱 ${t('去訂便當', 'Đặt cơm')}</button>
+                                <button type="button" onclick="navigate('coffee')" class="px-4 py-2 rounded-xl bg-matcha text-washi text-xs font-medium">☕ ${t('去買咖啡', 'Mua cà phê')}</button>
                             </div>
                         </div>
                     ` : `
@@ -1314,7 +1449,7 @@
                                 <span class="text-xs font-bold">${t('總計金額', 'Tổng cộng')}</span>
                                 <span class="font-serif text-xl font-bold text-washi">${formatVND(grandTotal)} đ</span>
                             </div>
-                            <button onclick="submitCartOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                            <button type="button" onclick="submitCartOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
                                 ${t('送出訂單', 'Gửi đơn hàng')}
                             </button>
                         </div>
@@ -1424,16 +1559,16 @@
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
-                        <button onclick="tradeTab='form'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫需求單', 'Gửi yêu cầu')}</button>
-                        <button onclick="tradeTab='history'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('諮詢紀錄', 'Lịch sử')} (${tradeHistory.length})</button>
+                        <button type="button" onclick="tradeTab='form'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫需求單', 'Gửi yêu cầu')}</button>
+                        <button type="button" onclick="tradeTab='history'; renderPage('trade')" class="py-2 rounded-lg transition ${tradeTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('諮詢紀錄', 'Lịch sử')} (${tradeHistory.length})</button>
                     </div>
                     ${tradeTab === 'form' ? `
                         <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
                             <div>
                                 <label class="block text-xs font-medium text-ink mb-1.5">${t('進出口方向', 'Hướng giao dịch')}</label>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
-                                    <button onclick="tradeForm.direction='import'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'import' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('進口至越南', 'Nhập khẩu')}</button>
-                                    <button onclick="tradeForm.direction='export'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'export' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('越南出口', 'Xuất khẩu')}</button>
+                                    <button type="button" onclick="tradeForm.direction='import'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'import' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('進口至越南', 'Nhập khẩu')}</button>
+                                    <button type="button" onclick="tradeForm.direction='export'; renderPage('trade')" class="py-2 rounded-xl border transition ${tradeForm.direction === 'export' ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${t('越南出口', 'Xuất khẩu')}</button>
                                 </div>
                             </div>
                             <input type="text" value="${tradeForm.product}" oninput="tradeForm.product = this.value" placeholder="${t('產品名稱 / 品項', 'Tên sản phẩm')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -1445,7 +1580,7 @@
                             </div>
                             <input type="text" value="${tradeForm.contact}" oninput="tradeForm.contact = this.value" placeholder="${t('聯絡人 / 電話', 'Liên hệ / SĐT')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="tradeForm.note = this.value" placeholder="${t('規格、目的港或其他需求說明...', 'Quy cách, cảng đến hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${tradeForm.note}</textarea>
-                            <button onclick="submitTrade()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            <button type="button" onclick="submitTrade()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('送出貿易諮詢', 'Gửi tư vấn')}
                             </button>
                         </div>
@@ -1492,8 +1627,8 @@
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
-                        <button onclick="outsourceTab='form'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫發包單', 'Gửi dự án')}</button>
-                        <button onclick="outsourceTab='history'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('案件紀錄', 'Lịch sử')} (${outsourceHistory.length})</button>
+                        <button type="button" onclick="outsourceTab='form'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'form' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('填寫發包單', 'Gửi dự án')}</button>
+                        <button type="button" onclick="outsourceTab='history'; renderPage('outsource')" class="py-2 rounded-lg transition ${outsourceTab === 'history' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('案件紀錄', 'Lịch sử')} (${outsourceHistory.length})</button>
                     </div>
                     ${outsourceTab === 'form' ? `
                         <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
@@ -1512,7 +1647,7 @@
                             </div>
                             <input type="text" value="${outsourceForm.contact}" oninput="outsourceForm.contact = this.value" placeholder="${t('聯絡人 / 電話', 'Liên hệ / SĐT')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="outsourceForm.desc = this.value" placeholder="${t('請簡述專案目標、交付項目與需求...', 'Mô tả ngắn về mục tiêu dự án...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${outsourceForm.desc}</textarea>
-                            <button onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            <button type="button" onclick="submitOutsource()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('送出發包諮詢', 'Gửi yêu cầu')}
                             </button>
                         </div>
@@ -1566,8 +1701,8 @@
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="grid grid-cols-2 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
-                        <button onclick="b2bTab='catalog'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'catalog' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('合作項目', 'Hạng mục hợp tác')}</button>
-                        <button onclick="b2bTab='inquiry'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'inquiry' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('批發詢價', 'Yêu cầu báo giá')} (${b2bHistory.length})</button>
+                        <button type="button" onclick="b2bTab='catalog'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'catalog' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('合作項目', 'Hạng mục hợp tác')}</button>
+                        <button type="button" onclick="b2bTab='inquiry'; renderPage('b2b')" class="py-2 rounded-lg transition ${b2bTab === 'inquiry' ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">${t('批發詢價', 'Yêu cầu báo giá')} (${b2bHistory.length})</button>
                     </div>
 
                     ${b2bTab === 'catalog' ? `
@@ -1581,7 +1716,7 @@
                                     </div>
                                 </div>
                             `).join('')}
-                            <button onclick="b2bTab='inquiry'; renderPage('b2b')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            <button type="button" onclick="b2bTab='inquiry'; renderPage('b2b')" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('立即填寫 B2B 批發詢價單', 'Gửi yêu cầu báo giá B2B')}
                             </button>
                         </div>
@@ -1597,7 +1732,7 @@
                             <input type="text" value="${b2bForm.volume}" oninput="b2bForm.volume = this.value" placeholder="${t('預估月需求量 (例：50kg / 1,000包)', 'Sản lượng dự kiến / tháng')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <input type="text" value="${b2bForm.contact}" oninput="b2bForm.contact = this.value" placeholder="${t('聯絡人 / 電話 (必填)', 'Người liên hệ / SĐT (bắt buộc)')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                             <textarea rows="3" oninput="b2bForm.note = this.value" placeholder="${t('烘焙度偏好、包裝規格或其他需求...', 'Mức rang, quy cách đóng gói hoặc ghi chú...')}" class="w-full text-xs bg-washi border border-sand rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-matcha resize-none">${b2bForm.note}</textarea>
-                            <button onclick="submitB2B()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                            <button type="button" onclick="submitB2B()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                                 ${t('送出 B2B 詢價單', 'Gửi yêu cầu B2B')}
                             </button>
                         </div>
@@ -1667,7 +1802,7 @@
                         </div>
                         <input type="password" inputmode="numeric" value="${restockPassInput}" oninput="restockPassInput = this.value" onkeydown="if(event.key==='Enter') unlockRestock()" placeholder="${t('請輸入密碼', 'Nhập mật khẩu')}" class="w-full text-center tracking-widest text-sm bg-washi border border-sand rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-matcha">
                         ${restockPassError ? `<div class="text-xs text-clay text-center font-medium">${restockPassError}</div>` : ''}
-                        <button onclick="unlockRestock()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                        <button type="button" onclick="unlockRestock()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                             ${t('解鎖進入', 'Mở khóa')}
                         </button>
                     </div>
@@ -1696,12 +1831,12 @@
                         <div class="text-muted">
                             <span class="font-bold text-ink">Viebucks</span> · ${t('統一 500g（原價/2 + 6,000）', 'Quy cách 500g')}
                         </div>
-                        <button onclick="lockRestock()" class="px-2.5 py-1 rounded-lg bg-[#fffdf9] border border-sand text-[11px] text-clay font-medium">🔒 ${t('鎖定', 'Khóa')}</button>
+                        <button type="button" onclick="lockRestock()" class="px-2.5 py-1 rounded-lg bg-[#fffdf9] border border-sand text-[11px] text-clay font-medium">🔒 ${t('鎖定', 'Khóa')}</button>
                     </div>
 
                     <div class="flex gap-2 overflow-x-auto no-scrollbar">
                         ${catTabs.map(c => `
-                            <button onclick="restockCat='${c.id}'; renderPage('restock')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${restockCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">
+                            <button type="button" onclick="restockCat='${c.id}'; renderPage('restock')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${restockCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">
                                 ${t(c.zh, c.vi)}
                             </button>
                         `).join('')}
@@ -1709,7 +1844,7 @@
 
                     <div class="grid grid-cols-3 gap-1.5 bg-oat p-1 rounded-xl text-xs font-medium border border-sand">
                         ${tierTabs.map(tr => `
-                            <button onclick="restockTier='${tr.id}'; renderPage('restock')" class="py-1.5 rounded-lg transition ${restockTier === tr.id ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">
+                            <button type="button" onclick="restockTier='${tr.id}'; renderPage('restock')" class="py-1.5 rounded-lg transition ${restockTier === tr.id ? 'bg-[#fffdf9] text-ink shadow-xs' : 'text-muted'}">
                                 ${t(tr.zh, tr.vi)}
                             </button>
                         `).join('')}
@@ -1747,7 +1882,7 @@
                             <span class="text-xs font-bold">${t('叫貨總額', 'Tổng cộng')}</span>
                             <span class="font-serif text-xl font-bold text-washi">${formatVND(totalAmount)} đ</span>
                         </div>
-                        <button onclick="submitRestockOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
+                        <button type="button" onclick="submitRestockOrder()" class="w-full py-3 rounded-xl bg-clay text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
                             ${t('送出叫貨單', 'Gửi đơn đặt sỉ')}
                         </button>
                     </div>
@@ -1795,14 +1930,23 @@
             openSubmitModal(msg, synced, restockId);
         }
 
-        // 初始化與 PWA 註冊
-        window.addEventListener('load', () => {
+        // 初始化、PWA 顯示同步與安全 Service Worker 註冊
+        function initApp() {
             navigate('home');
             syncInstallButtonVisibility();
-            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+
+            const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if ('serviceWorker' in navigator && isHttps && window.self === window.top) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.addEventListener('load', syncInstallButtonVisibility);
     </script>
 </body>
 </html>
