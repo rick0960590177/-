@@ -38,7 +38,6 @@
 </head>
 <body class="min-h-screen bg-washi text-ink flex flex-col">
 
-    <!-- 頂部導覽列 -->
     <header class="sticky top-0 z-20 bg-washi/95 backdrop-blur border-b border-sand px-4 py-3.5">
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -59,7 +58,6 @@
         </div>
     </header>
 
-    <!-- 主內容區 -->
     <main id="admin-main" class="flex-1 w-full max-w-5xl mx-auto p-4 pb-16"></main>
 
     <!-- 新增/編輯產品彈窗 -->
@@ -146,7 +144,40 @@
         </div>
     </div>
 
-    <!-- Toast -->
+    <!-- 取消訂單與庫存回補確認彈窗 -->
+    <div id="cancel-confirm-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if (event.target === this) closeCancelConfirmModal()">
+        <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-md p-5 shadow-xl space-y-3.5 fade-in">
+            <div class="flex items-start justify-between gap-2 border-b border-sand pb-2.5">
+                <div>
+                    <h3 class="font-serif font-bold text-base text-ink">確認取消訂單並回補庫存</h3>
+                    <p id="cancel-modal-sub" class="text-[11px] text-muted mt-0.5">單號 -</p>
+                </div>
+                <button onclick="closeCancelConfirmModal()" class="text-muted hover:text-ink px-1">✕</button>
+            </div>
+            <div class="text-xs bg-clay/10 text-clay border border-clay/30 rounded-xl px-3 py-2 leading-relaxed">
+                確認後將更新為「<strong>已取消</strong>」，並同步通知 GAS 自動回補下列品項庫存（內建防重複回補）。
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between text-muted">
+                    <span>訂單金額</span>
+                    <span id="cancel-modal-amount" class="font-bold text-ink">0 đ</span>
+                </div>
+                <div>
+                    <div class="text-muted mb-1">訂單明細</div>
+                    <div id="cancel-modal-detail" class="bg-washi border border-sand rounded-xl p-3 max-h-48 overflow-y-auto whitespace-pre-wrap text-ink leading-relaxed"></div>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="confirmCancelAndUpdate()" class="flex-1 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold hover:brightness-105 active:scale-[0.98] transition">
+                    確認取消並回補
+                </button>
+                <button onclick="closeCancelConfirmModal()" class="px-4 py-2.5 rounded-xl bg-oat border border-sand text-xs font-medium text-ink hover:bg-sand/60 transition">
+                    先不取消
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs px-4 py-2 rounded-full shadow-lg z-50">訊息</div>
 
     <script>
@@ -159,11 +190,29 @@
 
         let currentView = 'grid';
         let activeProdCat = 'all';
+        let recordStatusFilter = 'all';
+        let recordSearch = '';
+        let pendingCancelContext = null;
         let toastTimer = null;
 
-        // 完整 60 項產品（便當 6 ＋ 熟豆 9 ＋ 浸泡式 9 ＋ 濾掛耳 9 ＋ 叫貨 500g 27）
+        const HANDLING_LABELS = {
+            zalo: 'Zalo 確認聯繫',
+            roast_pack: '烘焙排程／包裝',
+            delivery: '宅配配送',
+            pickup: '門市／定點自取',
+            b2b_quote: 'B2B 報價／對帳',
+        };
+
+        const STATUS_META = {
+            pending:   { label: '待處理', step: 1, badge: 'bg-clay/15 text-clay border-clay/30' },
+            confirmed: { label: '已確認', step: 2, badge: 'bg-oat text-ink border-sand' },
+            preparing: { label: '備貨中', step: 3, badge: 'bg-matcha/15 text-matchaDark border-matcha/30' },
+            shipping:  { label: '配送中', step: 3, badge: 'bg-matcha/15 text-matchaDark border-matcha/30' },
+            completed: { label: '已完成', step: 4, badge: 'bg-matcha text-washi border-matcha' },
+            cancelled: { label: '已取消', step: 0, badge: 'bg-sand text-muted border-sand' },
+        };
+
         const defaultProducts = [
-            // --- 便當 (6) ---
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000, qty: 0, stock: 30 },
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 80000, qty: 0, stock: 25 },
             { id: 'b9', cat: 'bento', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 80000, qty: 0, stock: 30 },
@@ -171,7 +220,6 @@
             { id: 'b11', cat: 'bento', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, stock: 30 },
             { id: 'b12', cat: 'bento', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, stock: 20 },
 
-            // --- 精品熟豆 1kg (9) ---
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', price: 201300, qty: 0, stock: 50 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', price: 216200, qty: 0, stock: 50 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', price: 249600, qty: 0, stock: 50 },
@@ -182,7 +230,6 @@
             { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', price: 376100, qty: 0, stock: 50 },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', price: 450800, qty: 0, stock: 20 },
 
-            // --- 浸泡式 10g (9) ---
             { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', price: 11000, qty: 0, stock: 200 },
             { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', price: 11250, qty: 0, stock: 200 },
             { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', price: 12000, qty: 0, stock: 200 },
@@ -193,7 +240,6 @@
             { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', price: 15250, qty: 0, stock: 200 },
             { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', price: 17000, qty: 0, stock: 200 },
 
-            // --- 濾掛耳 12g (9) ---
             { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', price: 8200, qty: 0, stock: 200 },
             { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', price: 8400, qty: 0, stock: 200 },
             { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', price: 8700, qty: 0, stock: 200 },
@@ -204,57 +250,46 @@
             { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 10200, qty: 0, stock: 200 },
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', price: 11200, qty: 0, stock: 200 },
 
-            // --- 叫貨專區 500g：熟豆 (9) ---
-            { id: 'r_bean_1', cat: 'restock', zh: '100% Robusta S16 自然日曬 (500g)', vi: '100% Robusta S16 Natural 500g', price: 93500, qty: 0, stock: 80 },
-            { id: 'r_bean_2', cat: 'restock', zh: '100% Robusta S16 水洗色選 (500g)', vi: '100% Robusta S16 Clean 500g', price: 100000, qty: 0, stock: 80 },
-            { id: 'r_bean_3', cat: 'restock', zh: '100% Robusta S16 蜜處理 (500g)', vi: '100% Robusta S16 Honey 500g', price: 114500, qty: 0, stock: 80 },
-            { id: 'r_bean_4', cat: 'restock', zh: '經典配方 90R : 10A (500g)', vi: 'Cổ điển 90R : 10A 500g', price: 104500, qty: 0, stock: 80 },
-            { id: 'r_bean_5', cat: 'restock', zh: '義式商業 80R : 20A (500g)', vi: 'Espresso 80R : 20A 500g', price: 115000, qty: 0, stock: 80 },
-            { id: 'r_bean_6', cat: 'restock', zh: '均衡配方 70R : 30A (500g)', vi: 'Cân bằng 70R : 30A 500g', price: 126000, qty: 0, stock: 80 },
-            { id: 'r_bean_7', cat: 'restock', zh: '精品商業 50R : 50A (500g)', vi: 'Cao cấp 50R : 50A 500g', price: 147500, qty: 0, stock: 80 },
-            { id: 'r_bean_8', cat: 'restock', zh: '花果香氣 30R : 70A (500g)', vi: 'Thiên Hương Thơm 30R:70A 500g', price: 169500, qty: 0, stock: 80 },
-            { id: 'r_bean_9', cat: 'restock', zh: '100% Arabica S16 大叻水洗 (500g)', vi: '100% Arabica S16 Lâm Đồng 500g', price: 202000, qty: 0, stock: 60 },
+            { id: 'r_rb1', cat: 'restock', zh: '100% Robusta S16 自然日曬 (500g)', vi: '100% Robusta S16 Natural 500g', price: 93500, qty: 0, stock: 80 },
+            { id: 'r_rb2', cat: 'restock', zh: '100% Robusta S16 水洗色選 (500g)', vi: '100% Robusta S16 Clean 500g', price: 100000, qty: 0, stock: 80 },
+            { id: 'r_rb3', cat: 'restock', zh: '100% Robusta S16 蜜處理 (500g)', vi: '100% Robusta S16 Honey 500g', price: 114500, qty: 0, stock: 80 },
+            { id: 'r_rb4', cat: 'restock', zh: '經典配方 90R : 10A (500g)', vi: 'Cổ điển 90R : 10A 500g', price: 104500, qty: 0, stock: 80 },
+            { id: 'r_rb5', cat: 'restock', zh: '義式商業 80R : 20A (500g)', vi: 'Espresso 80R : 20A 500g', price: 115000, qty: 0, stock: 80 },
+            { id: 'r_rb6', cat: 'restock', zh: '均衡配方 70R : 30A (500g)', vi: 'Cân bằng 70R : 30A 500g', price: 126000, qty: 0, stock: 80 },
+            { id: 'r_rb7', cat: 'restock', zh: '精品商業 50R : 50A (500g)', vi: 'Cao cấp 50R : 50A 500g', price: 147500, qty: 0, stock: 80 },
+            { id: 'r_rb8', cat: 'restock', zh: '花果香氣 30R : 70A (500g)', vi: 'Thiên Hương Thơm 30R:70A 500g', price: 169500, qty: 0, stock: 80 },
+            { id: 'r_rb9', cat: 'restock', zh: '100% Arabica S16 大叻水洗 (500g)', vi: '100% Arabica S16 Lâm Đồng 500g', price: 202000, qty: 0, stock: 60 },
 
-            // --- 叫貨專區 500g：浸泡式 (9) ---
-            { id: 'r_steep_1', cat: 'restock', zh: '浸泡 100% Robusta 日曬 (500g)', vi: 'Túi ngâm Robusta Natural 500g', price: 7900, qty: 0, stock: 200 },
-            { id: 'r_steep_2', cat: 'restock', zh: '浸泡 100% Robusta 色選 (500g)', vi: 'Túi ngâm Robusta Clean 500g', price: 7950, qty: 0, stock: 200 },
-            { id: 'r_steep_3', cat: 'restock', zh: '浸泡 100% Robusta 蜜處理 (500g)', vi: 'Túi ngâm Robusta Honey 500g', price: 8100, qty: 0, stock: 200 },
-            { id: 'r_steep_4', cat: 'restock', zh: '浸泡 經典 90R : 10A (500g)', vi: 'Túi ngâm 90R : 10A 500g', price: 8000, qty: 0, stock: 200 },
-            { id: 'r_steep_5', cat: 'restock', zh: '浸泡 義式 80R : 20A (500g)', vi: 'Túi ngâm 80R : 20A 500g', price: 8100, qty: 0, stock: 200 },
-            { id: 'r_steep_6', cat: 'restock', zh: '浸泡 均衡 70R : 30A (500g)', vi: 'Túi ngâm 70R : 30A 500g', price: 8200, qty: 0, stock: 200 },
-            { id: 'r_steep_7', cat: 'restock', zh: '浸泡 精品 50R : 50A (500g)', vi: 'Túi ngâm 50R : 50A 500g', price: 8400, qty: 0, stock: 200 },
-            { id: 'r_steep_8', cat: 'restock', zh: '浸泡 香氣 30R : 70A (500g)', vi: 'Túi ngâm 30R : 70A 500g', price: 8650, qty: 0, stock: 200 },
-            { id: 'r_steep_9', cat: 'restock', zh: '浸泡 100% Arabica 大叻 (500g)', vi: 'Túi ngâm 100% Arabica S16 500g', price: 8950, qty: 0, stock: 200 },
+            { id: 'r_st1', cat: 'restock', zh: '浸泡 100% Robusta 日曬 (500g)', vi: 'Túi ngâm Robusta Natural 500g', price: 7900, qty: 0, stock: 200 },
+            { id: 'r_st2', cat: 'restock', zh: '浸泡 100% Robusta 色選 (500g)', vi: 'Túi ngâm Robusta Clean 500g', price: 7950, qty: 0, stock: 200 },
+            { id: 'r_st3', cat: 'restock', zh: '浸泡 100% Robusta 蜜處理 (500g)', vi: 'Túi ngâm Robusta Honey 500g', price: 8100, qty: 0, stock: 200 },
+            { id: 'r_st4', cat: 'restock', zh: '浸泡 經典 90R : 10A (500g)', vi: 'Túi ngâm 90R : 10A 500g', price: 8000, qty: 0, stock: 200 },
+            { id: 'r_st5', cat: 'restock', zh: '浸泡 義式 80R : 20A (500g)', vi: 'Túi ngâm 80R : 20A 500g', price: 8100, qty: 0, stock: 200 },
+            { id: 'r_st6', cat: 'restock', zh: '浸泡 均衡 70R : 30A (500g)', vi: 'Túi ngâm 70R : 30A 500g', price: 8200, qty: 0, stock: 200 },
+            { id: 'r_st7', cat: 'restock', zh: '浸泡 精品 50R : 50A (500g)', vi: 'Túi ngâm 50R : 50A 500g', price: 8400, qty: 0, stock: 200 },
+            { id: 'r_st8', cat: 'restock', zh: '浸泡 香氣 30R : 70A (500g)', vi: 'Túi ngâm 30R : 70A 500g', price: 8650, qty: 0, stock: 200 },
+            { id: 'r_st9', cat: 'restock', zh: '浸泡 100% Arabica 大叻 (500g)', vi: 'Túi ngâm 100% Arabica S16 500g', price: 8950, qty: 0, stock: 200 },
 
-            // --- 叫貨專區 500g：濾掛耳 (9) ---
-            { id: 'r_drip_1', cat: 'restock', zh: '濾掛 100% Robusta 日曬 (500g)', vi: 'Phin giấy Robusta Natural 500g', price: 9550, qty: 0, stock: 200 },
-            { id: 'r_drip_2', cat: 'restock', zh: '濾掛 100% Robusta 色選 (500g)', vi: 'Phin giấy Robusta Clean 500g', price: 9650, qty: 0, stock: 200 },
-            { id: 'r_drip_3', cat: 'restock', zh: '濾掛 100% Robusta 蜜處理 (500g)', vi: 'Phin giấy Robusta Honey 500g', price: 9800, qty: 0, stock: 200 },
-            { id: 'r_drip_4', cat: 'restock', zh: '濾掛 經典 90R : 10A (500g)', vi: 'Phin giấy 90R : 10A 500g', price: 9700, qty: 0, stock: 200 },
-            { id: 'r_drip_5', cat: 'restock', zh: '濾掛 義式 80R : 20A (500g)', vi: 'Phin giấy 80R : 20A 500g', price: 9800, qty: 0, stock: 200 },
-            { id: 'r_drip_6', cat: 'restock', zh: '濾掛 均衡 70R : 30A (500g)', vi: 'Phin giấy 70R : 30A 500g', price: 9950, qty: 0, stock: 200 },
-            { id: 'r_drip_7', cat: 'restock', zh: '濾掛 精品 50R : 50A (500g)', vi: 'Phin giấy 50R : 50A 500g', price: 10200, qty: 0, stock: 200 },
-            { id: 'r_drip_8', cat: 'restock', zh: '濾掛 香氣 30R : 70A (500g)', vi: 'Phin giấy 30R : 70A 500g', price: 10450, qty: 0, stock: 200 },
-            { id: 'r_drip_9', cat: 'restock', zh: '濾掛 100% Arabica 大叻 (500g)', vi: 'Phin giấy 100% Arabica S16 500g', price: 10850, qty: 0, stock: 200 },
+            { id: 'r_dr1', cat: 'restock', zh: '濾掛 100% Robusta 日曬 (500g)', vi: 'Phin giấy Robusta Natural 500g', price: 9550, qty: 0, stock: 200 },
+            { id: 'r_dr2', cat: 'restock', zh: '濾掛 100% Robusta 色選 (500g)', vi: 'Phin giấy Robusta Clean 500g', price: 9650, qty: 0, stock: 200 },
+            { id: 'r_dr3', cat: 'restock', zh: '濾掛 100% Robusta 蜜處理 (500g)', vi: 'Phin giấy Robusta Honey 500g', price: 9800, qty: 0, stock: 200 },
+            { id: 'r_dr4', cat: 'restock', zh: '濾掛 經典 90R : 10A (500g)', vi: 'Phin giấy 90R : 10A 500g', price: 9700, qty: 0, stock: 200 },
+            { id: 'r_dr5', cat: 'restock', zh: '濾掛 義式 80R : 20A (500g)', vi: 'Phin giấy 80R : 20A 500g', price: 9800, qty: 0, stock: 200 },
+            { id: 'r_dr6', cat: 'restock', zh: '濾掛 均衡 70R : 30A (500g)', vi: 'Phin giấy 70R : 30A 500g', price: 9950, qty: 0, stock: 200 },
+            { id: 'r_dr7', cat: 'restock', zh: '濾掛 精品 50R : 50A (500g)', vi: 'Phin giấy 50R : 50A 500g', price: 10200, qty: 0, stock: 200 },
+            { id: 'r_dr8', cat: 'restock', zh: '濾掛 香氣 30R : 70A (500g)', vi: 'Phin giấy 30R : 70A 500g', price: 10450, qty: 0, stock: 200 },
+            { id: 'r_dr9', cat: 'restock', zh: '濾掛 100% Arabica 大叻 (500g)', vi: 'Phin giấy 100% Arabica S16 500g', price: 10850, qty: 0, stock: 200 },
         ];
 
-        const defaultAccounts = [
-            { username: 'admin', password: '54088', label: '預設叫貨帳號', active: true },
-        ];
+        const defaultAccounts = [{ username: 'admin', password: '54088', label: '預設叫貨帳號', active: true }];
 
         let products = loadJSON(STORAGE_KEYS.products, defaultProducts);
         let restockAccounts = loadJSON(STORAGE_KEYS.accounts, defaultAccounts);
         let records = loadJSON(STORAGE_KEYS.records, []);
 
         function loadJSON(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch {
-                return fallback;
-            }
+            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
         }
-
         function saveLocal() {
             try {
                 localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
@@ -262,9 +297,8 @@
                 localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
             } catch {}
         }
-
         function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
-
+        function escapeAttr(v) { return String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
         function showToast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg;
@@ -272,69 +306,149 @@
             if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
         }
-
         async function postToGAS(payload) {
-            if (!GAS_API_URL) return false;
             try {
-                await fetch(GAS_API_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
+                await fetch(GAS_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
                 return true;
-            } catch {
-                return false;
-            }
+            } catch { return false; }
         }
-
         async function syncAllProductsToGAS() {
             showToast(`正在同步 ${products.length} 項產品至 GAS…`);
             const ok = await postToGAS({ action: 'syncAllProducts', products });
-            showToast(ok ? `已送出 ${products.length} 項產品至 GAS` : '同步失敗，請檢查 GAS 網址');
+            showToast(ok ? `已送出 ${products.length} 項產品至 GAS` : '同步失敗');
         }
-
         async function fetchAllFromGAS() {
             const badge = document.getElementById('sync-status');
             if (badge) badge.textContent = '同步中…';
             try {
                 const res = await fetch(`${GAS_API_URL}?action=list`);
                 const data = await res.json();
-                if (Array.isArray(data.records)) {
-                    records = data.records;
-                    saveLocal();
-                }
-                if (Array.isArray(data.products) && data.products.length > 0) {
-                    products = data.products;
-                    saveLocal();
-                }
-                if (Array.isArray(data.accounts) && data.accounts.length > 0) {
-                    restockAccounts = data.accounts;
-                    saveLocal();
-                }
+                if (Array.isArray(data.records)) records = data.records;
+                if (Array.isArray(data.products) && data.products.length > 0) products = data.products;
+                if (Array.isArray(data.accounts) && data.accounts.length > 0) restockAccounts = data.accounts;
+                saveLocal();
                 if (badge) badge.textContent = '已同步 GAS';
                 showToast('資料已從 Google Sheets 更新');
             } catch {
-                if (badge) badge.textContent = '離線（使用本機資料）';
-                showToast('無法連線 GAS，目前顯示本機資料');
+                if (badge) badge.textContent = '離線（本機資料）';
+                showToast('無法連線 GAS，顯示本機資料');
             }
             render();
         }
-
         function goView(view) {
             currentView = view;
+            recordStatusFilter = 'all';
+            recordSearch = '';
             document.getElementById('back-home-btn').classList.toggle('hidden', view === 'grid');
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
         function byType(type) { return records.filter(r => r.type === type); }
+        function isRestockedFlag(r) {
+            if (!r) return false;
+            if (r.restocked === true || r.restocked === 1) return true;
+            const v = String(r.restocked || '').trim().toLowerCase();
+            return v === 'true' || v === '1' || v === 'yes';
+        }
+        function renderRestockBadge(r) {
+            const type = String(r.type || '').toLowerCase();
+            const isOrderLike = type === 'order' || type === 'restock' || Array.isArray(r.items);
+            if (!isOrderLike) return '';
+            if (isRestockedFlag(r)) {
+                const at = r.restockedAt ? ` · ${escapeAttr(r.restockedAt)}` : '';
+                return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-matcha/15 text-matchaDark border border-matcha/30">已回補庫存${at}</span>`;
+            }
+            if (String(r.status || '').toLowerCase() === 'cancelled') {
+                return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-clay/15 text-clay border border-clay/30">尚未回補（儲存後自動回補）</span>`;
+            }
+            return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-oat text-muted border border-sand">未回補</span>`;
+        }
+        function onRecordStatusChange(recId, nextStatus, isOrderLike, alreadyRestocked) {
+            const box = document.getElementById(`cancel-alert-${recId}`);
+            if (!box) return;
+            if (nextStatus === 'cancelled') {
+                box.classList.remove('hidden');
+                box.textContent = !isOrderLike
+                    ? '提醒：此紀錄非訂單／叫貨類型，取消後不會自動回補庫存。'
+                    : (alreadyRestocked
+                        ? '提醒：此單已標記為「已回補庫存」，GAS 端會自動防重，不會再次回補。'
+                        : '提醒：儲存為「已取消」後，GAS 將自動回補對應產品庫存（並防重複回補）。');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+        function openCancelConfirmModal(record, payload) {
+            pendingCancelContext = payload;
+            document.getElementById('cancel-modal-sub').textContent = `單號 ${payload.id}${record.customer ? ` · ${record.customer}` : ''}${record.phone ? ` (${record.phone})` : ''}`;
+            document.getElementById('cancel-modal-amount').textContent = Number(record.amount || 0) > 0 ? `${fmt(record.amount)} đ` : '無金額紀錄';
+            document.getElementById('cancel-modal-detail').textContent = record.detail || record.summary || '（無明細內容）';
+            document.getElementById('cancel-confirm-modal').classList.remove('hidden');
+        }
+        function closeCancelConfirmModal() {
+            if (pendingCancelContext) {
+                const { id, prevStatus, isOrderLike, alreadyRestocked } = pendingCancelContext;
+                const statusEl = document.getElementById(`status-${id}`);
+                if (statusEl) {
+                    statusEl.value = prevStatus;
+                    onRecordStatusChange(id, prevStatus, isOrderLike, alreadyRestocked);
+                }
+                showToast('已取消變更，庫存未回補');
+            }
+            pendingCancelContext = null;
+            document.getElementById('cancel-confirm-modal').classList.add('hidden');
+        }
+        function confirmCancelAndUpdate() {
+            if (!pendingCancelContext) return;
+            const ctx = pendingCancelContext;
+            pendingCancelContext = null;
+            document.getElementById('cancel-confirm-modal').classList.add('hidden');
+            commitRecordUpdate(ctx.id, 'cancelled', ctx.nextHandlingMethod, ctx.nextNote, true);
+        }
+        function commitRecordUpdate(id, nextStatus, nextHandlingMethod, nextNote, markRestocked) {
+            const idx = records.findIndex(r => String(r.id || '') === String(id));
+            if (idx < 0) return;
+            const prev = records[idx];
+            const nowIso = new Date().toISOString();
+            records[idx] = {
+                ...prev,
+                handlingMethod: nextHandlingMethod,
+                status: nextStatus,
+                note: nextNote,
+                restocked: markRestocked ? true : isRestockedFlag(prev),
+                restockedAt: markRestocked ? nowIso : (prev.restockedAt || ''),
+                updatedAt: nowIso,
+            };
+            saveLocal();
+            postToGAS({ action: 'updateRecord', record: records[idx] });
+            showToast(markRestocked ? `已確認取消單號 ${id}，並送出庫存回補` : `已更新單號 ${id} 的處理方式與進度`);
+            render();
+        }
+        function updateRecordProgress(id) {
+            const idx = records.findIndex(r => String(r.id || '') === String(id));
+            if (idx < 0) return;
+            const prev = records[idx];
+            const prevStatus = String(prev.status || 'pending').toLowerCase();
+            const methodEl = document.getElementById(`method-${id}`);
+            const statusEl = document.getElementById(`status-${id}`);
+            const noteEl = document.getElementById(`note-${id}`);
+            const nextStatus = statusEl ? statusEl.value : prevStatus;
+            const nextHandlingMethod = methodEl ? methodEl.value : (prev.handlingMethod || 'zalo');
+            const nextNote = noteEl ? noteEl.value.trim() : (prev.note || '');
+            const recType = String(prev.type || '').toLowerCase();
+            const isOrderLike = recType === 'order' || recType === 'restock' || Array.isArray(prev.items);
+            const alreadyRestocked = isRestockedFlag(prev);
+            const shouldConfirmCancel = nextStatus === 'cancelled' && prevStatus !== 'cancelled' && isOrderLike && !alreadyRestocked;
+            if (shouldConfirmCancel) {
+                openCancelConfirmModal(prev, { id, prevStatus, isOrderLike, alreadyRestocked, nextHandlingMethod, nextNote });
+                return;
+            }
+            commitRecordUpdate(id, nextStatus, nextHandlingMethod, nextNote, false);
+        }
 
         function render() {
             const main = document.getElementById('admin-main');
             const title = document.getElementById('page-title');
             const sub = document.getElementById('page-sub');
-
             if (currentView === 'grid') {
                 title.textContent = '後台營運中心';
                 sub.textContent = 'Viebucks & Phoenix · 點選宮格查看與管理';
@@ -350,10 +464,10 @@
             } else {
                 const map = {
                     order: ['便當與咖啡訂單', '所有零售合併結帳單'],
+                    restock: ['叫貨專區訂單', '統一 500g 叫貨紀錄'],
+                    b2b: ['B2B 批發詢價', 'OEM / ODM 與企業客戶'],
                     trade: ['貿易諮詢', '進出口詢價紀錄'],
                     outsource: ['發包諮詢', '外包專案案件'],
-                    b2b: ['B2B 批發詢價', 'OEM / ODM 與企業客戶'],
-                    restock: ['叫貨專區訂單', '統一 500g 叫貨紀錄'],
                 };
                 title.textContent = map[currentView][0];
                 sub.textContent = map[currentView][1];
@@ -363,131 +477,115 @@
 
         function renderGrid() {
             const orders = byType('order');
-            const orderSum = orders.reduce((s, r) => s + Number(r.amount || 0), 0);
             const restocks = byType('restock');
-            const restockSum = restocks.reduce((s, r) => s + Number(r.amount || 0), 0);
             const lowStockCount = products.filter(p => Number(p.stock) <= 10).length;
-
             const tiles = [
-                { id: 'order', icon: '🧾', title: '零售訂單', count: `${orders.length} 筆`, meta: `合計 ${fmt(orderSum)} đ`, accent: 'border-sand' },
-                { id: 'restock', icon: '📦', title: '叫貨專區單', count: `${restocks.length} 筆`, meta: `合計 ${fmt(restockSum)} đ`, accent: 'border-clay/40' },
+                { id: 'order', icon: '🧾', title: '零售訂單', count: `${orders.length} 筆`, meta: `合計 ${fmt(orders.reduce((s, r) => s + Number(r.amount || 0), 0))} đ`, accent: 'border-sand' },
+                { id: 'restock', icon: '📦', title: '叫貨專區單', count: `${restocks.length} 筆`, meta: `合計 ${fmt(restocks.reduce((s, r) => s + Number(r.amount || 0), 0))} đ`, accent: 'border-clay/40' },
                 { id: 'products', icon: '☕', title: '產品與庫存管理', count: `${products.length} 項`, meta: lowStockCount > 0 ? `低庫存 ${lowStockCount} 項` : '庫存充足', accent: 'border-matcha/50' },
                 { id: 'accounts', icon: '🔑', title: '叫貨帳號與密碼', count: `${restockAccounts.length} 組`, meta: `啟用 ${restockAccounts.filter(a => a.active).length} 組`, accent: 'border-matcha/50' },
                 { id: 'b2b', icon: '🏢', title: 'B2B 批發詢價', count: `${byType('b2b').length} 筆`, meta: 'OEM / ODM 需求', accent: 'border-sand' },
                 { id: 'trade', icon: '🌐', title: '貿易諮詢', count: `${byType('trade').length} 筆`, meta: '進出口與通關', accent: 'border-sand' },
                 { id: 'outsource', icon: '🤝', title: '發包諮詢', count: `${byType('outsource').length} 筆`, meta: '專案外包紀錄', accent: 'border-sand' },
             ];
-
-            return `
-                <div class="fade-in grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                    ${tiles.map(tile => `
-                        <button onclick="goView('${tile.id}')" class="bg-[#fffdf9] border ${tile.accent} rounded-2xl p-4 sm:p-5 text-left hover:border-matcha hover:shadow-sm active:scale-[0.98] transition flex flex-col justify-between min-h-[138px]">
-                            <div class="flex items-center justify-between w-full">
-                                <span class="text-2xl">${tile.icon}</span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-oat border border-sand text-matchaDark">${tile.count}</span>
-                            </div>
-                            <div class="mt-4">
-                                <div class="font-serif font-bold text-sm sm:text-base text-ink">${tile.title}</div>
-                                <div class="text-[11px] text-muted mt-1">${tile.meta}</div>
-                            </div>
-                        </button>
-                    `).join('')}
-                </div>
-            `;
+            return `<div class="fade-in grid grid-cols-2 sm:grid-cols-3 gap-3.5">${tiles.map(t => `
+                <button onclick="goView('${t.id}')" class="bg-[#fffdf9] border ${t.accent} rounded-2xl p-4 sm:p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[138px]">
+                    <div class="flex items-center justify-between w-full"><span class="text-2xl">${t.icon}</span><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-oat border border-sand text-matchaDark">${t.count}</span></div>
+                    <div class="mt-4"><div class="font-serif font-bold text-sm sm:text-base">${t.title}</div><div class="text-[11px] text-muted mt-1">${t.meta}</div></div>
+                </button>`).join('')}</div>`;
         }
 
         function renderRecordList(type) {
-            const list = byType(type);
-            if (list.length === 0) {
-                return `<div class="fade-in bg-[#fffdf9] border border-sand rounded-2xl p-10 text-center text-sm text-muted">目前尚無資料紀錄</div>`;
-            }
+            const baseList = byType(type);
+            const filtered = baseList.filter(r => {
+                const st = r.status || 'pending';
+                const matchStatus = recordStatusFilter === 'all' || st === recordStatusFilter;
+                const q = recordSearch.trim().toLowerCase();
+                const matchText = !q || [r.id, r.customer, r.phone, r.address, r.detail, r.summary, r.note].some(v => String(v || '').toLowerCase().includes(q));
+                return matchStatus && matchText;
+            });
+            const filters = [
+                { id: 'all', label: `全部 (${baseList.length})` },
+                { id: 'pending', label: '待處理' }, { id: 'confirmed', label: '已確認' },
+                { id: 'preparing', label: '備貨中' }, { id: 'shipping', label: '配送中' },
+                { id: 'completed', label: '已完成' }, { id: 'cancelled', label: '已取消' },
+            ];
             return `
-                <div class="fade-in space-y-3">
-                    ${list.map(r => `
-                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-serif font-bold text-sm">${r.id || '-'} · ${r.customer || '未填'}</span>
-                                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-oat text-matchaDark border border-sand">${r.status || 'pending'}</span>
-                            </div>
-                            <div class="text-xs text-muted">${r.phone || ''} ${r.address ? `｜${r.address}` : ''}</div>
-                            <div class="text-xs text-ink bg-washi border border-sand rounded-xl p-2.5 whitespace-pre-wrap">${r.detail || r.summary || ''}</div>
-                            <div class="flex items-center justify-between text-xs pt-1">
-                                <span class="text-muted">${r.createdAt || ''}</span>
-                                ${Number(r.amount || 0) > 0 ? `<span class="font-bold text-matchaDark">${fmt(r.amount)} đ</span>` : ''}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
+                <div class="fade-in space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${filters.map(f => `<button onclick="recordStatusFilter='${f.id}'; render()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border ${recordStatusFilter === f.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">${f.label}</button>`).join('')}</div>
+                        <input type="search" value="${escapeAttr(recordSearch)}" oninput="recordSearch=this.value; render()" placeholder="搜尋單號 / 客戶 / 電話…" class="w-full sm:w-60 bg-[#fffdf9] border border-sand rounded-xl px-3 py-1.5 text-xs">
+                    </div>
+                    ${filtered.length === 0 ? `<div class="bg-[#fffdf9] border border-sand rounded-2xl p-10 text-center text-sm text-muted">目前沒有符合條件的紀錄</div>` : `<div class="space-y-3">${filtered.map(renderRecordCard).join('')}</div>`}
+                </div>`;
+        }
+
+        function renderRecordCard(r) {
+            const stKey = STATUS_META[r.status] ? r.status : 'pending';
+            const st = STATUS_META[stKey];
+            const methodKey = r.handlingMethod || (r.type === 'b2b' ? 'b2b_quote' : 'zalo');
+            const progressPct = stKey === 'cancelled' ? 0 : (st.step / 4) * 100;
+            const recId = String(r.id || '');
+            const recType = String(r.type || '').toLowerCase();
+            const isOrderLike = recType === 'order' || recType === 'restock' || Array.isArray(r.items);
+            const alreadyRestocked = isRestockedFlag(r);
+            const alertText = !isOrderLike ? '提醒：此紀錄非訂單／叫貨類型，取消後不會自動回補庫存。' : (alreadyRestocked ? '提醒：此單已標記為「已回補庫存」，GAS 端會自動防重，不會再次回補。' : '提醒：儲存為「已取消」後，GAS 將自動回補對應產品庫存（並防重複回補）。');
+
+            return `
+                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div><span class="font-serif font-bold text-sm">${escapeAttr(recId || '-')} · ${escapeAttr(r.customer || '未填')}</span><span class="text-xs text-muted ml-2">${escapeAttr(r.phone || '')}</span></div>
+                        <div class="flex flex-wrap items-center gap-1.5">${renderRestockBadge(r)}<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st.badge}">${st.label}</span></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-muted"><span>處理進度</span><span>${stKey === 'cancelled' ? '已取消' : `階段 ${st.step} / 4 · ${st.label}`}</span></div>
+                        <div class="h-1.5 w-full bg-oat rounded-full overflow-hidden"><div class="h-full ${stKey === 'cancelled' ? 'bg-muted' : 'bg-matcha'}" style="width:${progressPct}%"></div></div>
+                    </div>
+                    ${r.address ? `<div class="text-xs text-muted">地址：${escapeAttr(r.address)}</div>` : ''}
+                    <div class="text-xs text-ink bg-washi border border-sand rounded-xl p-2.5 whitespace-pre-wrap">${escapeAttr(r.detail || r.summary || '')}</div>
+                    <div id="cancel-alert-${escapeAttr(recId)}" class="${stKey === 'cancelled' ? '' : 'hidden'} text-xs bg-clay/10 text-clay border border-clay/30 rounded-xl px-3 py-2 font-medium">${escapeAttr(alertText)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
+                        <div><label class="block text-[11px] text-muted mb-1">處理方式</label><select id="method-${escapeAttr(recId)}" class="w-full bg-washi border border-sand rounded-xl px-2.5 py-2">${Object.entries(HANDLING_LABELS).map(([k, l]) => `<option value="${k}" ${methodKey === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                        <div><label class="block text-[11px] text-muted mb-1">進度狀態</label><select id="status-${escapeAttr(recId)}" onchange="onRecordStatusChange('${escapeAttr(recId)}', this.value, ${isOrderLike}, ${alreadyRestocked})" class="w-full bg-washi border border-sand rounded-xl px-2.5 py-2">${Object.entries(STATUS_META).map(([k, m]) => `<option value="${k}" ${stKey === k ? 'selected' : ''}>${m.label}</option>`).join('')}</select></div>
+                        <div><label class="block text-[11px] text-muted mb-1">處理備註／單號</label><input id="note-${escapeAttr(recId)}" type="text" value="${escapeAttr(r.note || '')}" class="w-full bg-washi border border-sand rounded-xl px-2.5 py-2"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+                        <div class="text-muted"><span>${escapeAttr(r.createdAt || '')}</span>${Number(r.amount || 0) > 0 ? `<span class="font-bold text-matchaDark ml-2">${fmt(r.amount)} đ</span>` : ''}</div>
+                        <button onclick="updateRecordProgress('${escapeAttr(recId)}')" class="px-3.5 py-1.5 rounded-xl bg-matcha text-washi font-bold hover:bg-matchaDark">儲存進度</button>
+                    </div>
+                </div>`;
         }
 
         function renderProducts() {
             const cats = [
-                { id: 'all', label: '全部' },
-                { id: 'bento', label: '便當' },
-                { id: 'bean', label: '熟豆 1kg' },
-                { id: 'steep', label: '浸泡式' },
-                { id: 'drip', label: '濾掛耳' },
-                { id: 'restock', label: '叫貨 500g' },
+                { id: 'all', label: '全部' }, { id: 'bento', label: '便當' }, { id: 'bean', label: '熟豆 1kg' },
+                { id: 'steep', label: '浸泡式' }, { id: 'drip', label: '濾掛耳' }, { id: 'restock', label: '叫貨 500g' },
             ];
             const filtered = activeProdCat === 'all' ? products : products.filter(p => p.cat === activeProdCat);
-
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
-                            ${cats.map(c => `
-                                <button onclick="activeProdCat='${c.id}'; render()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeProdCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">${c.label}</button>
-                            `).join('')}
-                        </div>
+                        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${cats.map(c => `<button onclick="activeProdCat='${c.id}'; render()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border ${activeProdCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-[#fffdf9] text-muted border-sand'}">${c.label}</button>`).join('')}</div>
                         <div class="flex items-center gap-2">
-                            <button onclick="syncAllProductsToGAS()" class="px-3.5 py-2 rounded-xl bg-matcha text-washi text-xs font-bold shadow-sm hover:bg-matchaDark transition">
-                                推送全部至 GAS
-                            </button>
-                            <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold shadow-sm hover:brightness-105 transition">
-                                ＋ 新增產品
-                            </button>
+                            <button onclick="syncAllProductsToGAS()" class="px-3.5 py-2 rounded-xl bg-matcha text-washi text-xs font-bold">推送全部至 GAS</button>
+                            <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold">＋ 新增產品</button>
                         </div>
                     </div>
-
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl overflow-x-auto">
                         <table class="w-full text-left text-xs min-w-[600px]">
-                            <thead class="bg-oat border-b border-sand text-muted">
+                            <thead class="bg-oat border-b border-sand text-muted"><tr><th class="p-3">產品名稱</th><th class="p-3">分類</th><th class="p-3 text-right">單價 (đ)</th><th class="p-3 text-center">數量</th><th class="p-3 text-center">庫存</th><th class="p-3 text-right">操作</th></tr></thead>
+                            <tbody class="divide-y divide-sand/70">${filtered.map(p => `
                                 <tr>
-                                    <th class="p-3">產品名稱</th>
-                                    <th class="p-3">分類</th>
-                                    <th class="p-3 text-right">單價 (đ)</th>
-                                    <th class="p-3 text-center">數量</th>
-                                    <th class="p-3 text-center">庫存</th>
-                                    <th class="p-3 text-right">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-sand/70">
-                                ${filtered.map(p => `
-                                    <tr class="hover:bg-washi/60">
-                                        <td class="p-3">
-                                            <div class="font-bold text-ink">${p.zh}</div>
-                                            <div class="text-[11px] text-muted">${p.vi || ''}</div>
-                                        </td>
-                                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-oat border border-sand text-[10px]">${p.cat}</span></td>
-                                        <td class="p-3 text-right font-medium">${fmt(p.price)}</td>
-                                        <td class="p-3 text-center">
-                                            <input type="number" min="0" value="${p.qty ?? 0}" onchange="inlineUpdateProduct('${p.id}', 'qty', this.value)" class="w-16 text-center bg-washi border border-sand rounded-lg py-1 font-bold">
-                                        </td>
-                                        <td class="p-3 text-center">
-                                            <input type="number" min="0" value="${p.stock ?? 0}" onchange="inlineUpdateProduct('${p.id}', 'stock', this.value)" class="w-16 text-center bg-washi border ${Number(p.stock) <= 10 ? 'border-clay text-clay' : 'border-sand'} rounded-lg py-1 font-bold">
-                                        </td>
-                                        <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                                            <button onclick="openProductModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-oat border border-sand hover:bg-sand/60">編輯</button>
-                                            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-clay/10 text-clay border border-clay/30 hover:bg-clay/20">刪除</button>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
+                                    <td class="p-3"><div class="font-bold">${p.zh}</div><div class="text-[11px] text-muted">${p.vi || ''}</div></td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-oat border border-sand text-[10px]">${p.cat}</span></td>
+                                    <td class="p-3 text-right font-medium">${fmt(p.price)}</td>
+                                    <td class="p-3 text-center"><input type="number" min="0" value="${p.qty ?? 0}" onchange="inlineUpdateProduct('${p.id}','qty',this.value)" class="w-16 text-center bg-washi border border-sand rounded-lg py-1 font-bold"></td>
+                                    <td class="p-3 text-center"><input type="number" min="0" value="${p.stock ?? 0}" onchange="inlineUpdateProduct('${p.id}','stock',this.value)" class="w-16 text-center bg-washi border ${Number(p.stock)<=10?'border-clay text-clay':'border-sand'} rounded-lg py-1 font-bold"></td>
+                                    <td class="p-3 text-right space-x-1.5 whitespace-nowrap"><button onclick="openProductModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-oat border border-sand">編輯</button><button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-clay/10 text-clay border border-clay/30">刪除</button></td>
+                                </tr>`).join('')}</tbody>
                         </table>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
         function inlineUpdateProduct(id, field, val) {
@@ -496,10 +594,9 @@
             target[field] = Math.max(0, parseInt(val, 10) || 0);
             saveLocal();
             postToGAS({ action: 'upsertProduct', product: target });
-            showToast(`已更新「${target.zh}」${field === 'qty' ? '數量' : '庫存'}`);
+            showToast(`已更新「${target.zh}」`);
             render();
         }
-
         function openProductModal(id = '') {
             const modal = document.getElementById('product-modal');
             const title = document.getElementById('product-modal-title');
@@ -526,17 +623,12 @@
             }
             modal.classList.remove('hidden');
         }
-
         function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
-
         function saveProduct() {
             const id = document.getElementById('prod-id').value.trim();
             const zh = document.getElementById('prod-zh').value.trim();
             const price = parseInt(document.getElementById('prod-price').value, 10);
-            if (!zh || isNaN(price) || price < 0) {
-                showToast('請填寫中文名稱與正確單價');
-                return;
-            }
+            if (!zh || isNaN(price) || price < 0) return showToast('請填寫名稱與單價');
             const item = {
                 id: id || `p_${Date.now()}`,
                 cat: document.getElementById('prod-cat').value,
@@ -547,16 +639,13 @@
                 stock: Math.max(0, parseInt(document.getElementById('prod-stock').value, 10) || 0),
             };
             const idx = products.findIndex(p => p.id === item.id);
-            if (idx >= 0) products[idx] = item;
-            else products.unshift(item);
-
+            if (idx >= 0) products[idx] = item; else products.unshift(item);
             saveLocal();
             postToGAS({ action: 'upsertProduct', product: item });
             closeProductModal();
-            showToast(idx >= 0 ? '產品已更新' : '已新增產品');
+            showToast('產品已儲存');
             render();
         }
-
         function deleteProduct(id) {
             products = products.filter(p => p.id !== id);
             saveLocal();
@@ -564,43 +653,21 @@
             showToast('已刪除產品');
             render();
         }
-
         function renderAccounts() {
             return `
                 <div class="fade-in space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="text-xs text-muted">設定可登入前台「叫貨專區」的帳號與密碼</div>
-                        <button onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold shadow-sm hover:brightness-105 transition">
-                            ＋ 新增帳號
-                        </button>
+                        <button onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold">＋ 新增帳號</button>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        ${restockAccounts.map((acc, idx) => `
-                            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <div class="font-serif font-bold text-sm text-ink">${acc.username}</div>
-                                        <div class="text-[11px] text-muted">${acc.label || '未設定備註'}</div>
-                                    </div>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${acc.active ? 'bg-matcha/15 text-matchaDark' : 'bg-sand text-muted'}">
-                                        ${acc.active ? '啟用中' : '已停用'}
-                                    </span>
-                                </div>
-                                <div class="text-xs bg-washi border border-sand rounded-xl px-3 py-2 flex items-center justify-between">
-                                    <span class="text-muted">密碼</span>
-                                    <span class="font-mono font-bold tracking-wider">${acc.password}</span>
-                                </div>
-                                <div class="flex gap-2 pt-1 text-xs">
-                                    <button onclick="openAccountModal(${idx})" class="flex-1 py-1.5 rounded-lg bg-oat border border-sand hover:bg-sand/60">編輯</button>
-                                    <button onclick="deleteAccount(${idx})" class="px-3 py-1.5 rounded-lg bg-clay/10 text-clay border border-clay/30 hover:bg-clay/20">刪除</button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${restockAccounts.map((acc, idx) => `
+                        <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between"><div><div class="font-serif font-bold text-sm">${acc.username}</div><div class="text-[11px] text-muted">${acc.label || '未設定備註'}</div></div><span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${acc.active ? 'bg-matcha/15 text-matchaDark' : 'bg-sand text-muted'}">${acc.active ? '啟用中' : '已停用'}</span></div>
+                            <div class="text-xs bg-washi border border-sand rounded-xl px-3 py-2 flex justify-between"><span class="text-muted">密碼</span><span class="font-mono font-bold">${acc.password}</span></div>
+                            <div class="flex gap-2 text-xs"><button onclick="openAccountModal(${idx})" class="flex-1 py-1.5 rounded-lg bg-oat border border-sand">編輯</button><button onclick="deleteAccount(${idx})" class="px-3 py-1.5 rounded-lg bg-clay/10 text-clay border border-clay/30">刪除</button></div>
+                        </div>`).join('')}</div>
+                </div>`;
         }
-
         function openAccountModal(idx = -1) {
             const modal = document.getElementById('account-modal');
             const title = document.getElementById('acc-modal-title');
@@ -622,33 +689,20 @@
             }
             modal.classList.remove('hidden');
         }
-
         function closeAccountModal() { document.getElementById('account-modal').classList.add('hidden'); }
-
         function saveAccount() {
             const idx = parseInt(document.getElementById('acc-index').value, 10);
             const username = document.getElementById('acc-user').value.trim();
             const password = document.getElementById('acc-pass').value.trim();
-            if (!username || !password) {
-                showToast('請填寫帳號與密碼');
-                return;
-            }
-            const acc = {
-                username,
-                password,
-                label: document.getElementById('acc-label').value.trim(),
-                active: document.getElementById('acc-active').checked,
-            };
-            if (idx >= 0) restockAccounts[idx] = acc;
-            else restockAccounts.push(acc);
-
+            if (!username || !password) return showToast('請填寫帳號與密碼');
+            const acc = { username, password, label: document.getElementById('acc-label').value.trim(), active: document.getElementById('acc-active').checked };
+            if (idx >= 0) restockAccounts[idx] = acc; else restockAccounts.push(acc);
             saveLocal();
             postToGAS({ action: 'saveRestockAccounts', accounts: restockAccounts });
             closeAccountModal();
             showToast('帳號密碼已儲存');
             render();
         }
-
         function deleteAccount(idx) {
             restockAccounts.splice(idx, 1);
             saveLocal();
