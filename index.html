@@ -4,8 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>個人營運系統 | 便當・咖啡・貿易・發包・B2B・叫貨</title>
+
+    <!-- PWA Meta Tags & Manifest -->
+    <meta name="theme-color" content="#3f3a34">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Viebucks Ops">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Google Fonts: Noto Serif TC & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +62,11 @@
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+        }
+        #brew-qr-canvas-wrap canvas,
+        #brew-qr-canvas-wrap img {
+            display: block;
+            margin: 0 auto;
         }
     </style>
 </head>
@@ -164,116 +181,120 @@
         // 統一購物車訂購人資料
         let cartCustomer = { name: '', phone: '', address: '' };
 
-        // --- 咖啡沖泡說明與計時器狀態 ---
-        let activeBrewMethod = 'v60';
-        let brewTimerSec = 150;
+        // --- 咖啡沖泡說明、計時器與 QR Code 狀態 ---
+        let activeBrewMethod = 'robusta';
+        let brewTimerSec = 300;
         let brewTimerRunning = false;
         let brewTimerInterval = null;
+        let qrTargetUrl = 'https://rick0960590177.github.io/sales/';
+        let qrCenterBadge = 'V';
+        let qrColorDark = '#3f3a34';
+
+        const qrPresets = [
+            { label: 'Sales 首頁', url: 'https://rick0960590177.github.io/sales/', badge: 'V' },
+            { label: 'Arabica S16', url: 'https://rick0960590177.github.io/sales/arabica_s16.html', badge: 'A' },
+            { label: 'S16 配方比例', url: 'https://rick0960590177.github.io/sales/s16_blend_ratios.html', badge: 'S' },
+        ];
 
         const brewGuides = [
             {
-                id: 'v60',
+                id: 'robusta',
+                icon: '🇻🇳',
+                zh: 'Robusta S16 配方',
+                vi: 'Robusta S16 (Phin)',
+                badge: '日曬 / 色選 / 蜜處理',
+                ratio: '1 : 4.5（20g 粉 : 90ml 水）',
+                temp: '89°C - 92°C',
+                grind: '中研磨（防過萃焦苦）',
+                durationSec: 300,
+                bloomSec: 30,
+                flavor: '黑巧克力、烤榛果、厚實醇感；水洗/蜜處理帶微甘焦糖尾韻。',
+                steps: [
+                    '壺底放濾網，倒入 20g Robusta S16 咖啡粉，輕晃平整後放上壓片輕壓（勿死壓）。',
+                    '注入約 20ml 熱水悶蒸 30 秒，讓粉層充分浸潤並排氣。',
+                    '續注 70ml 熱水並蓋上壺蓋，控制滴速約每秒 1 滴，總萃取約 4:30 - 5:30。',
+                    '熱飲或加入煉乳／冰塊製成越式冰咖啡（Cà phê sữa đá）皆適宜。'
+                ],
+                care: '每次沖完拆下壓片刷淨孔洞並晾乾；鋁製或白鐵 Phin 壺請避開強酸鹼清潔劑。'
+            },
+            {
+                id: 'arabica_blend',
                 icon: '🫗',
-                zh: '手沖 V60',
-                vi: 'Pour-over V60',
+                zh: 'Arabica & S16 混豆',
+                vi: 'Arabica & Blend S16',
+                badge: '90R:10A ~ 100%A 大叻',
                 ratio: '1 : 15（15g 粉 : 225g 水）',
-                temp: '88°C - 93°C',
+                temp: '90°C - 93°C',
                 grind: '中細研磨（略粗於砂糖）',
                 durationSec: 150,
                 bloomSec: 30,
+                flavor: '50R:50A 至 30R:70A 兼具堅果甜感與花果酸香；100% Arabica 大叻清亮回甘。',
                 steps: [
-                    '濾紙先以熱水潤濕並溫杯，倒掉潤紙水以去除紙味與提升粉床溫度。',
-                    '倒入 15g 咖啡粉並輕拍整平；0:00 注入約 30-40g 熱水悶蒸 30 秒，讓氣體排出。',
-                    '0:30 起以同心圓緩慢注水至 150g，避免直接沖刷濾紙邊緣。',
-                    '1:15-1:45 完成第二段注水至 225g，總萃取時間控制在 2:15-2:45 內移開濾杯。'
+                    '濾紙先以熱水潤濕並溫杯，倒掉潤紙水。',
+                    '倒入 15g 粉拍平；0:00 注入 35g 熱水悶蒸 30 秒。',
+                    '0:30 起以小水流同心圓注水至 140g，避開濾紙邊緣。',
+                    '1:15 注入第二段至 225g，於 2:15 - 2:45 移開濾杯完成。'
                 ],
-                care: '每次使用後倒除濾紙並以清水沖洗濾杯；玻璃或陶瓷杯可定期用小蘇打水浸泡去漬，避免金屬刷刮傷塗層。'
-            },
-            {
-                id: 'drip',
-                icon: '挂',
-                zh: '濾掛耳 12g',
-                vi: 'Phin giấy 12g',
-                ratio: '1 : 13（12g 粉 : 150-160ml 水）',
-                temp: '90°C - 93°C',
-                grind: '出廠已調校中細度',
-                durationSec: 120,
-                bloomSec: 25,
-                steps: [
-                    '撕開包裝並將雙耳確實掛穩於杯緣，確保濾袋底部懸空不浸泡在咖啡液中。',
-                    '先注入約 25-30ml 熱水悶蒸 25 秒，待粉層膨脹後再續注。',
-                    '分 2-3 次緩慢注水至 150-160ml，水位勿超過袋口以免溢出。',
-                    '液面滴完即可取下濾掛袋，建議攪拌均勻後飲用。'
-                ],
-                care: '搭配口徑 6-9cm 的馬克杯最穩固；若杯口太寬，可改用小型濾杯架承托。'
+                care: '淺中焙 100% Arabica 可用 92-93°C 提香；深焙或 80R:20A / 90R:10A 建議降至 88-90°C 降低苦澀。'
             },
             {
                 id: 'steep',
                 icon: '🫖',
-                zh: '浸泡式 10g',
+                zh: '浸泡式 10g 包',
                 vi: 'Túi lọc ngâm 10g',
-                ratio: '1 : 18（10g 粉 : 180ml 水）',
-                temp: '90°C - 95°C',
+                badge: '熱泡 / 冷萃兩用',
+                ratio: '熱 1 : 18（180ml）/ 冷 1 : 20',
+                temp: '熱 90°C - 94°C / 冷藏 4°C',
                 grind: '出廠中粗研磨',
                 durationSec: 240,
                 bloomSec: 0,
+                flavor: '口感圓潤乾淨、雜味極低，最適合辦公室與隨行保溫杯。',
                 steps: [
-                    '將 10g 浸泡式咖啡包放入杯中，注入 180ml 熱水並輕晃使粉包完全浸潤。',
-                    '加蓋保溫浸泡 3.5-4 分鐘（想喝濃郁可至 5 分鐘）。',
-                    '取出咖啡包前可輕壓 1-2 次調整醇厚度，勿過度擠壓以免雜味。'
+                    '【熱泡】將 10g 咖啡包放入杯中，注入 180ml 熱水並輕晃使其完全浸濕。',
+                    '加蓋保溫浸泡 3.5 - 4 分鐘（偏愛濃郁口感可延長至 5 分鐘）。',
+                    '取出前輕壓 1-2 次調整厚度，切勿用力擠壓避免釋出澀味。',
+                    '【冷萃替代】投入 200ml 常溫水後冷藏 12 小時即可直接飲用。'
                 ],
-                care: '適合辦公室與旅途使用；選用耐熱玻璃或陶瓷杯可減少熱流失，使用後以中性洗劑清洗即可。'
+                care: '搭配耐熱玻璃或陶瓷杯可減少熱流失；保溫杯使用後建議盡快以溫水與中性洗劑清潔。'
             },
             {
-                id: 'phin',
-                icon: '🇻🇳',
-                zh: '越南 Phin 壺',
-                vi: 'Phin cà phê Việt',
-                ratio: '1 : 4-5（20-25g 粉 : 80-100ml 水）',
-                temp: '92°C - 96°C',
-                grind: '中細至中研磨（Robusta/配方適用）',
-                durationSec: 300,
-                bloomSec: 30,
+                id: 'drip',
+                icon: '☕',
+                zh: '濾掛耳 12g 包',
+                vi: 'Phin giấy 12g',
+                badge: '便攜手沖體驗',
+                ratio: '1 : 13（12g 粉 : 155ml 水）',
+                temp: '90°C - 93°C',
+                grind: '出廠調校中細度',
+                durationSec: 120,
+                bloomSec: 25,
+                flavor: '香氣層次集中、尾韻清晰，快速重現手沖風味。',
                 steps: [
-                    '壺底放濾網，倒入 20-25g 咖啡粉並輕搖平整，放上壓片輕壓（勿死壓）。',
-                    '注入約 20ml 熱水悶蒸 30 秒，再倒入 60-80ml 熱水並蓋上壺蓋。',
-                    '理想滴速約每秒 1 滴，總時間約 4-6 分鐘；可依喜好加入煉乳或冰塊。'
+                    '撕開包裝，雙耳穩固掛在杯緣（口徑 6-9cm 最佳），確認袋底高於預期液面。',
+                    '0:00 緩慢注入約 25-30ml 熱水悶蒸 25 秒。',
+                    '分 2-3 次緩慢注水至總量 150-160ml，水位勿超過濾袋口。',
+                    '滴濾完畢後立即取下濾掛袋，輕輕攪拌均勻後享用。'
                 ],
-                care: '不鏽鋼或鋁製 Phin 壺每次沖完需拆下壓片清洗孔洞，晾乾後收納；避免用強酸鹼清潔劑造成氧化變色。'
+                care: '若使用細口壺注水更容易控制萃取均勻度；若無細口壺，可沿袋壁緩慢傾倒。'
             },
             {
                 id: 'moka',
                 icon: '♨️',
                 zh: '摩卡壺 / 義式',
                 vi: 'Moka / Espresso',
-                ratio: '1 : 2-7（依機型調整）',
-                temp: '下壺預熱水 / 9 bar 萃取',
+                badge: '80R:20A / 70R:30A',
+                ratio: '1 : 2（義式）/ 1 : 6（摩卡）',
+                temp: '下壺預熱水 / 9 bar',
                 grind: '細研磨（比手沖更細）',
                 durationSec: 120,
                 bloomSec: 0,
+                flavor: '油脂（Crema）豐厚，搭鮮奶或燕麥奶製成拿鐵表現極佳。',
                 steps: [
-                    '摩卡壺下壺加水至洩壓閥下方，粉槽裝滿咖啡粉並刮平（不需像義式重壓）。',
-                    '鎖緊上下壺並以中小火加熱，咖啡液開始湧出時可調小火維持平穩流速。',
-                    '出現明顯氣泡嘶嘶聲時立即離火，可沖洗壺底降溫停止過萃。'
+                    '摩卡壺下壺裝熱水至洩壓閥下方，粉槽填滿刮平（不需重壓）。',
+                    '旋緊上下壺以中小火加熱，出液後轉小火保持細長穩定水流。',
+                    '出現明顯氣泡嘶嘶聲時立即離火，可沖冷水降溫停止過萃。'
                 ],
-                care: '定期檢查矽膠墊圈與洩壓閥是否暢通；清洗後務必完全晾乾再組裝，防止鋁壺產生白斑或異味。'
-            },
-            {
-                id: 'cold',
-                icon: '🧊',
-                zh: '冷萃 Cold Brew',
-                vi: 'Ủ lạnh Cold Brew',
-                ratio: '1 : 8-10（濃縮）或 1 : 12（即飲）',
-                temp: '冷水 / 4°C 冷藏',
-                grind: '粗研磨（減少細粉混濁）',
-                durationSec: 900,
-                bloomSec: 0,
-                steps: [
-                    '將咖啡粉與冷水放入萃取瓶或濾袋中攪拌均勻，確保無乾粉結塊。',
-                    '密封後置於冰箱 4°C 冷藏浸泡 12-18 小時。',
-                    '以濾紙或細網過濾兩次取得清澈原液，飲用時依比例加水、冰塊或牛奶。'
-                ],
-                care: '萃取瓶與濾網需徹底除味並晾乾；冷萃原液建議冷藏 3-5 天內飲用完畢以維持最佳風味。'
+                care: '定期檢查墊圈與洩壓閥是否暢通，清洗後務必完全晾乾再組裝。'
             }
         ];
 
@@ -292,8 +313,7 @@
         function selectBrewMethod(id) {
             stopBrewTimer();
             activeBrewMethod = id;
-            const guide = getActiveBrewGuide();
-            brewTimerSec = guide.durationSec;
+            brewTimerSec = getActiveBrewGuide().durationSec;
             renderPage('brew');
         }
 
@@ -336,6 +356,88 @@
             const m = Math.floor(s / 60);
             const r = s % 60;
             return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        // --- QR Code 生成函式 ---
+        function applyQrPreset(url, badge) {
+            qrTargetUrl = url;
+            qrCenterBadge = badge;
+            const urlInput = document.getElementById('qr-url-input');
+            const badgeInput = document.getElementById('qr-badge-input');
+            if (urlInput) urlInput.value = url;
+            if (badgeInput) badgeInput.value = badge;
+            renderBrewQRCode();
+        }
+
+        function renderBrewQRCode() {
+            const wrap = document.getElementById('brew-qr-canvas-wrap');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+
+            const url = (qrTargetUrl || 'https://rick0960590177.github.io/sales/').trim();
+            if (typeof QRCode === 'undefined') {
+                wrap.innerHTML = `<div class="text-[11px] text-clay py-6">QR Code 模組載入中，請確認網路連線。</div>`;
+                return;
+            }
+
+            new QRCode(wrap, {
+                text: url,
+                width: 192,
+                height: 192,
+                colorDark: qrColorDark,
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // 疊加中心字元標記
+            setTimeout(() => {
+                const canvas = wrap.querySelector('canvas');
+                const badgeText = (qrCenterBadge || '').trim().slice(0, 3);
+                if (canvas && badgeText) {
+                    const ctx = canvas.getContext('2d');
+                    const size = canvas.width;
+                    const boxSize = Math.round(size * 0.24);
+                    const x = Math.round((size - boxSize) / 2);
+                    const y = Math.round((size - boxSize) / 2);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(x - 4, y - 4, boxSize + 8, boxSize + 8, 8) : ctx.rect(x - 4, y - 4, boxSize + 8, boxSize + 8);
+                    ctx.fill();
+
+                    ctx.fillStyle = qrColorDark;
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(x, y, boxSize, boxSize, 6) : ctx.rect(x, y, boxSize, boxSize);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f7f3ec';
+                    ctx.font = `bold ${badgeText.length > 1 ? Math.round(boxSize * 0.42) : Math.round(boxSize * 0.56)}px "Noto Serif TC", serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(badgeText, size / 2, size / 2 + 1);
+
+                    const img = wrap.querySelector('img');
+                    if (img) img.src = canvas.toDataURL('image/png');
+                }
+            }, 60);
+        }
+
+        function downloadBrewQR() {
+            const canvas = document.querySelector('#brew-qr-canvas-wrap canvas');
+            if (!canvas) {
+                showToast(t('尚未產生 QR Code', 'Chưa tạo được mã QR'));
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = `viebucks-qr-${(qrCenterBadge || 'coffee').toLowerCase()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast(t('已下載 QR Code PNG', 'Đã tải xuống ảnh PNG'));
+        }
+
+        function copyBrewQrUrl() {
+            copyText(qrTargetUrl);
+            showToast(t('已複製連結網址', 'Đã sao chép liên kết'));
         }
 
         // --- 便當預約資料 (統一 80,000 VND) ---
@@ -648,8 +750,9 @@
                 container.innerHTML = renderCoffee();
             } else if (page === 'brew') {
                 titleEl.textContent = t('咖啡沖泡說明', 'Hướng dẫn pha cà phê');
-                subEl.textContent = t('沖煮方式・器具使用・計時器', 'Phương pháp・Dụng cụ・Hẹn giờ');
+                subEl.textContent = t('S16 配方・計時器・QR Code 生成', 'Công thức S16・Hẹn giờ・Mã QR');
                 container.innerHTML = renderBrew();
+                renderBrewQRCode();
             } else if (page === 'cart') {
                 titleEl.textContent = t('購物車', 'Giỏ hàng');
                 subEl.textContent = t('便當與咖啡合併結帳', 'Gộp đơn cơm & cà phê');
@@ -681,7 +784,7 @@
             const tiles = [
                 { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
                 { id: 'coffee', zh: '咖啡購物', vi: 'Cà phê', icon: '☕', badge: `${coffeeCount} ${t('件', 'món')}`, desc: 'Viebucks Roasters' },
-                { id: 'brew', zh: '咖啡沖泡說明', vi: 'Hướng dẫn pha', icon: '🫗', badge: t('6 種器具', '6 dụng cụ'), desc: t('沖煮方式・器具保養', 'Cách pha & vệ sinh') },
+                { id: 'brew', zh: '咖啡沖泡說明', vi: 'Hướng dẫn pha', icon: '🫗', badge: t('含 QR 工具', 'Có tạo QR'), desc: t('S16 配方・浸泡/濾掛', 'Công thức S16・10g/12g') },
                 { id: 'trade', zh: '貿易諮詢', vi: 'Tư vấn TM', icon: '🌐', badge: `${tradeHistory.length} ${t('筆', 'mục')}`, desc: t('進出口報價・通關', 'XNK & báo giá') },
                 { id: 'outsource', zh: '發包諮詢', vi: 'Thuê ngoài', icon: '🤝', badge: `${outsourceHistory.length} ${t('筆', 'mục')}`, desc: t('外包專案・需求評估', 'Đánh giá dự án') },
             ];
@@ -755,7 +858,7 @@
             `;
         }
 
-        // --- 咖啡沖泡說明 ---
+        // --- 咖啡沖泡說明（含產品專屬配方 + 計時器 + QR Code 生成器） ---
         function renderBrew() {
             const guide = getActiveBrewGuide();
 
@@ -770,12 +873,17 @@
                     </div>
 
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
-                        <div class="flex items-center justify-between border-b border-sand pb-2.5">
+                        <div class="flex items-start justify-between gap-2 border-b border-sand pb-2.5">
                             <div>
                                 <div class="font-serif font-bold text-base text-ink">${guide.icon} ${guide.zh}</div>
-                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted">${guide.vi}</div>` : ''}
+                                <div class="text-[10px] text-clay font-medium mt-0.5">${guide.badge}</div>
+                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">${guide.vi}</div>` : ''}
                             </div>
-                            <span class="text-[10px] font-medium bg-oat text-matchaDark px-2.5 py-1 rounded-full border border-sand">${t('建議', 'Gợi ý')} ${formatTimer(guide.durationSec)}</span>
+                            <span class="shrink-0 text-[10px] font-medium bg-oat text-matchaDark px-2.5 py-1 rounded-full border border-sand">${t('建議', 'Gợi ý')} ${formatTimer(guide.durationSec)}</span>
+                        </div>
+
+                        <div class="text-xs text-ink/90 bg-washi border border-sand rounded-xl p-2.5 leading-relaxed">
+                            <span class="font-bold text-matchaDark">${t('風味特色', 'Hương vị')}：</span>${guide.flavor}
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center">
@@ -820,6 +928,47 @@
                     <div class="bg-oat/80 border border-sand rounded-2xl p-3.5 space-y-1.5">
                         <div class="font-serif font-bold text-xs text-ink">🧼 ${t('器具使用與清潔保養', 'Vệ sinh & bảo quản dụng cụ')}</div>
                         <p class="text-xs text-muted leading-relaxed">${guide.care}</p>
+                    </div>
+
+                    <!-- QR Code 生成器 -->
+                    <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
+                        <div class="flex items-center justify-between border-b border-sand pb-2">
+                            <div class="font-serif font-bold text-sm text-ink">QR Code 生成器</div>
+                            <span class="text-[10px] text-muted">${t('可列印貼於包裝', 'In dán bao bì')}</span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            ${qrPresets.map(p => `
+                                <button onclick="applyQrPreset('${p.url}', '${p.badge}')" class="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-oat border border-sand text-ink hover:border-matcha transition">
+                                    ${p.label}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="space-y-2">
+                            <input id="qr-url-input" type="url" value="${qrTargetUrl}" oninput="qrTargetUrl = this.value; renderBrewQRCode()" placeholder="https://..." class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="qr-badge-input" type="text" maxlength="3" value="${qrCenterBadge}" oninput="qrCenterBadge = this.value; renderBrewQRCode()" placeholder="${t('中心字元 (1-3字)', 'Ký tự giữa')}" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                <select onchange="qrColorDark = this.value; renderBrewQRCode()" class="w-full text-xs bg-washi border border-sand rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-matcha">
+                                    <option value="#3f3a34" ${qrColorDark === '#3f3a34' ? 'selected' : ''}>深焙棕 (#3f3a34)</option>
+                                    <option value="#000000" ${qrColorDark === '#000000' ? 'selected' : ''}>純黑 (#000000)</option>
+                                    <option value="#4f5d4b" ${qrColorDark === '#4f5d4b' ? 'selected' : ''}>抹茶深 (#4f5d4b)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-sand rounded-xl p-4 flex items-center justify-center">
+                            <div id="brew-qr-canvas-wrap"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="copyBrewQrUrl()" class="py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                                ${t('複製連結', 'Sao chép link')}
+                            </button>
+                            <button onclick="downloadBrewQR()" class="py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                                ${t('下載 PNG', 'Tải ảnh PNG')}
+                            </button>
+                        </div>
                     </div>
 
                     <button onclick="navigate('coffee')" class="w-full py-3 rounded-xl bg-ink text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
@@ -1571,6 +1720,13 @@
         window.onload = function () {
             navigate('home');
         };
+
+        // PWA Service Worker 註冊
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
