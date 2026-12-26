@@ -238,7 +238,10 @@
             <div class="text-xs space-y-2 border-t border-sand pt-3">
                 <input id="ord-customer" type="text" placeholder="收件人姓名 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
                 <input id="ord-phone" type="text" placeholder="聯絡電話 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
-                <input id="ord-address" type="text" placeholder="配送地址 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
+                <div>
+                    <input id="ord-address" type="text" oninput="onAddressShippingChange()" onchange="onAddressShippingChange()" placeholder="配送地址 *" class="w-full bg-washi border border-sand rounded-xl px-3 py-2">
+                    <p id="ord-ship-zone-hint" class="text-[11px] text-muted mt-1">依地址自動估算運費（咖啡滿 1,000,000 đ 免運；最終以 Zalo 確認為準）</p>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                         <label id="ord-fulfillment-lbl" for="ord-fulfillment" class="block text-[11px] text-muted mb-1">送餐／取餐方式</label>
@@ -276,7 +279,7 @@
                 <button type="button" onclick="closeZaloModal()" class="text-muted">✕</button>
             </div>
             <p id="zalo-modal-desc" class="text-xs text-muted">請複製下方摘要並傳送至 Zalo（0839681380）完成確認。</p>
-            <textarea id="zalo-summary-text" rows="9" readonly class="w-full bg-washi border border-sand rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
+            <textarea id="zalo-summary-text" rows="10" readonly class="w-full bg-washi border border-sand rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
             <div class="flex items-center gap-2">
                 <button type="button" id="zalo-copy-btn" onclick="copyZaloSummary()" class="flex-1 py-2.5 rounded-xl bg-oat border border-sand text-xs font-bold">一鍵複製摘要</button>
                 <a id="zalo-open-btn" href="https://zalo.me/0839681380" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold text-center">開啟 Zalo</a>
@@ -336,12 +339,14 @@
                 b2bTitle: 'B2B 批發與 OEM/ODM 詢價', b2bCompany: '公司／咖啡廳名稱 *', b2bPhone: '聯絡電話 / Zalo *', b2bVolume: '預估月用量（例：30kg / 500包）', b2bNote: '需求品項（熟豆／10g 浸泡／12g 濾掛）、包裝規格…', b2bSubmit: '送出 B2B 詢價',
                 trTitle: '貿易諮詢', osTitle: '發包諮詢', namePh: '姓名／公司 *', phonePh: '電話 / Zalo *', trNote: '進出口品項、HS Code、交期…', osNote: '代工／包裝／硬體或系統發包需求…', trSubmit: '送出貿易諮詢', osSubmit: '送出發包諮詢',
                 cartModalTitle: '合併購物車結帳', cartEmpty: '購物車目前是空的', ordCustomer: '收件人姓名 *', ordPhone: '聯絡電話 *', ordAddress: '配送地址 *', ordAddressPickup: '自取門市地址（例：Thủ Dầu Một 門市） *',
+                ordShipHintBase: '依地址自動估算運費（咖啡滿 1,000,000 đ 免運；最終以 Zalo 確認為準）',
+                ordShipHintPickup: '門市自取免運（0 đ）',
                 ordFulfillLbl: '送餐／取餐方式', ordPickupLbl: '送餐及取餐時間（含便當必填 · 提前 3 小時）', ordNote: '選填備註（例：少辣、附餐具、統編／收據）',
                 bentoSub: '便當小計', coffeeSub: '咖啡小計', shipLbl: '運費', totalLbl: '合計（含運）', ordSubmit: '送出訂單並清空購物車',
                 badgeBento: '含便當：需提前 3 小時', badgeCoffee: '純咖啡訂單：免填取餐時間',
                 zaloTitle: '已送出 · Zalo 帶單摘要', zaloDesc: '請複製下方摘要並傳送至 Zalo（0839681380）完成確認。', zaloCopy: '一鍵複製摘要', zaloOpen: '開啟 Zalo',
                 zaloHdr: (type) => `【Viebucks & Phoenix ${type}】`,
-                zaloId: '單號', zaloContact: 'Zalo 窗口', zaloClient: '客戶', zaloAddr: '地址', zaloAmt: '金額', zaloDetail: '明細', zaloNone: '（無備註）',
+                zaloId: '單號', zaloContact: 'Zalo 窗口', zaloClient: '客戶', zaloAddr: '地址', zaloZone: '運費區間', zaloAmt: '金額', zaloDetail: '明細', zaloNone: '（無備註）',
                 types: { order: '零售訂單', restock: '叫貨單', b2b: 'B2B 詢價', trade: '貿易諮詢', outsource: '發包諮詢' },
                 stickySel: '已選', stickyUnit: '件', stickyBtn: '前往結帳',
                 timerStart: '開始', timerPause: '暫停', timerReset: '重設', timerDone: '沖煮計時完成！', recPrefix: '推薦：', recBtn: '選購推薦配方 →',
@@ -373,12 +378,14 @@
                 b2bTitle: 'B2B Wholesale & OEM/ODM Inquiry', b2bCompany: 'Company / Café Name *', b2bPhone: 'Phone / Zalo *', b2bVolume: 'Est. Monthly Volume (e.g., 30kg)', b2bNote: 'Products needed, packaging specs…', b2bSubmit: 'Submit B2B Inquiry',
                 trTitle: 'Trade Consulting', osTitle: 'Outsourcing Inquiry', namePh: 'Name / Company *', phonePh: 'Phone / Zalo *', trNote: 'Products, HS Code, lead time…', osNote: 'OEM, packaging or project scope…', trSubmit: 'Submit Trade Inquiry', osSubmit: 'Submit Outsource Inquiry',
                 cartModalTitle: 'Checkout Summary', cartEmpty: 'Your cart is empty', ordCustomer: 'Recipient Name *', ordPhone: 'Phone *', ordAddress: 'Delivery Address *', ordAddressPickup: 'Pickup Branch Address *',
+                ordShipHintBase: 'Auto-estimates shipping by address (Free ≥ 1,000,000 đ coffee; final via Zalo)',
+                ordShipHintPickup: 'Store pickup is free (0 đ)',
                 ordFulfillLbl: 'Fulfillment', ordPickupLbl: 'Delivery / Pickup Time (Bento: 3h ahead)', ordNote: 'Optional note (spice, utensils, invoice)',
                 bentoSub: 'Bento Subtotal', coffeeSub: 'Coffee Subtotal', shipLbl: 'Shipping', totalLbl: 'Total (incl. shipping)', ordSubmit: 'Place Order & Clear Cart',
                 badgeBento: 'Includes Bento: 3h notice required', badgeCoffee: 'Coffee only: time optional',
                 zaloTitle: 'Submitted · Zalo Summary', zaloDesc: 'Copy the summary below and send it to Zalo (0839681380) to confirm.', zaloCopy: 'Copy Summary', zaloOpen: 'Open Zalo',
                 zaloHdr: (type) => `[Viebucks & Phoenix ${type}]`,
-                zaloId: 'Order ID', zaloContact: 'Zalo Contact', zaloClient: 'Customer', zaloAddr: 'Address', zaloAmt: 'Total', zaloDetail: 'Items', zaloNone: '(No notes)',
+                zaloId: 'Order ID', zaloContact: 'Zalo Contact', zaloClient: 'Customer', zaloAddr: 'Address', zaloZone: 'Shipping Zone', zaloAmt: 'Total', zaloDetail: 'Items', zaloNone: '(No notes)',
                 types: { order: 'Retail Order', restock: 'Restock Order', b2b: 'B2B Inquiry', trade: 'Trade Inquiry', outsource: 'Outsourcing Inquiry' },
                 stickySel: 'Selected', stickyUnit: 'items', stickyBtn: 'Checkout',
                 timerStart: 'Start', timerPause: 'Pause', timerReset: 'Reset', timerDone: 'Brew timer finished!', recPrefix: 'Pair: ', recBtn: 'Shop →',
@@ -410,12 +417,14 @@
                 b2bTitle: 'Báo giá sỉ B2B & OEM/ODM', b2bCompany: 'Tên công ty / Quán cà phê *', b2bPhone: 'SĐT / Zalo *', b2bVolume: 'Sản lượng dự kiến/tháng (vd: 30kg)', b2bNote: 'Sản phẩm, quy cách đóng gói…', b2bSubmit: 'Gửi yêu cầu B2B',
                 trTitle: 'Tư vấn thương mại', osTitle: 'Tư vấn gia công', namePh: 'Họ tên / Công ty *', phonePh: 'SĐT / Zalo *', trNote: 'Mặt hàng, mã HS, thời gian giao…', osNote: 'Nhu cầu gia công / đóng gói…', trSubmit: 'Gửi tư vấn thương mại', osSubmit: 'Gửi tư vấn gia công',
                 cartModalTitle: 'Thanh toán giỏ hàng', cartEmpty: 'Giỏ hàng đang trống', ordCustomer: 'Tên người nhận *', ordPhone: 'Số điện thoại *', ordAddress: 'Địa chỉ giao hàng *', ordAddressPickup: 'Địa chỉ cửa hàng nhận món *',
+                ordShipHintBase: 'Tự động ước tính phí ship theo địa chỉ (Freeship cà phê ≥ 1.000.000 đ; xác nhận qua Zalo)',
+                ordShipHintPickup: 'Nhận tại cửa hàng miễn phí ship (0 đ)',
                 ordFulfillLbl: 'Hình thức nhận', ordPickupLbl: 'Thời gian giao/nhận (Cơm hộp trước 3h)', ordNote: 'Ghi chú (ít cay, đũa muỗng, hóa đơn)',
                 bentoSub: 'Tạm tính cơm hộp', coffeeSub: 'Tạm tính cà phê', shipLbl: 'Phí giao hàng', totalLbl: 'Tổng cộng (gồm ship)', ordSubmit: 'Đặt hàng & xóa giỏ hàng',
                 badgeBento: 'Có cơm hộp: đặt trước 3 giờ', badgeCoffee: 'Chỉ cà phê: không bắt buộc giờ',
                 zaloTitle: 'Đã gửi · Tóm tắt Zalo', zaloDesc: 'Vui lòng sao chép nội dung bên dưới và gửi qua Zalo (0839681380).', zaloCopy: 'Sao chép tóm tắt', zaloOpen: 'Mở Zalo',
                 zaloHdr: (type) => `【Viebucks & Phoenix ${type}】`,
-                zaloId: 'Mã đơn', zaloContact: 'Zalo hỗ trợ', zaloClient: 'Khách hàng', zaloAddr: 'Địa chỉ', zaloAmt: 'Tổng tiền', zaloDetail: 'Chi tiết', zaloNone: '(Không có ghi chú)',
+                zaloId: 'Mã đơn', zaloContact: 'Zalo hỗ trợ', zaloClient: 'Khách hàng', zaloAddr: 'Địa chỉ', zaloZone: 'Khu vực ship', zaloAmt: 'Tổng tiền', zaloDetail: 'Chi tiết', zaloNone: '(Không có ghi chú)',
                 types: { order: 'Đơn bán lẻ', restock: 'Đơn nhập hàng', b2b: 'Báo giá B2B', trade: 'Tư vấn thương mại', outsource: 'Tư vấn gia công' },
                 stickySel: 'Đã chọn', stickyUnit: 'món', stickyBtn: 'Thanh toán',
                 timerStart: 'Bắt đầu', timerPause: 'Tạm dừng', timerReset: 'Đặt lại', timerDone: 'Hoàn tất thời gian pha!', recPrefix: 'Gợi ý: ', recBtn: 'Mua hạt →',
@@ -643,14 +652,58 @@
 
             updateFulfillmentHint(); updateCartModeBadge(); updatePickupHint(); updateStickyBar();
             renderCatalog(); renderKnowledge(); renderBrewGuides(); renderRestockSummary();
-            if (!document.getElementById('cart-modal').classList.contains('hidden')) renderCartModalContent();
+            if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+                renderQuickSlots();
+                renderCartModalContent();
+            }
         }
         function getRetailPrice(item) { return item.cat === 'steep' ? Math.round(item.price * STEEP_RETAIL_MULT) : item.price; }
+        function detectShippingZone(addressText) {
+            const raw = String(addressText || '').trim().toLowerCase();
+            if (!raw) return { zone: 'default', labelZh: '預設區間', labelEn: 'Default', labelVi: 'Mặc định', coffeeFee: COFFEE_SHIP_FEE, bentoFee: COFFEE_SHIP_FEE };
+            if (raw.includes('thủ dầu một') || raw.includes('thu dau mot') || raw.includes('土龍木') || raw.includes('phú lợi') || raw.includes('bình dương') || raw.includes('平陽')) {
+                return { zone: 'local', labelZh: '土龍木／平陽近距', labelEn: 'Bình Dương / Thủ Dầu Một', labelVi: 'Thủ Dầu Một / Bình Dương', coffeeFee: 25000, bentoFee: 15000 };
+            }
+            if (raw.includes('hồ chí minh') || raw.includes('ho chi minh') || raw.includes('hcm') || raw.includes('tp.hcm') || raw.includes('胡志明') || raw.includes('quận') || raw.includes('thủ đức')) {
+                return { zone: 'metro', labelZh: '胡志明市／跨區', labelEn: 'TP.HCM / Cross-area', labelVi: 'TP.HCM / Liên khu vực', coffeeFee: 35000, bentoFee: 35000 };
+            }
+            return { zone: 'remote', labelZh: '其他省份／外區', labelEn: 'Other Provinces', labelVi: 'Tỉnh khác', coffeeFee: 55000, bentoFee: 50000 };
+        }
         function getCartBreakdown() {
             const bentoSum = cart.filter(x => x.cat === 'bento').reduce((s, x) => s + x.price * x.qty, 0);
             const coffeeSum = cart.filter(x => x.cat !== 'bento').reduce((s, x) => s + x.price * x.qty, 0);
-            const shipFee = (coffeeSum > 0 && coffeeSum < FREE_SHIPPING_COFFEE_THRESHOLD) ? COFFEE_SHIP_FEE : 0;
-            return { bentoSum, coffeeSum, shipFee, total: bentoSum + coffeeSum + shipFee, hasBento: bentoSum > 0 };
+            const fulfillment = document.getElementById('ord-fulfillment')?.value || '';
+            const address = document.getElementById('ord-address')?.value || '';
+            const zoneInfo = detectShippingZone(address);
+            let shipFee = 0, freeCoffeeShip = false;
+
+            if (fulfillment.includes('Pickup')) {
+                shipFee = 0;
+            } else if (bentoSum > 0) {
+                freeCoffeeShip = coffeeSum >= FREE_SHIPPING_COFFEE_THRESHOLD && !address.trim();
+                shipFee = freeCoffeeShip ? 0 : zoneInfo.bentoFee;
+            } else if (coffeeSum > 0) {
+                freeCoffeeShip = coffeeSum >= FREE_SHIPPING_COFFEE_THRESHOLD;
+                shipFee = freeCoffeeShip ? 0 : zoneInfo.coffeeFee;
+            }
+
+            return { bentoSum, coffeeSum, shipFee, total: bentoSum + coffeeSum + shipFee, hasBento: bentoSum > 0, zoneInfo, freeCoffeeShip };
+        }
+        function onAddressShippingChange() {
+            renderCartBreakdown();
+            const hint = document.getElementById('ord-ship-zone-hint'); if (!hint) return;
+            const d = t();
+            const fulfillment = document.getElementById('ord-fulfillment')?.value || '';
+            if (fulfillment.includes('Pickup')) { hint.textContent = d.ordShipHintPickup; return; }
+            const address = document.getElementById('ord-address')?.value || '';
+            if (!address.trim()) { hint.textContent = d.ordShipHintBase; return; }
+            const { zoneInfo, shipFee, freeCoffeeShip, coffeeSum } = getCartBreakdown();
+            const zoneName = currentLang === 'en' ? zoneInfo.labelEn : (currentLang === 'vi' ? zoneInfo.labelVi : zoneInfo.labelZh);
+            if (freeCoffeeShip && coffeeSum >= FREE_SHIPPING_COFFEE_THRESHOLD) {
+                hint.textContent = currentLang === 'en' ? `Zone: ${zoneName} · Free coffee shipping (0 đ)` : (currentLang === 'vi' ? `Khu vực: ${zoneName} · Freeship cà phê (0 đ)` : `判定區間：${zoneName} · 咖啡滿額免運（0 đ）`);
+            } else {
+                hint.textContent = currentLang === 'en' ? `Zone: ${zoneName} · Est. shipping ${fmt(shipFee)} đ` : (currentLang === 'vi' ? `Khu vực: ${zoneName} · Phí dự kiến ${fmt(shipFee)} đ` : `判定區間：${zoneName} · 預估運費 ${fmt(shipFee)} đ`);
+            }
         }
         function saveCartDraft() { try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch {} }
         function loadCartDraft() {
@@ -663,7 +716,7 @@
                 });
             } catch {}
         }
-        function buildZaloOrderText({ id, typeLabel, customer, phone, address, amount, detail, fulfillment = '', pickupTime = '', note = '' }) {
+        function buildZaloOrderText({ id, typeLabel, customer, phone, address, amount, detail, fulfillment = '', pickupTime = '', shippingZone = '', note = '' }) {
             const d = t();
             return [
                 d.zaloHdr(typeLabel),
@@ -671,6 +724,7 @@
                 `${d.zaloContact}: ${ZALO_PHONE}`,
                 `${d.zaloClient}: ${customer} (${phone})`,
                 address ? `${d.zaloAddr}: ${address}` : '',
+                shippingZone ? `${d.zaloZone}: ${shippingZone}` : '',
                 fulfillment ? `FULFILLMENT: ${fulfillment}` : '',
                 pickupTime ? `PICKUP: ${pickupTime}` : '',
                 note ? `NOTE: ${note}` : '',
@@ -792,7 +846,7 @@
                                 <span class="font-mono font-bold text-xs text-matchaDark" id="timer-disp-${escapeHtml(g.id)}">${fmtTimer(tr.remaining)}</span>
                                 <div class="flex items-center gap-1">
                                     <button type="button" id="timer-btn-${escapeHtml(g.id)}" onclick="toggleBrewTimer('${escapeHtml(g.id)}', ${g.seconds})" class="px-2.5 py-1 rounded-lg bg-matcha text-washi text-[10px] font-bold">${escapeHtml(startText)}</button>
-                                    <button type="button" onclick="resetBrewTimer('${escapeHtml(g.id)}', ${g.seconds})" class="px-2 py-1 rounded-lg bg-oat border border-sand text-[10px]">${escapeHtml(d.timerReset)}</button>
+                                    <button type="button" onclick="resetBrewTimer('${escapeHtml(g.id)}', ${g.seconds})" class="px-2.5 py-1 rounded-lg bg-oat border border-sand text-[10px]">${escapeHtml(d.timerReset)}</button>
                                 </div>
                             </div>
                             ${rec ? `<div class="flex items-center justify-between gap-2 text-[11px]">
@@ -861,7 +915,7 @@
         function updateCartBadge() { document.getElementById('cart-badge').textContent = cart.reduce((s, x) => s + x.qty, 0); updateStickyBar(); }
         function toDateTimeLocalValue(dateObj) { const pad = n => String(n).padStart(2, '0'); return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`; }
         function getMinBentoDateTimeLocalValue() { return toDateTimeLocalValue(new Date(Date.now() + MIN_BENTO_LEAD_HOURS * 3600000)); }
-                function renderQuickSlots() {
+        function renderQuickSlots() {
             const wrap = document.getElementById('ord-quick-slots'); if (!wrap) return;
             const now = Date.now(), today = new Date(), tomorrow = new Date(now + 86400000);
             const slots = [
@@ -876,6 +930,7 @@
         function updateFulfillmentHint() {
             const sel = document.getElementById('ord-fulfillment'), addr = document.getElementById('ord-address'); if (!sel || !addr) return;
             addr.placeholder = sel.value.includes('Pickup') ? t().ordAddressPickup : t().ordAddress;
+            onAddressShippingChange();
         }
         function updateCartModeBadge() {
             const badge = document.getElementById('cart-mode-badge'); if (!badge) return;
@@ -923,7 +978,7 @@
         function renderCartModalContent() {
             const wrap = document.getElementById('cart-items'), d = t();
             wrap.innerHTML = cart.length === 0 ? `<div class="text-muted py-4 text-center">${escapeHtml(d.cartEmpty)}</div>` : cart.map((x, i) => { const safeId = escapeHtml(x.id); return `<div class="flex items-center justify-between gap-2 bg-washi border border-sand rounded-xl px-3 py-2"><span class="min-w-0 truncate">${escapeHtml(getProdName(x))}</span><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="setCartQtyFromModal('${safeId}',-1)" class="w-6 h-6 rounded bg-oat border border-sand font-bold leading-none">－</button><span class="w-5 text-center font-bold">${x.qty}</span><button type="button" onclick="setCartQtyFromModal('${safeId}',1)" class="w-6 h-6 rounded bg-matcha text-washi font-bold leading-none">＋</button><span class="font-bold ml-1">${fmt(x.price * x.qty)} đ</span><button type="button" onclick="removeCartItem(${i})" class="text-clay ml-1">${escapeHtml(d.remove)}</button></div></div>`; }).join('');
-            renderCartBreakdown(); updatePickupHint();
+            renderCartBreakdown(); onAddressShippingChange(); updatePickupHint();
         }
         function openCartModal() { renderCartModalContent(); updateFulfillmentHint(); const pickupEl = document.getElementById('ord-pickup'); if (pickupEl) pickupEl.min = getMinBentoDateTimeLocalValue(); renderQuickSlots(); updatePickupHint(); document.getElementById('cart-modal').classList.remove('hidden'); startPickupHintTimer(); }
         function removeCartItem(index) { const r = cart[index]; cart.splice(index, 1); if (r) { const el = document.getElementById(`qty-retail-${r.id}`); if (el) el.value = 0; } saveCartDraft(); updateCartBadge(); renderCartModalContent(); }
@@ -950,7 +1005,7 @@
             const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), address = addressEl.value.trim(), fulfillment = fulfillmentEl ? fulfillmentEl.value : 'Delivery', pickupVal = pickupEl ? pickupEl.value : '', note = noteEl ? noteEl.value.trim() : '';
             setFieldError(customerEl, !customer); setFieldError(phoneEl, !isValidPhone(phone)); setFieldError(addressEl, !address);
             if (!customer || !address || !isValidPhone(phone)) return toast(d.ordCustomer);
-            const { bentoSum, coffeeSum, shipFee, total: amount, hasBento } = getCartBreakdown();
+            const { bentoSum, coffeeSum, shipFee, total: amount, hasBento, zoneInfo, freeCoffeeShip } = getCartBreakdown();
             if (hasBento) {
                 if (!pickupVal) { setFieldError(pickupEl, true); updatePickupHint(); return toast(d.badgeBento); }
                 const targetTs = new Date(pickupVal).getTime();
@@ -958,11 +1013,13 @@
             }
             setFieldError(pickupEl, false);
             isSubmitting = true; setBtnLoading(btn, true, '…');
+            const zoneName = currentLang === 'en' ? zoneInfo.labelEn : (currentLang === 'vi' ? zoneInfo.labelVi : zoneInfo.labelZh);
+            const shippingZoneText = fulfillment.includes('Pickup') ? 'Pickup (0 đ)' : `${zoneName} (${freeCoffeeShip ? 'FREE' : zoneInfo.zone})`;
             const id = makeOrderId('ORD'), items = cart.map(x => ({ id: x.id, qty: x.qty }));
             const detail = cart.map(x => `${getProdName(x)} (id:${x.id}) × ${x.qty}`).join('\n') + `\n${d.bentoSub}: ${fmt(bentoSum)} đ · ${d.coffeeSub}: ${fmt(coffeeSum)} đ · ${d.shipLbl}: ${fmt(shipFee)} đ`;
-            const payload = { action: 'order', id, type: 'order', status: 'pending', customer, phone, address, fulfillment, pickupTime: pickupVal, hasBento, note, amount, detail, items };
-            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.order, customer, phone, address, amount, detail, fulfillment, pickupTime: pickupVal, note });
-            try { await postGAS(payload); clearPendingPayload(); cart = []; saveCartDraft(); customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; if (pickupEl) pickupEl.value = ''; if (noteEl) noteEl.value = ''; updateCartBadge(); updatePickupHint(); renderCatalog(); closeCartModal(); openZaloModal(summaryText); toast(`${id}`); }
+            const payload = { action: 'order', id, type: 'order', status: 'pending', customer, phone, address, fulfillment, pickupTime: pickupVal, hasBento, shippingZone: zoneInfo.zone, shippingFee: shipFee, note, amount, detail, items };
+            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.order, customer, phone, address, amount, detail, fulfillment, pickupTime: pickupVal, shippingZone: shippingZoneText, note });
+            try { await postGAS(payload); clearPendingPayload(); cart = []; saveCartDraft(); customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; if (pickupEl) pickupEl.value = ''; if (noteEl) noteEl.value = ''; updateCartBadge(); onAddressShippingChange(); updatePickupHint(); renderCatalog(); closeCartModal(); openZaloModal(summaryText); toast(`${id}`); }
             catch { savePendingPayload(payload, summaryText); openZaloModal(summaryText); toast('Saved for retry'); }
             finally { setBtnLoading(btn, false); isSubmitting = false; }
         }
