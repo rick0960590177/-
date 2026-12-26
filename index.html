@@ -76,7 +76,7 @@
                     </svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁 · Trang chủ</h1>
+                    <h1 id="header-title" class="font-serif font-bold text-base text-ink leading-tight truncate">首頁</h1>
                     <p id="header-subtitle" class="text-[11px] text-muted truncate">便當・咖啡・貿易・發包・B2B・叫貨</p>
                 </div>
             </div>
@@ -84,14 +84,14 @@
                 <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-full bg-matcha text-washi text-[11px] font-bold shadow-xs hover:bg-matchaDark active:scale-95 transition">
                     安裝 App
                 </button>
-                <button onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
+                <button id="header-cart-btn" onclick="navigate('cart')" class="relative p-1.5 rounded-full bg-oat border border-sand hover:bg-sand/60 text-ink transition" aria-label="購物車">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span id="header-cart-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-clay text-washi text-[9px] font-bold flex items-center justify-center">0</span>
                 </button>
-                <button onclick="cycleLang()" class="px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-medium text-ink transition">
-                    中 / VI
+                <button id="lang-toggle-btn" onclick="toggleLang()" class="px-2.5 py-1 rounded-full bg-oat border border-sand hover:bg-sand/60 text-[11px] font-bold text-ink transition">
+                    VI
                 </button>
             </div>
         </header>
@@ -137,7 +137,7 @@
         <div id="submit-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[360px] rounded-2xl p-5 shadow-xl space-y-3.5 fade-in">
                 <div class="flex items-center justify-between">
-                    <div class="font-serif font-bold text-base text-ink">已送出並準備好 ✓</div>
+                    <div id="submit-modal-title" class="font-serif font-bold text-base text-ink">已送出並準備好 ✓</div>
                     <button onclick="closeSubmitModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
                 <p id="submit-modal-desc" class="text-xs text-muted leading-relaxed">
@@ -145,10 +145,10 @@
                 </p>
                 <pre id="submit-preview" class="text-[11px] bg-washi border border-sand rounded-xl p-3 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-ink"></pre>
                 <div class="flex flex-col gap-2 pt-1">
-                    <button onclick="copyLastSubmittedMsg()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
+                    <button id="submit-modal-copy-btn" onclick="copyLastSubmittedMsg()" class="w-full py-3 rounded-xl bg-matcha text-washi font-bold text-xs shadow hover:bg-matchaDark active:scale-[0.99] transition">
                         再複製一次內容
                     </button>
-                    <button onclick="closeSubmitModal()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
+                    <button id="submit-modal-done-btn" onclick="closeSubmitModal()" class="w-full py-2.5 rounded-xl bg-oat border border-sand text-ink font-medium text-xs hover:bg-sand/60 transition">
                         完成
                     </button>
                 </div>
@@ -159,15 +159,11 @@
         <div id="ios-install-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-end justify-center p-4">
             <div class="bg-[#fffdf9] border border-sand w-full max-w-[440px] rounded-2xl p-5 shadow-xl space-y-3 fade-in">
                 <div class="flex items-center justify-between">
-                    <div class="font-serif font-bold text-sm text-ink">在 iPhone 安裝 Viebucks Ops</div>
+                    <div id="ios-install-title" class="font-serif font-bold text-sm text-ink">在 iPhone 安裝 Viebucks Ops</div>
                     <button onclick="closeIosInstallModal()" class="p-1 text-muted hover:text-ink">✕</button>
                 </div>
-                <ol class="text-xs text-ink/90 space-y-1.5 list-decimal list-inside leading-relaxed">
-                    <li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li>
-                    <li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li>
-                    <li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>
-                </ol>
-                <button onclick="closeIosInstallModal()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">
+                <ol id="ios-install-list" class="text-xs text-ink/90 space-y-1.5 list-decimal list-inside leading-relaxed"></ol>
+                <button id="ios-install-ok-btn" onclick="closeIosInstallModal()" class="w-full py-2.5 rounded-xl bg-matcha text-washi font-bold text-xs">
                     知道了
                 </button>
             </div>
@@ -180,7 +176,8 @@
         const RESTOCK_PASSCODE = '54088';
 
         let lastSubmittedMsg = '';
-        let currentLang = 'both';
+        // 嚴格單一語言模式：只能是 'zh' 或 'vi'
+        let currentLang = 'zh';
         let currentPage = 'home';
         let deferredPwaPrompt = null;
 
@@ -225,7 +222,7 @@
             nav_bento: { zh: '便當', vi: 'Cơm' },
             nav_coffee: { zh: '咖啡', vi: 'Cà phê' },
             nav_cart: { zh: '購物車', vi: 'Giỏ hàng' },
-            nav_trade: { zh: '貿易', vi: 'TM' },
+            nav_trade: { zh: '貿易', vi: 'Thương mại' },
             nav_outsource: { zh: '發包', vi: 'Thuê ngoài' },
         };
 
@@ -244,101 +241,198 @@
                 icon: '🇻🇳',
                 zh: 'Robusta S16 配方',
                 vi: 'Robusta S16 (Phin)',
-                badge: '日曬 / 色選 / 蜜處理',
-                ratio: '1 : 4.5（20g 粉 : 90ml 水）',
+                badgeZh: '日曬 / 色選 / 蜜處理',
+                badgeVi: 'Natural / Clean / Honey',
+                ratioZh: '1 : 4.5（20g 粉 : 90ml 水）',
+                ratioVi: '1 : 4.5 (20g bột : 90ml nước)',
                 temp: '89°C - 92°C',
-                grind: '中研磨（防過萃焦苦）',
+                grindZh: '中研磨（防過萃焦苦）',
+                grindVi: 'Xay vừa (tránh quá đắng)',
                 durationSec: 300,
                 bloomSec: 30,
-                flavor: '黑巧克力、烤榛果、厚實醇感；水洗/蜜處理帶微甘焦糖尾韻。',
-                steps: [
+                flavorZh: '黑巧克力、烤榛果、厚實醇感；水洗/蜜處理帶微甘焦糖尾韻。',
+                flavorVi: 'Socola đen, hạt phỉ rang, đậm đà; chế biến Honey/Washed có hậu vị caramel ngọt nhẹ.',
+                stepsZh: [
                     '壺底放濾網，倒入 20g Robusta S16 咖啡粉，輕晃平整後放上壓片輕壓（勿死壓）。',
                     '注入約 20ml 熱水悶蒸 30 秒，讓粉層充分浸潤並排氣。',
                     '續注 70ml 熱水並蓋上壺蓋，控制滴速約每秒 1 滴，總萃取約 4:30 - 5:30。',
                     '熱飲或加入煉乳／冰塊製成越式冰咖啡（Cà phê sữa đá）皆適宜。'
                 ],
-                care: '每次沖完拆下壓片刷淨孔洞並晾乾；鋁製或白鐵 Phin 壺請避開強酸鹼清潔劑。'
+                stepsVi: [
+                    'Cho 20g bột Robusta S16 vào phin, lắc đều cho phẳng và đặt nắp gài ấn nhẹ (không nén quá chặt).',
+                    'Rót khoảng 20ml nước nóng ủ trong 30 giây để cà phê nở đều.',
+                    'Châm tiếp 70ml nước nóng và đậy nắp, giữ tốc độ nhỏ giọt khoảng 1 giọt/giây (tổng 4:30 - 5:30).',
+                    'Dùng nóng hoặc thêm sữa đặc/đá để pha cà phê sữa đá.'
+                ],
+                careZh: '每次沖完拆下壓片刷淨孔洞並晾乾；鋁製或白鐵 Phin 壺請避開強酸鹼清潔劑。',
+                careVi: 'Sau mỗi lần pha hãy tháo nắp gài rửa sạch lỗ lọc và để ráo; tránh chất tẩy rửa mạnh.'
             },
             {
                 id: 'arabica_blend',
                 icon: '🫗',
                 zh: 'Arabica & S16 混豆',
                 vi: 'Arabica & Blend S16',
-                badge: '90R:10A ~ 100%A 大叻',
-                ratio: '1 : 15（15g 粉 : 225g 水）',
+                badgeZh: '90R:10A ~ 100%A 大叻',
+                badgeVi: '90R:10A ~ 100%A Đà Lạt',
+                ratioZh: '1 : 15（15g 粉 : 225g 水）',
+                ratioVi: '1 : 15 (15g bột : 225g nước)',
                 temp: '90°C - 93°C',
-                grind: '中細研磨（略粗於砂糖）',
+                grindZh: '中細研磨（略粗於砂糖）',
+                grindVi: 'Xay vừa-mịn (hơi thô hơn đường)',
                 durationSec: 150,
                 bloomSec: 30,
-                flavor: '50R:50A 至 30R:70A 兼具堅果甜感與花果酸香；100% Arabica 大叻清亮回甘。',
-                steps: [
+                flavorZh: '50R:50A 至 30R:70A 兼具堅果甜感與花果酸香；100% Arabica 大叻清亮回甘。',
+                flavorVi: '50R:50A đến 30R:70A cân bằng vị ngọt hạt và hương hoa quả; 100% Arabica Đà Lạt thanh ngọt.',
+                stepsZh: [
                     '濾紙先以熱水潤濕並溫杯，倒掉潤紙水。',
                     '倒入 15g 粉拍平；0:00 注入 35g 熱水悶蒸 30 秒。',
                     '0:30 起以小水流同心圓注水至 140g，避開濾紙邊緣。',
                     '1:15 注入第二段至 225g，於 2:15 - 2:45 移開濾杯完成。'
                 ],
-                care: '淺中焙 100% Arabica 可用 92-93°C 提香；深焙或 80R:20A / 90R:10A 建議降至 88-90°C 降低苦澀。'
+                stepsVi: [
+                    'Tráng giấy lọc bằng nước nóng để làm ấm phễu và ly, sau đó đổ bỏ nước tráng.',
+                    'Cho 15g bột cà phê; 0:00 rót 35g nước nóng ủ 30 giây.',
+                    'Từ 0:30 rót vòng tròn đều tay đến 140g, tránh sát viền giấy.',
+                    '1:15 rót đợt hai đến 225g, kết thúc trong khoảng 2:15 - 2:45.'
+                ],
+                careZh: '淺中焙 100% Arabica 可用 92-93°C 提香；深焙或 80R:20A / 90R:10A 建議降至 88-90°C 降低苦澀。',
+                careVi: '100% Arabica rang sáng-vừa dùng 92-93°C; rang đậm hoặc 80R:20A nên hạ xuống 88-90°C.'
             },
             {
                 id: 'steep',
                 icon: '🫖',
                 zh: '浸泡式 10g 包',
                 vi: 'Túi lọc ngâm 10g',
-                badge: '熱泡 / 冷萃兩用',
-                ratio: '熱 1 : 18（180ml）/ 冷 1 : 20',
-                temp: '熱 90°C - 94°C / 冷藏 4°C',
-                grind: '出廠中粗研磨',
+                badgeZh: '熱泡 / 冷萃兩用',
+                badgeVi: 'Pha nóng / Cold Brew',
+                ratioZh: '熱 1 : 18（180ml）/ 冷 1 : 20',
+                ratioVi: 'Nóng 1 : 18 (180ml) / Lạnh 1 : 20',
+                tempZh: '熱 90°C - 94°C / 冷藏 4°C',
+                tempVi: 'Nóng 90°C - 94°C / Lạnh 4°C',
+                grindZh: '出廠中粗研磨',
+                grindVi: 'Xay vừa-thô sẵn',
                 durationSec: 240,
                 bloomSec: 0,
-                flavor: '口感圓潤乾淨、雜味極低，最適合辦公室與隨行保溫杯。',
-                steps: [
+                flavorZh: '口感圓潤乾淨、雜味極低，最適合辦公室與隨行保溫杯。',
+                flavorVi: 'Hương vị tròn đầy, sạch và ít chát, rất tiện lợi cho văn phòng.',
+                stepsZh: [
                     '【熱泡】將 10g 咖啡包放入杯中，注入 180ml 熱水並輕晃使其完全浸濕。',
                     '加蓋保溫浸泡 3.5 - 4 分鐘（偏愛濃郁口感可延長至 5 分鐘）。',
                     '取出前輕壓 1-2 次調整厚度，切勿用力擠壓避免釋出澀味。',
                     '【冷萃替代】投入 200ml 常溫水後冷藏 12 小時即可直接飲用。'
                 ],
-                care: '搭配耐熱玻璃或陶瓷杯可減少熱流失；保溫杯使用後建議盡快以溫水與中性洗劑清潔。'
+                stepsVi: [
+                    '[Pha nóng] Cho túi 10g vào ly, rót 180ml nước nóng và lắc nhẹ cho thấm đều.',
+                    'Đậy nắp ngâm 3.5 - 4 phút (thích đậm có thể để 5 phút).',
+                    'Ép nhẹ 1-2 lần trước khi lấy túi ra, không vắt mạnh để tránh vị chát.',
+                    '[Cold Brew] Ngâm 200ml nước mát trong tủ lạnh 12 tiếng rồi thưởng thức.'
+                ],
+                careZh: '搭配耐熱玻璃或陶瓷杯可減少熱流失；保溫杯使用後建議盡快以溫水與中性洗劑清潔。',
+                careVi: 'Dùng ly thủy tinh chịu nhiệt hoặc ly sứ giúp giữ nhiệt tốt hơn.'
             },
             {
                 id: 'drip',
                 icon: '☕',
                 zh: '濾掛耳 12g 包',
                 vi: 'Phin giấy 12g',
-                badge: '便攜手沖體驗',
-                ratio: '1 : 13（12g 粉 : 155ml 水）',
+                badgeZh: '便攜手沖體驗',
+                badgeVi: 'Trải nghiệm Pour-over tiện lợi',
+                ratioZh: '1 : 13（12g 粉 : 155ml 水）',
+                ratioVi: '1 : 13 (12g bột : 155ml nước)',
                 temp: '90°C - 93°C',
-                grind: '出廠調校中細度',
+                grindZh: '出廠調校中細度',
+                grindVi: 'Xay vừa-mịn chuẩn',
                 durationSec: 120,
                 bloomSec: 25,
-                flavor: '香氣層次集中、尾韻清晰，快速重現手沖風味。',
-                steps: [
+                flavorZh: '香氣層次集中、尾韻清晰，快速重現手沖風味。',
+                flavorVi: 'Hương thơm rõ tầng, hậu vị sạch như pha thủ công.',
+                stepsZh: [
                     '撕開包裝，雙耳穩固掛在杯緣（口徑 6-9cm 最佳），確認袋底高於預期液面。',
                     '0:00 緩慢注入約 25-30ml 熱水悶蒸 25 秒。',
                     '分 2-3 次緩慢注水至總量 150-160ml，水位勿超過濾袋口。',
                     '滴濾完畢後立即取下濾掛袋，輕輕攪拌均勻後享用。'
                 ],
-                care: '若使用細口壺注水更容易控制萃取均勻度；若無細口壺，可沿袋壁緩慢傾倒。'
+                stepsVi: [
+                    'Xé miệng túi, móc chắc hai tai lên thành ly (đường kính 6-9cm).',
+                    '0:00 rót chậm 25-30ml nước nóng để ủ 25 giây.',
+                    'Chia 2-3 lần rót chậm đến tổng 150-160ml, không tràn miệng túi.',
+                    'Lấy túi lọc ra ngay khi nhỏ giọt xong và khuấy nhẹ trước khi uống.'
+                ],
+                careZh: '若使用細口壺注水更容易控制萃取均勻度；若無細口壺，可沿袋壁緩慢傾倒。',
+                careVi: 'Dùng ấm cổ ngỗng sẽ giúp kiểm soát dòng nước đều hơn.'
             },
             {
                 id: 'moka',
                 icon: '♨️',
                 zh: '摩卡壺 / 義式',
                 vi: 'Moka / Espresso',
-                badge: '80R:20A / 70R:30A',
-                ratio: '1 : 2（義式）/ 1 : 6（摩卡）',
-                temp: '下壺預熱水 / 9 bar',
-                grind: '細研磨（比手沖更細）',
+                badgeZh: '80R:20A / 70R:30A',
+                badgeVi: '80R:20A / 70R:30A',
+                ratioZh: '1 : 2（義式）/ 1 : 6（摩卡）',
+                ratioVi: '1 : 2 (Espresso) / 1 : 6 (Moka)',
+                tempZh: '下壺預熱水 / 9 bar',
+                tempVi: 'Nước ấm bình dưới / 9 bar',
+                grindZh: '細研磨（比手沖更細）',
+                grindVi: 'Xay mịn (mịn hơn Pour-over)',
                 durationSec: 120,
                 bloomSec: 0,
-                flavor: '油脂（Crema）豐厚，搭鮮奶或燕麥奶製成拿鐵表現極佳。',
-                steps: [
+                flavorZh: '油脂（Crema）豐厚，搭鮮奶或燕麥奶製成拿鐵表現極佳。',
+                flavorVi: 'Lớp crema dày mịn, kết hợp rất ngon với sữa tươi hoặc sữa yến mạch.',
+                stepsZh: [
                     '摩卡壺下壺裝熱水至洩壓閥下方，粉槽填滿刮平（不需重壓）。',
                     '旋緊上下壺以中小火加熱，出液後轉小火保持細長穩定水流。',
                     '出現明顯氣泡嘶嘶聲時立即離火，可沖冷水降溫停止過萃。'
                 ],
-                care: '定期檢查墊圈與洩壓閥是否暢通，清洗後務必完全晾乾再組裝。'
+                stepsVi: [
+                    'Đổ nước nóng vào bình dưới ngang van an toàn, gạt phẳng bột cà phê (không nén chặt).',
+                    'Vặn chặt bình, đun lửa vừa-nhỏ; khi cà phê trào ra hạ lửa nhỏ.',
+                    'Tắt bếp ngay khi nghe tiếng xì bọt khí, có thể làm nguội đáy bình bằng nước lạnh.'
+                ],
+                careZh: '定期檢查墊圈與洩壓閥是否暢通，清洗後務必完全晾乾再組裝。',
+                careVi: 'Kiểm tra gioăng cao su và van an toàn định kỳ, lau khô hoàn toàn trước khi lắp.'
             }
         ];
+
+        // --- 工具函式：嚴格單一語言 ---
+        function t(zh, vi) {
+            return currentLang === 'vi' ? vi : zh;
+        }
+
+        function updateStaticChromeTexts() {
+            document.documentElement.lang = currentLang === 'vi' ? 'vi' : 'zh-Hant';
+            document.title = t('個人營運系統 | 便當・咖啡・貿易・發包・B2B・叫貨', 'Hệ thống vận hành | Cơm・Cà phê・TM・Thuê ngoài・B2B・Đặt sỉ');
+
+            const langBtn = document.getElementById('lang-toggle-btn');
+            if (langBtn) {
+                langBtn.textContent = currentLang === 'zh' ? 'VI' : '中文';
+                langBtn.setAttribute('aria-label', currentLang === 'zh' ? 'Chuyển sang Tiếng Việt' : '切換為繁體中文');
+            }
+
+            const backBtn = document.getElementById('back-btn');
+            if (backBtn) backBtn.setAttribute('aria-label', t('返回', 'Quay lại'));
+
+            const cartBtn = document.getElementById('header-cart-btn');
+            if (cartBtn) cartBtn.setAttribute('aria-label', t('購物車', 'Giỏ hàng'));
+
+            const modalTitle = document.getElementById('submit-modal-title');
+            if (modalTitle) modalTitle.textContent = t('已送出並準備好 ✓', 'Đã gửi thành công ✓');
+            const copyBtn = document.getElementById('submit-modal-copy-btn');
+            if (copyBtn) copyBtn.textContent = t('再複製一次內容', 'Sao chép lại nội dung');
+            const doneBtn = document.getElementById('submit-modal-done-btn');
+            if (doneBtn) doneBtn.textContent = t('完成', 'Hoàn tất');
+            const iosOk = document.getElementById('ios-install-ok-btn');
+            if (iosOk) iosOk.textContent = t('知道了', 'Đã hiểu');
+
+            syncInstallButtonVisibility();
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'zh' ? 'vi' : 'zh';
+            updateStaticChromeTexts();
+            updateBottomNav();
+            renderPage(currentPage);
+            showToast(currentLang === 'zh' ? '已切換為繁體中文' : 'Đã chuyển sang Tiếng Việt');
+        }
 
         // --- PWA 安裝控制 ---
         function isStandaloneMode() {
@@ -375,39 +469,40 @@
             btn.classList.remove('hidden');
             btn.style.display = 'inline-flex';
             btn.dataset.installKind = kind;
-            btn.textContent = kind === 'ios' ? 'iOS 安裝' : kind === 'inapp' ? '外部開啟' : '安裝 App';
+            btn.textContent = kind === 'ios'
+                ? t('iOS 安裝', 'Cài iOS')
+                : kind === 'inapp'
+                ? t('外部開啟', 'Mở ngoài')
+                : t('安裝 App', 'Cài App');
         }
 
         function openInstallGuideModal(kind) {
             const modal = document.getElementById('ios-install-modal');
             if (!modal) return;
 
-            const listEl = modal.querySelector('ol');
-            const titleEl = modal.querySelector('.font-serif');
+            const listEl = document.getElementById('ios-install-list');
+            const titleEl = document.getElementById('ios-install-title');
             if (titleEl) {
                 titleEl.textContent =
                     kind === 'inapp'
-                        ? '請改用外部瀏覽器開啟以安裝 App'
+                        ? t('請改用外部瀏覽器開啟以安裝 App', 'Hãy mở bằng trình duyệt ngoài để cài App')
                         : kind === 'manual'
-                        ? '手動安裝 Viebucks Ops'
-                        : '在 iPhone 安裝 Viebucks Ops';
+                        ? t('手動安裝 Viebucks Ops', 'Cài đặt thủ công Viebucks Ops')
+                        : t('在 iPhone 安裝 Viebucks Ops', 'Cài đặt Viebucks Ops trên iPhone');
             }
             if (listEl) {
                 if (kind === 'inapp') {
-                    listEl.innerHTML =
-                        '<li>目前位於 App 內建瀏覽器（如 Zalo／LINE），可能無法直接安裝。</li>' +
-                        '<li>請點選右上角或底部選單的 <strong>「在瀏覽器開啟」</strong>（Safari / Chrome）。</li>' +
-                        '<li>開啟後再點一次 <strong>安裝 App</strong> 或加入主畫面。</li>';
+                    listEl.innerHTML = currentLang === 'vi'
+                        ? '<li>Bạn đang mở trong trình duyệt tích hợp (Zalo/LINE), có thể không cài trực tiếp được.</li><li>Chọn menu và bấm <strong>"Mở bằng trình duyệt"</strong> (Safari / Chrome).</li><li>Sau đó bấm <strong>Cài App</strong> hoặc thêm vào màn hình chính.</li>'
+                        : '<li>目前位於 App 內建瀏覽器（如 Zalo／LINE），可能無法直接安裝。</li><li>請點選右上角或底部選單的 <strong>「在瀏覽器開啟」</strong>（Safari / Chrome）。</li><li>開啟後再點一次 <strong>安裝 App</strong> 或加入主畫面。</li>';
                 } else if (kind === 'manual') {
-                    listEl.innerHTML =
-                        '<li>確認網址為 <strong>HTTPS</strong> 且 <code>manifest.json</code> 可正常載入。</li>' +
-                        '<li>Chrome / Edge：點網址列右側安裝圖示或選單 <strong>「安裝應用程式」</strong>。</li>' +
-                        '<li>若仍無選項，請至 DevTools → Application 檢查 Manifest 與 Service Worker 錯誤。</li>';
+                    listEl.innerHTML = currentLang === 'vi'
+                        ? '<li>Đảm bảo địa chỉ dùng <strong>HTTPS</strong> và tải được <code>manifest.json</code>.</li><li>Chrome / Edge: bấm biểu tượng cài đặt trên thanh địa chỉ hoặc menu <strong>"Cài đặt ứng dụng"</strong>.</li><li>Nếu chưa thấy, hãy kiểm tra Manifest & Service Worker trong DevTools.</li>'
+                        : '<li>確認網址為 <strong>HTTPS</strong> 且 <code>manifest.json</code> 可正常載入。</li><li>Chrome / Edge：點網址列右側安裝圖示或選單 <strong>「安裝應用程式」</strong>。</li><li>若仍無選項，請至 DevTools → Application 檢查 Manifest 與 Service Worker 錯誤。</li>';
                 } else {
-                    listEl.innerHTML =
-                        '<li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li>' +
-                        '<li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li>' +
-                        '<li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>';
+                    listEl.innerHTML = currentLang === 'vi'
+                        ? '<li>Đảm bảo đang mở bằng <strong>Safari</strong> (không phải Zalo/LINE).</li><li>Bấm biểu tượng <strong>Chia sẻ</strong> ở thanh công cụ bên dưới.</li><li>Cuộn xuống và chọn <strong>"Thêm vào Màn hình chính"</strong>.</li>'
+                        : '<li>確認目前是使用 <strong>Safari</strong> 開啟（非 Zalo／LINE 內建瀏覽器）。</li><li>點選底部工具列的 <strong>分享</strong> 圖示（方框向上箭頭）。</li><li>向下滑動並點選 <strong>「加入主畫面」</strong>。</li>';
                 }
             }
 
@@ -435,7 +530,7 @@
                 const { outcome } = await deferredPwaPrompt.userChoice;
                 deferredPwaPrompt = null;
                 syncInstallButtonVisibility();
-                showToast(outcome === 'accepted' ? '已開始安裝 App' : '已取消安裝');
+                showToast(outcome === 'accepted' ? t('已開始安裝 App', 'Đã bắt đầu cài App') : t('已取消安裝', 'Đã hủy cài đặt'));
                 return;
             }
             openInstallGuideModal(kind);
@@ -444,7 +539,7 @@
         window.addEventListener('appinstalled', () => {
             deferredPwaPrompt = null;
             syncInstallButtonVisibility();
-            showToast('App 已安裝至桌面');
+            showToast(t('App 已安裝至桌面', 'Đã cài đặt App lên màn hình chính'));
         });
 
         function getActiveBrewGuide() {
@@ -516,12 +611,12 @@
             { id: 'signature', zh: '招牌便當', vi: 'Cơm đặc biệt' },
         ];
         let bentoItems = [
-            { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000, qty: 0, tag: '人氣' },
-            { id: 'b8', cat: 'signature', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 80000, qty: 0, tag: '招牌' },
-            { id: 'b9', cat: 'signature', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 80000, qty: 0, tag: '推薦' },
-            { id: 'b10', cat: 'signature', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 80000, qty: 0, tag: '人氣' },
-            { id: 'b11', cat: 'signature', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, tag: '熱銷' },
-            { id: 'b12', cat: 'signature', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, tag: '新品' },
+            { id: 'b7', cat: 'signature', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', price: 80000, qty: 0, tagZh: '人氣', tagVi: 'Hot' },
+            { id: 'b8', cat: 'signature', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', price: 80000, qty: 0, tagZh: '招牌', tagVi: 'Đặc trưng' },
+            { id: 'b9', cat: 'signature', zh: '古早味控肉', vi: 'Thịt kho truyền thống', price: 80000, qty: 0, tagZh: '推薦', tagVi: 'Gợi ý' },
+            { id: 'b10', cat: 'signature', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', price: 80000, qty: 0, tagZh: '人氣', tagVi: 'Hot' },
+            { id: 'b11', cat: 'signature', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', price: 80000, qty: 0, tagZh: '熱銷', tagVi: 'Bán chạy' },
+            { id: 'b12', cat: 'signature', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', price: 80000, qty: 0, tagZh: '新品', tagVi: 'Mới' },
         ];
 
         // --- 咖啡購物資料 ---
@@ -529,7 +624,7 @@
         let coffeeDelivery = 'pickup';
         let coffeePackSize = 'base';
         const coffeePackSizes = [
-            { id: 'base', zh: '標準包裝', vi: 'Quy cách chuẩn' },
+            { id: 'base', zh: '1kg 包裝', vi: 'Gói 1kg' },
             { id: '250g', zh: '250g 包裝', vi: 'Gói 250g' },
             { id: '500g', zh: '500g 包裝', vi: 'Gói 500g' },
         ];
@@ -539,33 +634,33 @@
             { id: 'drip', zh: '濾掛耳 (12g)', vi: 'Phin giấy (12g)' },
         ];
         let coffeeItems = [
-            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', note: '中量 168k / 大量 162k', price: 201300, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', note: '中量 181k / 大量 174k', price: 216200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', note: '中量 208k / 大量 200k', price: 249600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', note: '中量 189k / 大量 182k', price: 226600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', note: '中量 210k / 大量 202k', price: 250700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', note: '中量 230k / 大量 222k', price: 276000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', note: '中量 272k / 大量 262k', price: 325500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', note: '中量 314k / 大量 302k', price: 376100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', note: '中量 376k / 大量 362k', price: 450800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', note: '501+ 3.6k / 2k+ 3.5k', price: 11000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', note: '501+ 3.7k / 2k+ 3.6k', price: 11250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', note: '501+ 4.0k / 2k+ 3.8k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', note: '501+ 3.8k / 2k+ 3.7k', price: 11500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', note: '501+ 4.0k / 2k+ 3.9k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', note: '501+ 4.2k / 2k+ 4.1k', price: 12750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', note: '501+ 4.6k / 2k+ 4.5k', price: 13750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', note: '501+ 5.1k / 2k+ 4.9k', price: 15250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', note: '501+ 5.7k / 2k+ 5.5k', price: 17000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', note: '501+ 6.8k / 2k+ 6.6k', price: 8200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', note: '501+ 7.0k / 2k+ 6.7k', price: 8400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', note: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', note: '501+ 7.1k / 2k+ 6.8k', price: 8500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', note: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', note: '501+ 7.6k / 2k+ 7.3k', price: 9100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', note: '501+ 8.1k / 2k+ 7.8k', price: 9700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', note: '501+ 8.6k / 2k+ 8.2k', price: 10200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
-            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', note: '501+ 9.3k / 2k+ 9.0k', price: 11200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', noteZh: '中量 168k / 大量 162k', noteVi: 'Vừa 168k / Lớn 162k', price: 201300, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', noteZh: '中量 181k / 大量 174k', noteVi: 'Vừa 181k / Lớn 174k', price: 216200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', noteZh: '中量 208k / 大量 200k', noteVi: 'Vừa 208k / Lớn 200k', price: 249600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', noteZh: '中量 189k / 大量 182k', noteVi: 'Vừa 189k / Lớn 182k', price: 226600, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', noteZh: '中量 210k / 大量 202k', noteVi: 'Vừa 210k / Lớn 202k', price: 250700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', noteZh: '中量 230k / 大量 222k', noteVi: 'Vừa 230k / Lớn 222k', price: 276000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', noteZh: '中量 272k / 大量 262k', noteVi: 'Vừa 272k / Lớn 262k', price: 325500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', noteZh: '中量 314k / 大量 302k', noteVi: 'Vừa 314k / Lớn 302k', price: 376100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', noteZh: '中量 376k / 大量 362k', noteVi: 'Vừa 376k / Lớn 362k', price: 450800, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', noteZh: '501+ 3.6k / 2k+ 3.5k', noteVi: '501+ 3.6k / 2k+ 3.5k', price: 11000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', noteZh: '501+ 3.7k / 2k+ 3.6k', noteVi: '501+ 3.7k / 2k+ 3.6k', price: 11250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', noteZh: '501+ 4.0k / 2k+ 3.8k', noteVi: '501+ 4.0k / 2k+ 3.8k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', noteZh: '501+ 3.8k / 2k+ 3.7k', noteVi: '501+ 3.8k / 2k+ 3.7k', price: 11500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', noteZh: '501+ 4.0k / 2k+ 3.9k', noteVi: '501+ 4.0k / 2k+ 3.9k', price: 12000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', noteZh: '501+ 4.2k / 2k+ 4.1k', noteVi: '501+ 4.2k / 2k+ 4.1k', price: 12750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', noteZh: '501+ 4.6k / 2k+ 4.5k', noteVi: '501+ 4.6k / 2k+ 4.5k', price: 13750, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', noteZh: '501+ 5.1k / 2k+ 4.9k', noteVi: '501+ 5.1k / 2k+ 4.9k', price: 15250, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', noteZh: '501+ 5.7k / 2k+ 5.5k', noteVi: '501+ 5.7k / 2k+ 5.5k', price: 17000, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', noteZh: '501+ 6.8k / 2k+ 6.6k', noteVi: '501+ 6.8k / 2k+ 6.6k', price: 8200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', noteZh: '501+ 7.0k / 2k+ 6.7k', noteVi: '501+ 7.0k / 2k+ 6.7k', price: 8400, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', noteZh: '501+ 7.3k / 2k+ 7.0k', noteVi: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', noteZh: '501+ 7.1k / 2k+ 6.8k', noteVi: '501+ 7.1k / 2k+ 6.8k', price: 8500, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', noteZh: '501+ 7.3k / 2k+ 7.0k', noteVi: '501+ 7.3k / 2k+ 7.0k', price: 8700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', noteZh: '501+ 7.6k / 2k+ 7.3k', noteVi: '501+ 7.6k / 2k+ 7.3k', price: 9100, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', noteZh: '501+ 8.1k / 2k+ 7.8k', noteVi: '501+ 8.1k / 2k+ 7.8k', price: 9700, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', noteZh: '501+ 8.6k / 2k+ 8.2k', noteVi: '501+ 8.6k / 2k+ 8.2k', price: 10200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', noteZh: '501+ 9.3k / 2k+ 9.0k', noteVi: '501+ 9.3k / 2k+ 9.0k', price: 11200, qty: 0, packQtys: { base: 0, '250g': 0, '500g': 0 } },
         ];
 
         // --- 貿易、發包、B2B 諮詢狀態 ---
@@ -624,13 +719,6 @@
             return Math.round(base / 2) + 6000;
         }
 
-        // --- 工具函式 ---
-        function t(zh, vi, separator = ' · ') {
-            if (currentLang === 'zh') return zh;
-            if (currentLang === 'vi') return vi;
-            return `${zh}${separator}${vi}`;
-        }
-
         function ensureCoffeePackQtys(item) {
             if (!item.packQtys) {
                 item.packQtys = { base: Number(item.qty) || 0, '250g': 0, '500g': 0 };
@@ -647,8 +735,8 @@
         }
 
         function getCoffeePackLabel(packSize, cat = 'bean') {
-            if (cat === 'steep') return '10g/包';
-            if (cat === 'drip') return '12g/包';
+            if (cat === 'steep') return t('10g/包', '10g/túi');
+            if (cat === 'drip') return t('12g/包', '12g/túi');
             if (packSize === '250g') return '250g';
             if (packSize === '500g') return '500g';
             return '1kg';
@@ -729,8 +817,14 @@
             copyText(message);
             document.getElementById('submit-preview').textContent = message;
             document.getElementById('submit-modal-desc').textContent = synced
-                ? `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}，內容已複製至剪貼簿。`
-                : '已複製內容至剪貼簿；若尚未同步至試算表，請稍後再試。';
+                ? t(
+                    `已同步寫入後台試算表${refId ? `（單號：${refId}）` : ''}，內容已複製至剪貼簿。`,
+                    `Đã đồng bộ vào bảng tính${refId ? ` (Mã đơn: ${refId})` : ''} và sao chép nội dung.`
+                )
+                : t(
+                    '已複製內容至剪貼簿；若尚未同步至試算表，請稍後再試。',
+                    'Đã sao chép nội dung; vui lòng thử lại nếu chưa đồng bộ.'
+                );
             document.getElementById('submit-modal').classList.remove('hidden');
         }
 
@@ -740,15 +834,7 @@
 
         function copyLastSubmittedMsg() {
             copyText(lastSubmittedMsg);
-            showToast('已重新複製內容');
-        }
-
-        function cycleLang() {
-            const order = ['both', 'zh', 'vi'];
-            currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
-            updateBottomNav();
-            renderPage(currentPage);
-            showToast(currentLang === 'both' ? '已切換為中越雙語' : currentLang === 'zh' ? '已切換為繁體中文' : 'Đã chuyển sang Tiếng Việt');
+            showToast(t('已重新複製內容', 'Đã sao chép lại nội dung'));
         }
 
         function updateBottomNav() {
@@ -768,7 +854,7 @@
                 const span = btn.querySelector('span[data-i18n]');
                 if (span) {
                     const key = span.dataset.i18n;
-                    span.textContent = currentLang === 'vi' ? navLabels[key].vi : navLabels[key].zh;
+                    span.textContent = t(navLabels[key].zh, navLabels[key].vi);
                 }
                 if (nav === currentPage) {
                     btn.classList.add('text-matcha', 'font-semibold');
@@ -804,7 +890,6 @@
                 titleEl.textContent = t('便當預約', 'Đặt cơm trước');
                 subEl.textContent = t('填寫數量並併入購物車', 'Nhập số lượng vào giỏ');
                 container.innerHTML = renderBento();
-                showToast(t('提醒：訂購便當需於出餐前 2-3 小時預約', 'Lưu ý: Vui lòng đặt cơm trước giờ giao 2-3 tiếng'));
             } else if (page === 'coffee') {
                 titleEl.textContent = t('咖啡購物', 'Mua cà phê');
                 subEl.textContent = 'Viebucks Coffee Roasters';
@@ -842,11 +927,11 @@
             const coffeeCount = coffeeItems.reduce((s, i) => s + getCoffeeTotalQty(i), 0);
             const totalCart = bentoCount + coffeeCount;
             const tiles = [
-                { id: 'bento', zh: '便當預約', vi: 'Đặt cơm', icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
-                { id: 'coffee', zh: '咖啡購物', vi: 'Cà phê', icon: '☕', badge: `${coffeeCount} ${t('件', 'món')}`, desc: 'Viebucks Roasters' },
-                { id: 'brew', zh: '咖啡沖泡說明', vi: 'Hướng dẫn pha', icon: '🫗', badge: t('含計時器', 'Hẹn giờ'), desc: t('S16 配方・浸泡/濾掛', 'Công thức S16・10g/12g') },
-                { id: 'trade', zh: '貿易諮詢', vi: 'Tư vấn TM', icon: '🌐', badge: `${tradeHistory.length} ${t('筆', 'mục')}`, desc: t('進出口報價・通關', 'XNK & báo giá') },
-                { id: 'outsource', zh: '發包諮詢', vi: 'Thuê ngoài', icon: '🤝', badge: `${outsourceHistory.length} ${t('筆', 'mục')}`, desc: t('外包專案・需求評估', 'Đánh giá dự án') },
+                { id: 'bento', title: t('便當預約', 'Đặt cơm'), icon: '🍱', badge: `${bentoCount} ${t('份', 'phần')}`, desc: t('每日餐點・取餐時段', 'Cơm trưa・Giờ lấy') },
+                { id: 'coffee', title: t('咖啡購物', 'Cà phê'), icon: '☕', badge: `${coffeeCount} ${t('件', 'món')}`, desc: 'Viebucks Roasters' },
+                { id: 'brew', title: t('咖啡沖泡說明', 'Hướng dẫn pha'), icon: '🫗', badge: t('含計時器', 'Hẹn giờ'), desc: t('S16 配方・浸泡/濾掛', 'Công thức S16・10g/12g') },
+                { id: 'trade', title: t('貿易諮詢', 'Tư vấn TM'), icon: '🌐', badge: `${tradeHistory.length} ${t('筆', 'mục')}`, desc: t('進出口報價・通關', 'XNK & báo giá') },
+                { id: 'outsource', title: t('發包諮詢', 'Thuê ngoài'), icon: '🤝', badge: `${outsourceHistory.length} ${t('筆', 'mục')}`, desc: t('外包專案・需求評估', 'Đánh giá dự án') },
             ];
 
             return `
@@ -861,8 +946,7 @@
                                     <span class="text-[10px] font-medium bg-oat text-matchaDark px-2 py-0.5 rounded-full border border-sand">${item.badge}</span>
                                 </div>
                                 <div class="mt-3">
-                                    <div class="font-serif font-bold text-ink text-base leading-snug">${item.zh}</div>
-                                    ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">${item.vi}</div>` : ''}
+                                    <div class="font-serif font-bold text-ink text-base leading-snug">${item.title}</div>
                                     <div class="text-[10px] text-muted/80 mt-1">${item.desc}</div>
                                 </div>
                             </button>
@@ -875,10 +959,9 @@
                             <div class="w-11 h-11 rounded-xl bg-oat border border-sand flex items-center justify-center text-xl shrink-0">🏢</div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-serif font-bold text-ink text-base leading-snug">B2B 專區</span>
+                                    <span class="font-serif font-bold text-ink text-base leading-snug">${t('B2B 專區', 'Khu vực B2B')}</span>
                                     <span class="text-[9px] font-medium bg-matcha/15 text-matchaDark px-2 py-0.5 rounded-full">${t('企業批發', 'Khách sỉ')}</span>
                                 </div>
-                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">Khu vực B2B · Đối tác doanh nghiệp</div>` : ''}
                                 <div class="text-[10px] text-muted/80 mt-0.5">${t('咖啡熟豆批發・掛耳/浸泡代工 OEM/ODM', 'Hạt rang sỉ・Gia công phin giấy / túi ngâm')}</div>
                             </div>
                         </div>
@@ -890,10 +973,9 @@
                             <div class="w-11 h-11 rounded-xl bg-clay/10 border border-clay/25 flex items-center justify-center text-xl shrink-0">${restockUnlocked ? '📦' : '🔒'}</div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-serif font-bold text-ink text-base leading-snug">叫貨專區</span>
+                                    <span class="font-serif font-bold text-ink text-base leading-snug">${t('叫貨專區', 'Đặt hàng sỉ 500g')}</span>
                                     <span class="text-[9px] font-medium ${restockUnlocked ? 'bg-matcha/15 text-matchaDark' : 'bg-clay/15 text-clay'} px-2 py-0.5 rounded-full">${restockUnlocked ? t('已解鎖', 'Đã mở') : t('需密碼', 'Mật khẩu')}</span>
                                 </div>
-                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">Đặt sỉ 500g · Báo giá Viebucks</div>` : ''}
                                 <div class="text-[10px] text-muted/80 mt-0.5">${t('統一 500g 包裝・熟豆/浸泡/濾掛叫貨', 'Thống nhất 500g・Hạt / Ngâm / Phin giấy')}</div>
                             </div>
                         </div>
@@ -919,6 +1001,7 @@
         // --- 咖啡沖泡說明 ---
         function renderBrew() {
             const guide = getActiveBrewGuide();
+            const steps = currentLang === 'vi' ? guide.stepsVi : guide.stepsZh;
 
             return `
                 <div class="fade-in space-y-3.5">
@@ -933,29 +1016,28 @@
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-3 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
                         <div class="flex items-start justify-between gap-2 border-b border-sand pb-2.5">
                             <div>
-                                <div class="font-serif font-bold text-base text-ink">${guide.icon} ${guide.zh}</div>
-                                <div class="text-[10px] text-clay font-medium mt-0.5">${guide.badge}</div>
-                                ${currentLang !== 'zh' ? `<div class="text-[11px] text-muted mt-0.5">${guide.vi}</div>` : ''}
+                                <div class="font-serif font-bold text-base text-ink">${guide.icon} ${t(guide.zh, guide.vi)}</div>
+                                <div class="text-[10px] text-clay font-medium mt-0.5">${t(guide.badgeZh, guide.badgeVi)}</div>
                             </div>
                             <span class="shrink-0 text-[10px] font-medium bg-oat text-matchaDark px-2.5 py-1 rounded-full border border-sand">${t('建議', 'Gợi ý')} ${formatTimer(guide.durationSec)}</span>
                         </div>
 
                         <div class="text-xs text-ink/90 bg-washi border border-sand rounded-xl p-2.5 leading-relaxed">
-                            <span class="font-bold text-matchaDark">${t('風味特色', 'Hương vị')}：</span>${guide.flavor}
+                            <span class="font-bold text-matchaDark">${t('風味特色', 'Hương vị')}：</span>${t(guide.flavorZh, guide.flavorVi)}
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center">
                             <div class="bg-washi border border-sand rounded-xl p-2">
                                 <div class="text-[10px] text-muted">${t('粉水比', 'Tỷ lệ')}</div>
-                                <div class="text-[11px] font-bold text-ink mt-0.5 leading-snug">${guide.ratio}</div>
+                                <div class="text-[11px] font-bold text-ink mt-0.5 leading-snug">${t(guide.ratioZh, guide.ratioVi)}</div>
                             </div>
                             <div class="bg-washi border border-sand rounded-xl p-2">
                                 <div class="text-[10px] text-muted">${t('水溫', 'Nhiệt độ')}</div>
-                                <div class="text-[11px] font-bold text-clay mt-0.5 leading-snug">${guide.temp}</div>
+                                <div class="text-[11px] font-bold text-clay mt-0.5 leading-snug">${guide.tempZh ? t(guide.tempZh, guide.tempVi) : guide.temp}</div>
                             </div>
                             <div class="bg-washi border border-sand rounded-xl p-2">
                                 <div class="text-[10px] text-muted">${t('研磨度', 'Độ xay')}</div>
-                                <div class="text-[11px] font-bold text-matchaDark mt-0.5 leading-snug">${guide.grind}</div>
+                                <div class="text-[11px] font-bold text-matchaDark mt-0.5 leading-snug">${t(guide.grindZh, guide.grindVi)}</div>
                             </div>
                         </div>
 
@@ -978,13 +1060,13 @@
                     <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5">
                         <div class="font-serif font-bold text-xs text-ink">📋 ${t('沖煮步驟', 'Các bước pha')}</div>
                         <ol class="space-y-2 text-xs text-ink/90 leading-relaxed list-decimal list-inside">
-                            ${guide.steps.map(step => `<li>${step}</li>`).join('')}
+                            ${steps.map(step => `<li>${step}</li>`).join('')}
                         </ol>
                     </div>
 
                     <div class="bg-oat/80 border border-sand rounded-2xl p-3.5 space-y-1.5">
                         <div class="font-serif font-bold text-xs text-ink">🧼 ${t('器具使用與清潔保養', 'Vệ sinh & bảo quản dụng cụ')}</div>
-                        <p class="text-xs text-muted leading-relaxed">${guide.care}</p>
+                        <p class="text-xs text-muted leading-relaxed">${t(guide.careZh, guide.careVi)}</p>
                     </div>
 
                     <button onclick="navigate('coffee')" class="w-full py-3 rounded-xl bg-ink text-washi font-bold text-xs shadow hover:brightness-105 active:scale-[0.99] transition">
@@ -1029,10 +1111,9 @@
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
                                 <div>
                                     <div class="flex items-start justify-between gap-1">
-                                        <span class="font-serif font-bold text-xs text-ink leading-snug">${item.zh}</span>
-                                        ${item.tag ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-clay/15 text-clay font-medium">${item.tag}</span>` : ''}
+                                        <span class="font-serif font-bold text-xs text-ink leading-snug">${t(item.zh, item.vi)}</span>
+                                        <span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-clay/15 text-clay font-medium">${t(item.tagZh, item.tagVi)}</span>
                                     </div>
-                                    ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
                                     <div class="text-xs font-bold text-matcha mt-1.5">${formatVND(item.price)} đ</div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/70">
@@ -1096,7 +1177,7 @@
                         <div class="grid grid-cols-3 gap-1.5 text-xs font-medium">
                             ${coffeePackSizes.map(pk => `
                                 <button onclick="coffeePackSize='${pk.id}'; renderPage('coffee')" class="py-1.5 rounded-xl border transition ${coffeePackSize === pk.id ? 'bg-ink text-washi border-ink' : 'bg-washi text-muted border-sand hover:border-matcha/50'}">
-                                    ${pk.id === 'base' ? t('1kg 包裝', 'Gói 1kg') : t(pk.zh, pk.vi)}
+                                    ${t(pk.zh, pk.vi)}
                                 </button>
                             `).join('')}
                         </div>
@@ -1113,13 +1194,12 @@
                             return `
                             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(63,58,52,0.03)]">
                                 <div>
-                                    <div class="font-serif font-bold text-xs text-ink leading-snug">${item.zh}</div>
-                                    ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted mt-0.5 leading-tight">${item.vi}</div>` : ''}
-                                    <div class="text-[9px] text-clay mt-1">${item.note}</div>
+                                    <div class="font-serif font-bold text-xs text-ink leading-snug">${t(item.zh, item.vi)}</div>
+                                    <div class="text-[9px] text-clay mt-1">${t(item.noteZh, item.noteVi)}</div>
                                     <div class="text-xs font-bold text-matcha mt-1">${formatVND(currentPackPrice)} đ <span class="text-[10px] font-normal text-muted">(${packLabel})</span></div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand/70">
-                                    <label class="text-[10px] text-muted shrink-0">${packLabel}${item.cat === 'bean' && itemTotalQty > 0 ? ` · 共${itemTotalQty}` : ''}</label>
+                                    <label class="text-[10px] text-muted shrink-0">${packLabel}${item.cat === 'bean' && itemTotalQty > 0 ? ` · ${t('共', 'Tổng ')}${itemTotalQty}` : ''}</label>
                                     <input type="number" min="0" inputmode="numeric" value="${currentPackQty > 0 ? currentPackQty : ''}" placeholder="0" onchange="setCoffeeQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
                                 </div>
                             </div>
@@ -1171,7 +1251,7 @@
                         pickedCoffeeEntries.push({
                             id: item.id,
                             packSize: pk,
-                            zh: `${item.zh} (${getCoffeePackLabel(pk, item.cat)})`,
+                            label: `${t(item.zh, item.vi)} (${getCoffeePackLabel(pk, item.cat)})`,
                             qty,
                             price: getCoffeePackPrice(item, pk)
                         });
@@ -1206,14 +1286,14 @@
                                 ${pickedBento.map(item => `
                                     <div class="flex items-center justify-between gap-2 text-xs">
                                         <div class="min-w-0 flex-1">
-                                            <div class="font-medium text-ink truncate">${item.zh}</div>
+                                            <div class="font-medium text-ink truncate">${t(item.zh, item.vi)}</div>
                                             <div class="text-[10px] text-muted">${formatVND(item.price)} đ</div>
                                         </div>
                                         <input type="number" min="0" inputmode="numeric" value="${item.qty}" onchange="setCartItemQty('bento', '${item.id}', this.value)" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
                                         <div class="w-16 text-right font-bold text-matcha">${formatVND(item.qty * item.price)}</div>
                                     </div>
                                 `).join('')}
-                                ${bentoNote ? `<div class="text-[10px] text-clay bg-washi rounded-lg p-2">備註：${bentoNote}</div>` : ''}
+                                ${bentoNote ? `<div class="text-[10px] text-clay bg-washi rounded-lg p-2">${t('備註', 'Ghi chú')}：${bentoNote}</div>` : ''}
                             </div>
                         ` : ''}
 
@@ -1226,7 +1306,7 @@
                                 ${pickedCoffeeEntries.map(entry => `
                                     <div class="flex items-center justify-between gap-2 text-xs">
                                         <div class="min-w-0 flex-1">
-                                            <div class="font-medium text-ink truncate">${entry.zh}</div>
+                                            <div class="font-medium text-ink truncate">${entry.label}</div>
                                             <div class="text-[10px] text-muted">${formatVND(entry.price)} đ</div>
                                         </div>
                                         <input type="number" min="0" inputmode="numeric" value="${entry.qty}" onchange="setCartItemQty('coffee', '${entry.id}', this.value, '${entry.packSize}')" class="w-12 text-center font-bold bg-washi border border-sand rounded-lg py-1">
@@ -1288,7 +1368,7 @@
                         const qty = Number(q[pk]) || 0;
                         if (qty > 0) {
                             pickedCoffeeEntries.push({
-                                zh: `${item.zh} (${getCoffeePackLabel(pk, item.cat)})`,
+                                label: `${t(item.zh, item.vi)} (${getCoffeePackLabel(pk, item.cat)})`,
                                 qty,
                                 price: getCoffeePackPrice(item, pk)
                             });
@@ -1296,7 +1376,7 @@
                     });
                 });
                 if (pickedBento.length === 0 && pickedCoffeeEntries.length === 0) {
-                    showToast('購物車是空的');
+                    showToast(t('購物車是空的', 'Giỏ hàng đang trống'));
                     return;
                 }
                 if (pickedBento.length > 0) {
@@ -1311,7 +1391,7 @@
                     }
                 }
                 if (!cartCustomer.name.trim() || !cartCustomer.phone.trim()) {
-                    showToast('請填寫訂購人名字與電話');
+                    showToast(t('請填寫訂購人名字與電話', 'Vui lòng nhập họ tên và số điện thoại'));
                     return;
                 }
                 const bentoSubtotal = pickedBento.reduce((s, i) => s + i.qty * i.price, 0);
@@ -1321,27 +1401,27 @@
                 const grandTotal = bentoSubtotal + coffeeTotalWithShip;
 
                 const parts = [];
-                if (pickedBento.length > 0) parts.push(`便當(${bentoPickupTime}): ` + pickedBento.map(i => `${i.zh} x${i.qty}`).join(', '));
-                if (pickedCoffeeEntries.length > 0) parts.push(`咖啡(${coffeeDelivery === 'pickup' ? '自取' : '宅配'}): ` + pickedCoffeeEntries.map(i => `${i.zh} x${i.qty}`).join(', '));
+                if (pickedBento.length > 0) parts.push(`${t('便當', 'Cơm')}(${bentoPickupTime}): ` + pickedBento.map(i => `${t(i.zh, i.vi)} x${i.qty}`).join(', '));
+                if (pickedCoffeeEntries.length > 0) parts.push(`${t('咖啡', 'Cà phê')}(${coffeeDelivery === 'pickup' ? t('自取', 'Tự lấy') : t('宅配', 'Giao hàng')}): ` + pickedCoffeeEntries.map(i => `${i.label} x${i.qty}`).join(', '));
 
                 const orderId = genId('ORD');
-                let msg = `【訂購單 ${orderId}】\n`;
+                let msg = `【${t('訂購單', 'Đơn hàng')} ${orderId}】\n`;
                 if (pickedBento.length > 0) {
-                    msg += `🍱 便當 (${bentoPickupTime})\n` + pickedBento.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
-                    if (bentoNote) msg += `備註：${bentoNote}\n`;
+                    msg += `🍱 ${t('便當', 'Cơm')} (${bentoPickupTime})\n` + pickedBento.map(i => `${t(i.zh, i.vi)} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
+                    if (bentoNote) msg += `${t('備註', 'Ghi chú')}：${bentoNote}\n`;
                 }
                 if (pickedCoffeeEntries.length > 0) {
-                    msg += `☕ 咖啡 (${coffeeDelivery === 'pickup' ? '自取' : '宅配'})\n` + pickedCoffeeEntries.map(i => `${i.zh} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
-                    if (shippingFee > 0) msg += `運費：${formatVND(shippingFee)}\n`;
+                    msg += `☕ ${t('咖啡', 'Cà phê')} (${coffeeDelivery === 'pickup' ? t('自取', 'Tự lấy') : t('宅配', 'Giao hàng')})\n` + pickedCoffeeEntries.map(i => `${i.label} x${i.qty} = ${formatVND(i.qty * i.price)}`).join('\n') + `\n`;
+                    if (shippingFee > 0) msg += `${t('運費', 'Phí giao')}：${formatVND(shippingFee)}\n`;
                 }
-                msg += `總計：${formatVND(grandTotal)} đ\n姓名：${cartCustomer.name}\n電話：${cartCustomer.phone}\n地址：${cartCustomer.address || '未填'}`;
+                msg += `${t('總計', 'Tổng cộng')}：${formatVND(grandTotal)} đ\n${t('姓名', 'Họ tên')}：${cartCustomer.name}\n${t('電話', 'SĐT')}：${cartCustomer.phone}\n${t('地址', 'Địa chỉ')}：${cartCustomer.address || t('未填', 'Không có')}`;
 
                 const synced = await syncToGoogleSheet({
                     id: orderId,
                     type: 'order',
                     customer: cartCustomer.name,
                     phone: cartCustomer.phone,
-                    address: cartCustomer.address || '未填',
+                    address: cartCustomer.address || t('未填', 'Không có'),
                     summary: parts.join(' | '),
                     detail: msg,
                     amount: grandTotal,
@@ -1394,7 +1474,7 @@
                                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-1.5">
                                     <div class="flex justify-between items-center">
                                         <span class="font-serif font-bold text-xs text-ink">${item.product}</span>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-oat text-matchaDark">${item.direction === 'import' ? '進口' : '出口'} · ${item.incoterm}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-oat text-matchaDark">${item.direction === 'import' ? t('進口', 'Nhập') : t('出口', 'Xuất')} · ${item.incoterm}</span>
                                     </div>
                                     <div class="text-[11px] text-muted">${t('數量', 'SL')}: ${item.qty} · ${item.contact}</div>
                                     <div class="text-[10px] text-muted">${item.date}</div>
@@ -1409,16 +1489,17 @@
         async function submitTrade() {
             await runOnce('trade', 'submit-trade-btn', t('送出中…', 'Đang gửi…'), async () => {
                 if (!tradeForm.product.trim() || !tradeForm.contact.trim()) {
-                    showToast('請填寫產品名稱與聯絡方式');
+                    showToast(t('請填寫產品名稱與聯絡方式', 'Vui lòng nhập tên sản phẩm và liên hệ'));
                     return;
                 }
                 const tradeId = genId('TRD');
                 const record = { ...tradeForm, date: nowStr() };
                 tradeHistory.unshift(record);
-                const msg = `【貿易諮詢 ${tradeId}】\n方向：${record.direction === 'import' ? '進口至越南' : '越南出口'}\n產品：${record.product}\n數量：${record.qty || '未填'} (${record.incoterm})\n聯絡：${record.contact}\n說明：${record.note || '無'}`;
+                const dirLabel = record.direction === 'import' ? t('進口至越南', 'Nhập khẩu') : t('越南出口', 'Xuất khẩu');
+                const msg = `【${t('貿易諮詢', 'Tư vấn thương mại')} ${tradeId}】\n${t('方向', 'Hướng')}：${dirLabel}\n${t('產品', 'Sản phẩm')}：${record.product}\n${t('數量', 'SL')}：${record.qty || t('未填', 'Chưa nhập')} (${record.incoterm})\n${t('聯絡', 'Liên hệ')}：${record.contact}\n${t('說明', 'Ghi chú')}：${record.note || t('無', 'Không')}`;
                 const synced = await syncToGoogleSheet({
                     id: tradeId, type: 'trade', customer: record.contact, phone: record.contact, address: record.incoterm,
-                    summary: `${record.direction === 'import' ? '進口' : '出口'}｜${record.product} (${record.qty || '未填'})`,
+                    summary: `${dirLabel}｜${record.product} (${record.qty || t('未填', 'Chưa nhập')})`,
                     detail: msg, amount: 0, bentoAmount: 0, coffeeAmount: 0, status: 'pending', createdAt: record.date
                 });
                 tradeForm = { direction: 'import', product: '', qty: '', incoterm: 'FOB', contact: '', note: '' };
@@ -1479,13 +1560,13 @@
         async function submitOutsource() {
             await runOnce('outsource', 'submit-outsource-btn', t('送出中…', 'Đang gửi…'), async () => {
                 if (!outsourceForm.desc.trim() || !outsourceForm.contact.trim()) {
-                    showToast('請填寫需求說明與聯絡方式');
+                    showToast(t('請填寫需求說明與聯絡方式', 'Vui lòng nhập mô tả và liên hệ'));
                     return;
                 }
                 const outId = genId('OUT');
                 const record = { ...outsourceForm, date: nowStr() };
                 outsourceHistory.unshift(record);
-                const msg = `【發包諮詢 ${outId}】\n類型：${record.category}\n時程：${record.timeline}\n預算：${record.budget}\n聯絡：${record.contact}\n需求：${record.desc}`;
+                const msg = `【${t('發包諮詢', 'Tư vấn thuê ngoài')} ${outId}】\n${t('類型', 'Loại')}：${record.category}\n${t('時程', 'Thời gian')}：${record.timeline}\n${t('預算', 'Ngân sách')}：${record.budget}\n${t('聯絡', 'Liên hệ')}：${record.contact}\n${t('需求', 'Mô tả')}：${record.desc}`;
                 const synced = await syncToGoogleSheet({
                     id: outId, type: 'outsource', customer: record.contact, phone: record.contact, address: record.timeline,
                     summary: `${record.category}｜${record.budget}`,
@@ -1552,16 +1633,16 @@
         async function submitB2B() {
             await runOnce('b2b', 'submit-b2b-btn', t('送出中…', 'Đang gửi…'), async () => {
                 if (!b2bForm.company.trim() || !b2bForm.contact.trim()) {
-                    showToast('請填寫公司名稱與聯絡方式');
+                    showToast(t('請填寫公司名稱與聯絡方式', 'Vui lòng nhập tên công ty và liên hệ'));
                     return;
                 }
                 const b2bId = genId('B2B');
                 const record = { ...b2bForm, date: nowStr() };
                 b2bHistory.unshift(record);
-                const msg = `【B2B 批發詢價 ${b2bId}】\n公司/店家：${record.company}\n需求品項：${record.productType}\n預估用量：${record.volume || '未填'}\n聯絡方式：${record.contact}\n需求說明：${record.note || '無'}`;
+                const msg = `【${t('B2B 批發詢價', 'Yêu cầu báo giá B2B')} ${b2bId}】\n${t('公司/店家', 'Công ty/Quán')}：${record.company}\n${t('需求品項', 'Hạng mục')}：${record.productType}\n${t('預估用量', 'Sản lượng')}：${record.volume || t('未填', 'Chưa nhập')}\n${t('聯絡方式', 'Liên hệ')}：${record.contact}\n${t('需求說明', 'Ghi chú')}：${record.note || t('無', 'Không')}`;
                 const synced = await syncToGoogleSheet({
-                    id: b2bId, type: 'b2b', customer: record.company, phone: record.contact, address: record.volume || '未填',
-                    summary: `B2B｜${record.productType} (${record.volume || '未填'})`,
+                    id: b2bId, type: 'b2b', customer: record.company, phone: record.contact, address: record.volume || t('未填', 'Chưa nhập'),
+                    summary: `B2B｜${record.productType} (${record.volume || t('未填', 'Chưa nhập')})`,
                     detail: msg, amount: 0, bentoAmount: 0, coffeeAmount: 0, status: 'pending', createdAt: record.date
                 });
                 b2bForm = { company: '', productType: 'bean', volume: '', contact: '', note: '' };
@@ -1577,7 +1658,7 @@
                 restockUnlocked = true;
                 restockPassError = '';
                 restockPassInput = '';
-                showToast('已解鎖叫貨專區');
+                showToast(t('已解鎖叫貨專區', 'Đã mở khóa khu vực đặt sỉ'));
                 renderPage('restock');
             } else {
                 restockPassError = t('密碼錯誤，請重新輸入', 'Mật khẩu không đúng');
@@ -1589,7 +1670,7 @@
             restockUnlocked = false;
             restockPassInput = '';
             restockPassError = '';
-            showToast('已鎖定叫貨專區');
+            showToast(t('已鎖定叫貨專區', 'Đã khóa khu vực đặt sỉ'));
             renderPage('restock');
         }
 
@@ -1639,7 +1720,7 @@
                 <div class="fade-in space-y-3.5">
                     <div class="bg-oat border border-sand rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
                         <div class="text-muted">
-                            <span class="font-bold text-ink">Viebucks</span> · ${t('統一 500g（原價/2 + 6,000）', 'Quy cách 500g')}
+                            <span class="font-bold text-ink">Viebucks</span> · ${t('統一 500g（原價/2 + 6,000）', 'Quy cách 500g (giá gốc/2 + 6.000)')}
                         </div>
                         <button onclick="lockRestock()" class="px-2.5 py-1 rounded-lg bg-[#fffdf9] border border-sand text-[11px] text-clay font-medium">🔒 ${t('鎖定', 'Khóa')}</button>
                     </div>
@@ -1666,8 +1747,7 @@
                             return `
                                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex items-center justify-between gap-2.5">
                                     <div class="min-w-0 flex-1">
-                                        <div class="font-serif font-bold text-xs text-ink truncate">${item.zh}</div>
-                                        ${currentLang !== 'zh' ? `<div class="text-[10px] text-muted truncate">${item.vi}</div>` : ''}
+                                        <div class="font-serif font-bold text-xs text-ink truncate">${t(item.zh, item.vi)}</div>
                                         <div class="text-[11px] font-bold text-matcha mt-0.5">${formatVND(unit500)} đ <span class="text-[10px] font-normal text-muted">/ 500g</span></div>
                                     </div>
                                     <input type="number" min="0" inputmode="numeric" value="${item.qty > 0 ? item.qty : ''}" placeholder="0" onchange="setRestockQty('${item.id}', this.value)" class="w-16 text-center text-xs font-bold text-ink bg-washi border border-sand rounded-lg py-1.5 px-1 focus:outline-none focus:ring-1 focus:ring-matcha">
@@ -1704,21 +1784,21 @@
             await runOnce('restock', 'submit-restock-btn', t('送出中…', 'Đang gửi…'), async () => {
                 const picked = restockItems.filter(i => i.qty > 0);
                 if (picked.length === 0) {
-                    showToast('請至少填寫一項叫貨數量');
+                    showToast(t('請至少填寫一項叫貨數量', 'Vui lòng nhập ít nhất 1 sản phẩm'));
                     return;
                 }
                 if (!restockCustomer.name.trim() || !restockCustomer.phone.trim()) {
-                    showToast('請填寫公司/聯絡人與電話');
+                    showToast(t('請填寫公司/聯絡人與電話', 'Vui lòng nhập tên liên hệ và số điện thoại'));
                     return;
                 }
-                const tierLabel = restockTier === 'small' ? '小量級' : restockTier === 'med' ? '中量級' : '大量級';
+                const tierLabel = restockTier === 'small' ? t('小量級', 'Nhỏ') : restockTier === 'med' ? t('中量級', 'Vừa') : t('大量級', 'Lớn');
                 const totalAmount = picked.reduce((s, i) => s + i.qty * calcRestock500gPrice(i, restockTier), 0);
                 const restockId = genId('RST');
                 const lines = picked.map(i => {
                     const unit = calcRestock500gPrice(i, restockTier);
-                    return `${i.zh} (500g) x${i.qty} = ${formatVND(i.qty * unit)}`;
+                    return `${t(i.zh, i.vi)} (500g) x${i.qty} = ${formatVND(i.qty * unit)}`;
                 });
-                const msg = `【叫貨單 ${restockId}】\n級距：${tierLabel}（統一 500g）\n` + lines.join('\n') + `\n總計：${formatVND(totalAmount)} đ\n聯絡：${restockCustomer.name} / ${restockCustomer.phone}\n備註：${restockCustomer.note || '無'}`;
+                const msg = `【${t('叫貨單', 'Đơn đặt sỉ')} ${restockId}】\n${t('級距', 'Mức giá')}：${tierLabel}（500g）\n` + lines.join('\n') + `\n${t('總計', 'Tổng cộng')}：${formatVND(totalAmount)} đ\n${t('聯絡', 'Liên hệ')}：${restockCustomer.name} / ${restockCustomer.phone}\n${t('備註', 'Ghi chú')}：${restockCustomer.note || t('無', 'Không')}`;
 
                 const synced = await syncToGoogleSheet({
                     id: restockId,
@@ -1726,7 +1806,7 @@
                     customer: restockCustomer.name,
                     phone: restockCustomer.phone,
                     address: restockCustomer.note || tierLabel,
-                    summary: `叫貨 500g (${tierLabel})｜${picked.map(i => `${i.zh} x${i.qty}`).join(', ')}`,
+                    summary: `${t('叫貨 500g', 'Đặt sỉ 500g')} (${tierLabel})｜${picked.map(i => `${t(i.zh, i.vi)} x${i.qty}`).join(', ')}`,
                     detail: msg,
                     amount: totalAmount,
                     bentoAmount: 0,
@@ -1744,8 +1824,8 @@
 
         // 初始化與 PWA 註冊
         function initApp() {
+            updateStaticChromeTexts();
             navigate('home');
-            syncInstallButtonVisibility();
             if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
