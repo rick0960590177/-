@@ -83,15 +83,14 @@
         <section id="panel-products" class="hidden space-y-4">
             <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <button data-pcat="all" onclick="setProdCat('all')" class="pcat-btn px-3 py-1.5 rounded-full bg-matcha text-washi font-medium">全部 (33)</button>
-                    <button data-pcat="bento" onclick="setProdCat('bento')" class="pcat-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">便當</button>
-                    <button data-pcat="bean" onclick="setProdCat('bean')" class="pcat-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">熟豆 1kg/500g</button>
+                    <button data-pcat="all" onclick="setProdCat('all')" class="pcat-btn px-3 py-1.5 rounded-full bg-matcha text-washi font-medium">全部</button>
+                    <button data-pcat="bean" onclick="setProdCat('bean')" class="pcat-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">熟豆 500g</button>
                     <button data-pcat="steep" onclick="setProdCat('steep')" class="pcat-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">浸泡 10g</button>
                     <button data-pcat="drip" onclick="setProdCat('drip')" class="pcat-btn px-3 py-1.5 rounded-full bg-oat text-muted border border-sand">濾掛 12g</button>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="addProductRow()" class="px-3 py-2 rounded-xl bg-oat border border-sand text-xs font-medium hover:bg-sand/60">+ 新增產品</button>
-                    <button onclick="saveProducts()" class="px-4 py-2 rounded-xl bg-clay text-washi text-xs font-bold hover:opacity-90">儲存產品數量與價格</button>
+                    <button onclick="saveProducts()" class="px-4 py-2 rounded-xl bg-clay text-washi text-xs font-bold hover:opacity-90">儲存產品數量</button>
                 </div>
             </div>
             <div class="bg-[#fffdf9] border border-sand rounded-2xl overflow-hidden">
@@ -99,10 +98,10 @@
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-oat border-b border-sand text-muted">
-                                <th class="py-3 px-3">ID / 分類</th>
+                                <th class="py-3 px-3">分類</th>
                                 <th class="py-3 px-3">中文名稱</th>
                                 <th class="py-3 px-3">越文名稱</th>
-                                <th class="py-3 px-3 text-right">主價 / 小量</th>
+                                <th class="py-3 px-3 text-right">小量價</th>
                                 <th class="py-3 px-3 text-right">中量價</th>
                                 <th class="py-3 px-3 text-right">大量價</th>
                                 <th class="py-3 px-3 text-right">可訂數量</th>
@@ -169,48 +168,21 @@
     </div>
 
     <script>
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx4nWavkaxgLd3d5NW7eKqrCxwOP0_wXqZBNqHVUU_scL4qcPJQLrQv5y62iuBx16Hg/exec';
         const ACCOUNTS_KEY = 'solo_ops_restock_accounts_v1';
-        const PRODUCTS_KEY = 'solo_ops_restock_products_v2';
+        const PRODUCTS_KEY = 'solo_ops_restock_products_v1';
 
         const TYPE_LABELS = { order: '訂單', restock: '叫貨', b2b: 'B2B', trade: '貿易', outsource: '發包' };
         const STATUS_OPTIONS = ['pending', 'processing', 'done', 'cancelled'];
         const STATUS_LABELS = { pending: '待處理', processing: '處理中', done: '已完成', cancelled: '已取消' };
 
         const DEFAULT_PRODUCTS = [
-            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', vi: 'Nạm bò kho tàu', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'b9', cat: 'bento', zh: '古早味控肉', vi: 'Thịt kho truyền thống', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', vi: 'Thịt bò xào hành', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'b11', cat: 'bento', zh: '梅花叉燒', vi: 'Xá xíu nạc vai', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'b12', cat: 'bento', zh: '古早味豬腳', vi: 'Giò heo kho truyền thống', small: 80000, med: 80000, large: 80000, qty: 999 },
-            { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 201300, med: 191000, large: 181000, qty: 999 },
-            { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 216200, med: 205000, large: 195000, qty: 999 },
-            { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey', small: 249600, med: 237000, large: 225000, qty: 999 },
-            { id: 'rb4', cat: 'bean', zh: '經典配方 90R : 10A', vi: 'Cổ điển 90R : 10A', small: 226600, med: 215000, large: 204000, qty: 999 },
-            { id: 'rb5', cat: 'bean', zh: '義式商業 80R : 20A', vi: 'Espresso 80R : 20A', small: 250700, med: 238000, large: 226000, qty: 999 },
-            { id: 'rb6', cat: 'bean', zh: '均衡配方 70R : 30A', vi: 'Cân bằng 70R : 30A', small: 276000, med: 262000, large: 248000, qty: 999 },
-            { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', vi: 'Cao cấp 50R : 50A', small: 325500, med: 309000, large: 293000, qty: 999 },
-            { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', small: 376100, med: 357000, large: 338000, qty: 999 },
-            { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica Lâm Đồng', small: 450800, med: 428000, large: 406000, qty: 999 },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', small: 11000, med: 10500, large: 10000, qty: 999 },
-            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', vi: 'Ngâm Robusta Clean', small: 11250, med: 10700, large: 10200, qty: 999 },
-            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', vi: 'Ngâm Robusta Honey', small: 12000, med: 11400, large: 10800, qty: 999 },
-            { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', vi: 'Ngâm 90R : 10A', small: 11500, med: 10900, large: 10400, qty: 999 },
-            { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', vi: 'Ngâm 80R : 20A', small: 12000, med: 11400, large: 10800, qty: 999 },
-            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', vi: 'Ngâm 70R : 30A', small: 12750, med: 12100, large: 11500, qty: 999 },
-            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', vi: 'Ngâm 50R : 50A', small: 13750, med: 13000, large: 12400, qty: 999 },
-            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', vi: 'Ngâm 30R : 70A', small: 15250, med: 14500, large: 13700, qty: 999 },
-            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', vi: 'Ngâm 100% Arabica', small: 17000, med: 16150, large: 15300, qty: 999 },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 8200, med: 7800, large: 7400, qty: 999 },
-            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', vi: 'Phin giấy Robusta Clean', small: 8400, med: 8000, large: 7600, qty: 999 },
-            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', vi: 'Phin giấy Robusta Honey', small: 8700, med: 8300, large: 7900, qty: 999 },
-            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', vi: 'Phin giấy 90R : 10A', small: 8500, med: 8100, large: 7700, qty: 999 },
-            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', vi: 'Phin giấy 80R : 20A', small: 8700, med: 8300, large: 7900, qty: 999 },
-            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', vi: 'Phin giấy 70R : 30A', small: 9100, med: 8650, large: 8200, qty: 999 },
-            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', vi: 'Phin giấy 50R : 50A', small: 9700, med: 9200, large: 8750, qty: 999 },
-            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', vi: 'Phin giấy 30R : 70A', small: 10200, med: 9700, large: 9200, qty: 999 },
-            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', vi: 'Phin giấy 100% Arabica', small: 11200, med: 10650, large: 10100, qty: 999 },
+            { id: 'r_bean_1', cat: 'bean', zh: '100% Robusta S16 自然日曬', vi: '100% Robusta S16 Natural', small: 175000, med: 168000, large: 162000, qty: 999 },
+            { id: 'r_bean_2', cat: 'bean', zh: '100% Robusta S16 水洗色選', vi: '100% Robusta S16 Clean', small: 188000, med: 181000, large: 174000, qty: 999 },
+            { id: 'r_bean_3', cat: 'bean', zh: '100% Robusta S16 蜜處理', vi: '100% Robusta S16 Honey / Washed', small: 217000, med: 208000, large: 200000, qty: 999 },
+            { id: 'r_bean_9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', vi: '100% Arabica S16 Lâm Đồng', small: 392000, med: 376000, large: 362000, qty: 999 },
+            { id: 'r_steep_1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Túi ngâm Robusta Natural', small: 3800, med: 3600, large: 3500, qty: 999 },
+            { id: 'r_drip_1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', small: 7100, med: 6800, large: 6600, qty: 999 },
         ];
 
         let allRecords = [];
@@ -268,7 +240,7 @@
             return allRecords.filter(r => {
                 if (activeType !== 'all' && String(r.type || 'order') !== activeType) return false;
                 if (!q) return true;
-                return [r.id, r.type, r.customer, r.phone, r.address, r.summary, r.detail, r.status].map(x => String(x || '').toLowerCase()).join(' ').includes(q);
+                return [r.id, r.type, r.customer, r.phone, r.address, r.summary, r.status].map(x => String(x || '').toLowerCase()).join(' ').includes(q);
             });
         }
 
@@ -290,7 +262,7 @@
                         <td class="py-3 px-3.5 whitespace-nowrap"><div class="font-bold text-ink">${escapeHtml(id)}</div><div class="text-[11px] text-muted">${escapeHtml(r.createdAt || r.updatedAt || '')}</div></td>
                         <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-oat border border-sand text-[11px] text-matchaDark font-medium">${escapeHtml(TYPE_LABELS[typeKey] || typeKey)}</span></td>
                         <td class="py-3 px-3.5"><div class="font-medium text-ink">${escapeHtml(r.customer || '-')}</div><div class="text-[11px] text-muted">${escapeHtml(r.phone || '')}</div></td>
-                        <td class="py-3 px-3.5 max-w-[260px]"><div class="text-ink line-clamp-2">${escapeHtml(r.summary || r.detail || '')}</div></td>
+                        <td class="py-3 px-3.5 max-w-[260px]"><div class="text-ink line-clamp-2">${escapeHtml(r.summary || '')}</div></td>
                         <td class="py-3 px-3.5 text-right whitespace-nowrap font-bold text-matchaDark">${formatVND(r.amount)}</td>
                         <td class="py-3 px-3.5 whitespace-nowrap">
                             <select data-action="status" data-id="${escapeHtml(id)}" ${disabled} class="text-xs bg-washi border border-sand rounded-lg px-2 py-1 disabled:opacity-50">
@@ -324,11 +296,9 @@
             }
             tbody.innerHTML = list.map(p => `
                 <tr class="hover:bg-washi/70">
-                    <td class="py-2 px-3 whitespace-nowrap">
-                        <div class="font-mono text-[11px] text-muted mb-0.5">${escapeHtml(p.id)}</div>
+                    <td class="py-2 px-3">
                         <select onchange="updateProd('${escapeHtml(p.id)}','cat',this.value)" class="bg-washi border border-sand rounded-lg px-2 py-1">
-                            <option value="bento" ${p.cat==='bento'?'selected':''}>便當</option>
-                            <option value="bean" ${p.cat==='bean'?'selected':''}>熟豆</option>
+                            <option value="bean" ${p.cat==='bean'?'selected':''}>熟豆 500g</option>
                             <option value="steep" ${p.cat==='steep'?'selected':''}>浸泡 10g</option>
                             <option value="drip" ${p.cat==='drip'?'selected':''}>濾掛 12g</option>
                         </select>
@@ -366,24 +336,9 @@
 
         async function saveProducts() {
             localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
-            const updatedAt = new Date().toISOString();
-            const normalized = products.map(p => ({
-                id: String(p.id || '').trim(),
-                cat: String(p.cat || 'bean').trim(),
-                zh: String(p.zh || '').trim(),
-                vi: String(p.vi || '').trim(),
-                price: toNum(p.small),
-                small: toNum(p.small),
-                med: toNum(p.med),
-                large: toNum(p.large),
-                qty: Math.max(0, toNum(p.qty)),
-                updatedAt
-            }));
             try {
-                const res = await postAction('save_products', { products: normalized, updatedAt });
-                document.getElementById('sync-status').textContent = res && res.ok
-                    ? `已同步 ${normalized.length} 項產品至雲端（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）`
-                    : `已存本機並送出 ${normalized.length} 項`;
+                const res = await postAction('save_products', { products });
+                document.getElementById('sync-status').textContent = res && res.ok ? `已儲存 ${products.length} 項產品數量（${new Date().toLocaleTimeString('zh-TW',{hour12:false})}）` : '已存本機';
             } catch {
                 document.getElementById('sync-status').textContent = '已存本機快取（請確認 GAS 已更新）';
             }
@@ -395,7 +350,7 @@
             const label = document.getElementById('acc-label').value.trim();
             if (!account || !password) return alert('請填寫帳號與密碼');
             const idx = accounts.findIndex(a => a.account === account);
-            const item = { account, username: account, password, label, active: true, updatedAt: nowStr() };
+            const item = { account, password, label, active: true, updatedAt: nowStr() };
             if (idx >= 0) accounts[idx] = item; else accounts.unshift(item);
             localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
             document.getElementById('acc-user').value = '';
@@ -463,45 +418,13 @@
             const statusEl = document.getElementById('sync-status');
             statusEl.textContent = '同步中...';
             try {
-                const res = await fetch(`${GAS_API_URL}?action=list&t=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(`${GAS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 const rows = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
                 allRecords = rows;
                 renderTable();
-
-                if (Array.isArray(data.accounts) && data.accounts.length) {
-                    accounts = data.accounts.map(a => ({
-                        account: String(a.account || a.username || '').trim(),
-                        username: String(a.username || a.account || '').trim(),
-                        password: String(a.password || '').trim(),
-                        label: String(a.label || '').trim(),
-                        active: a.active !== false,
-                        updatedAt: String(a.updatedAt || nowStr())
-                    })).filter(a => a.account && a.password);
-                    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-                    renderAccounts();
-                }
-
-                if (Array.isArray(data.products) && data.products.length >= 33) {
-                    products = data.products.map(p => {
-                        const basePrice = toNum(p.price != null ? p.price : p.small);
-                        return {
-                            id: String(p.id),
-                            cat: String(p.cat || 'bean'),
-                            zh: String(p.zh || p.id),
-                            vi: String(p.vi || p.id),
-                            small: toNum(p.small != null ? p.small : basePrice),
-                            med: toNum(p.med || basePrice),
-                            large: toNum(p.large || basePrice),
-                            qty: Math.max(0, toNum(p.qty != null ? p.qty : 999))
-                        };
-                    });
-                    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
-                    renderProducts();
-                }
-
                 const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                statusEl.textContent = `已同步（${rows.length} 筆 · ${products.length} 項商品 · ${now}）`;
+                statusEl.textContent = `已同步（${rows.length} 筆 · ${now}）`;
                 statusEl.className = showNotice ? 'text-xs text-matchaDark mt-0.5' : 'text-xs text-muted mt-0.5';
             } catch (err) {
                 statusEl.textContent = `同步失敗：${err.message || err}`;
@@ -509,8 +432,27 @@
             }
         }
 
+        async function loadRestockMeta() {
+            try {
+                const [aRes, pRes] = await Promise.all([
+                    fetch(`${GAS_API_URL}?resource=accounts&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+                    fetch(`${GAS_API_URL}?resource=products&t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+                ]);
+                if (aRes && aRes.ok && Array.isArray(aRes.accounts) && aRes.accounts.length) {
+                    accounts = aRes.accounts;
+                    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+                }
+                if (pRes && pRes.ok && Array.isArray(pRes.products) && pRes.products.length) {
+                    products = pRes.products;
+                    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+                }
+            } catch {}
+        }
+
         async function syncAll(showNotice = false) {
-            await loadRecords(showNotice);
+            await Promise.all([loadRecords(showNotice), loadRestockMeta()]);
+            renderProducts();
+            renderAccounts();
         }
 
         async function postAction(action, payload) {
