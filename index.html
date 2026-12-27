@@ -139,7 +139,7 @@
 
         <section id="view-bento" class="hidden space-y-3">
             <h2 id="sec-bento-title" class="font-serif font-bold text-lg">便當訂購（需提前 3 小時）</h2>
-            <div id="list-bento" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            <div id="list-bento" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </section>
 
         <section id="view-coffee" class="hidden space-y-5">
@@ -573,13 +573,14 @@
             },
         ];
 
+        // 這裡已為便當 (b7~b12) 預留圖片欄位 img，請將其替換為你上傳至圖床或 Google Drive 的個別便當照片網址
         const CATALOG = [
-            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000 },
-            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000 },
-            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000 },
-            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000 },
-            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000 },
-            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000 },
+            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80' },
+            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80' },
+            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: 'https://images.unsplash.com/photo-1623653387945-2fd25214f8fc?w=400&q=80' },
+            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&q=80' },
+            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80' },
+            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80' },
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', en: '100% Robusta S16 Natural', vi: '100% Robusta S16 Natural', price: 201300 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', en: '100% Robusta S16 Washed Clean', vi: '100% Robusta S16 Clean', price: 216200 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', en: '100% Robusta S16 Honey', vi: '100% Robusta S16 Honey', price: 249600 },
@@ -1020,6 +1021,34 @@
             const inputId = isRetail ? `qty-retail-${p.id}` : `qty-restock-${p.id}`;
             const cardId = isRetail ? `card-retail-${p.id}` : `card-restock-${p.id}`;
             const safeId = escapeHtml(p.id), badge = getUnitBadge(p.cat, isRetail);
+
+            // 若該品項為便當且有設定 img 屬性，採用左圖右資訊的橫式排版
+            if (p.cat === 'bento' && p.img) {
+                return `
+                <div id="${escapeHtml(cardId)}" class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-serif font-bold text-sm leading-snug">${escapeHtml(getProdName(p))}</div>
+                            <div class="text-[11px] text-muted truncate mt-0.5">${escapeHtml(getProdSub(p))}</div>
+                        </div>
+                        <span class="shrink-0 text-[10px] px-2 py-0.5 rounded bg-oat border border-sand text-muted">${escapeHtml(badge)}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-24 h-20 shrink-0 rounded-xl overflow-hidden bg-oat border border-sand/60">
+                            <img src="${escapeHtml(p.img)}" alt="${escapeHtml(getProdName(p))}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-between gap-2 h-20 py-0.5">
+                            <div class="font-bold text-sm text-matchaDark">${fmt(price)} đ</div>
+                            <div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1">
+                                <button type="button" onclick="stepCartQty('${safeId}',-1)" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button>
+                                <input id="${escapeHtml(inputId)}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="setCartQty('${safeId}',this.value)" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none">
+                                <button type="button" onclick="stepCartQty('${safeId}',1)" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
             return `<div id="${escapeHtml(cardId)}" class="bg-[#fffdf9] border border-sand rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 transition"><div class="min-w-0"><div class="flex items-start justify-between gap-1.5"><div class="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(getProdName(p))}</div><span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-oat border border-sand text-muted">${escapeHtml(badge)}</span></div><div class="text-[10px] sm:text-[11px] text-muted truncate mt-0.5">${escapeHtml(getProdSub(p))}</div></div><div class="space-y-2"><div class="font-bold text-xs sm:text-sm text-matchaDark">${fmt(price)} đ</div><div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',-1)` : `stepRestockQty('${safeId}',-1)`}" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button><input id="${escapeHtml(inputId)}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="${isRetail ? `setCartQty('${safeId}',this.value)` : `setRestockQty('${safeId}',this.value)`}" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',1)` : `stepRestockQty('${safeId}',1)`}" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button></div></div></div>`;
         }
         function renderRestockCatalog() {
