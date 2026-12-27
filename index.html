@@ -635,13 +635,14 @@
         ];
 
         // 便當 (b7~b12) 個別照片網址（已移除多餘查詢參數）
+                // 便當 (b7~b12) 改用同源相對路徑（需與 HTML 同層或位於 images/ 目錄下）
         const CATALOG = [
-            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5874.png?raw=true' },
-            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5876.png?raw=true' },
-            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5877.png?raw=true' },
-            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5878.png?raw=true' },
-            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5879.png?raw=true' },
-            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5875.jpeg?raw=true' },
+            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: './images/IMG_5874.png' },
+            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: './images/IMG_5876.png' },
+            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: './images/IMG_5877.png' },
+            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: './images/IMG_5878.png' },
+            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: './images/IMG_5879.png' },
+            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: './images/IMG_5875.jpeg' },
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', en: '100% Robusta S16 Natural', vi: '100% Robusta S16 Natural', price: 201300 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', en: '100% Robusta S16 Washed Clean', vi: '100% Robusta S16 Clean', price: 216200 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', en: '100% Robusta S16 Honey', vi: '100% Robusta S16 Honey', price: 249600 },
