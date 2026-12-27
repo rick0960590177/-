@@ -579,7 +579,7 @@
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80' },
             { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: 'https://images.unsplash.com/photo-1623653387945-2fd25214f8fc?w=400&q=80' },
             { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&q=80' },
-            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5879.pngw=400&q=80' },
+            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5879.png?raw=true w=400&q=80' },
             { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80' },
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', en: '100% Robusta S16 Natural', vi: '100% Robusta S16 Natural', price: 201300 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', en: '100% Robusta S16 Washed Clean', vi: '100% Robusta S16 Clean', price: 216200 },
@@ -683,11 +683,11 @@
             document.querySelectorAll('.tab-btn').forEach(b => { if (d.tabs[b.dataset.tab]) b.textContent = d.tabs[b.dataset.tab]; });
             document.getElementById('nav-cart-label').textContent = d.cart;
 
-            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setTxt = (id,) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
 
             setTxt('retry-title', d.retryTitle); setTxt('retry-send-btn', d.retrySend); setTxt('retry-view-btn', d.retryView); setTxt('retry-clear-btn', d.retryClear);
-            setTxt('home-bento-t', d.home.bentoT); setTxt('home-bento-s', d.home.bentoS);
+=
             setTxt('home-coffee-t', d.home.coffeeT); setTxt('home-coffee-s', d.home.coffeeS);
             setTxt('home-knowledge-t', d.home.knowledgeT); setTxt('home-knowledge-s', d.home.knowledgeS);
             setTxt('home-brew-t', d.home.brewT); setTxt('home-brew-s', d.home.brewS);
