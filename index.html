@@ -481,7 +481,7 @@
             }
         };
 
-        const KNOWLEDGE_ITEMS = [
+                const KNOWLEDGE_ITEMS = [
             {
                 zhTitle: '01 · 品種與配方比例', enTitle: '01 · Origins & Blend Ratios', viTitle: '01 · Giống hạt & Tỷ lệ phối trộn',
                 zhBody: 'Robusta S16 帶來厚實油脂、可可與堅果調性；Lâm Đồng Arabica S16 提供花香、柑橘與明亮酸值。商業配方常見 80R:20A 或 50R:50A，兼顧 Crema 與平衡度。',
@@ -505,6 +505,66 @@
                 zhBody: '熟豆與濾掛應避光、防潮、遠離高溫；零售咖啡滿 1,000,000 đ 享免運，門市補貨可至叫貨專區選購 500g 規格。',
                 enBody: 'Store beans and drip bags away from light, humidity and heat. Retail coffee orders from 1,000,000 đ ship free; cafés can restock 500g packs in the portal.',
                 viBody: 'Hạt rang và túi lọc cần tránh ánh sáng, độ ẩm và nhiệt cao. Đơn cà phê lẻ từ 1.000.000 đ được freeship; đại lý nhập hàng chọn quy cách 500g.'
+            },
+            {
+                zhTitle: '05 · 處理法：日曬、水洗與蜜處理', enTitle: '05 · Processing: Natural, Washed & Honey', viTitle: '05 · Sơ chế: Phơi nắng, Rửa ướt & Mật ong',
+                zhBody: '自然日曬（Natural）果香奔放、甜感重但需嚴控乾燥防雜味；水洗（Washed）乾淨俐落、酸質清晰；蜜處理（Honey）介於兩者之間，兼具厚度與焦糖甜。',
+                enBody: 'Natural brings lush fruit and sweetness but requires tight drying control; Washed gives clarity and crisp acidity; Honey balances body with caramel sweetness.',
+                viBody: 'Phơi nắng đậm vị trái cây và ngọt nhưng cần kiểm soát sấy; Rửa ướt sạch sẽ, chua rõ; Mật ong cân bằng độ dày và vị ngọt caramel.'
+            },
+            {
+                zhTitle: '06 · 養豆期與排氣（Degassing）', enTitle: '06 · Resting & Degassing', viTitle: '06 · Nghỉ hạt & Xả khí (Degassing)',
+                zhBody: '烘焙後 CO₂ 仍在釋放。手沖與濾掛建議養豆 3–7 天；義式配方因高壓萃取，通常建議 7–14 天後風味更圓潤、Crema 更細緻。',
+                enBody: 'Beans keep releasing CO₂ after roasting. Pour-over and drip bags peak in 3–7 days; espresso blends often round out best after 7–14 days.',
+                viBody: 'Hạt tiếp tục nhả CO₂ sau khi rang. Pour-over và phin giấy ngon nhất sau 3–7 ngày; phối trộn espresso thường hài hòa hơn sau 7–14 ngày.'
+            },
+            {
+                zhTitle: '07 · 發酵控制與風味穩定', enTitle: '07 · Fermentation & Consistency', viTitle: '07 · Kiểm soát lên men & Độ ổn định',
+                zhBody: '發酵溫度、時間與溶氧決定酒香、花香或雜味上限。批次生產需記錄 Brix、pH 與豆溫曲線，避免單次高分卻無法量產。',
+                enBody: 'Temperature, duration and oxygen set the ceiling for winey notes or defects. Track Brix, pH and curve logs so cup scores survive production scale.',
+                viBody: 'Nhiệt độ, thời gian và oxy quyết định hương rượu, hoa hay lỗi vị. Cần ghi nhận Brix, pH và biểu đồ rang để giữ chất lượng khi sản xuất lớn.'
+            },
+            {
+                zhTitle: '08 · 水質硬度與 TDS 邏輯', enTitle: '08 · Water Chemistry, Hardness & TDS', viTitle: '08 · Độ cứng nước & Chỉ số TDS',
+                zhBody: '水不是配角。鎂離子較易吸附果香與甜感，鈣離子偏厚重；TDS 過低會死甜空洞，過高（碳酸鹽緩衝太強）則會壓平酸質、帶粉感。',
+                enBody: 'Water shapes extraction. Magnesium lifts aromatics and sweetness while calcium adds weight; high alkalinity mutes acidity and chalks the finish.',
+                viBody: 'Nước ảnh hưởng trực tiếp đến chiết xuất. Magie hỗ trợ hương ngọt, canxi tăng độ dày; độ kiềm quá cao làm giảm độ chua và chát hậu vị.'
+            },
+            {
+                zhTitle: '09 · 烘焙曲線：ROR 與發展率', enTitle: '09 · Roast Curves: ROR & Development', viTitle: '09 · Đường cong rang: ROR & Tỷ lệ phát triển',
+                zhBody: '一爆後發展時間（DTR）與升溫速率（ROR）決定甜感與收斂度。ROR 驟降易烤出烘焙味；尾段過火則苦澀且失去層次。',
+                enBody: 'Post-first-crack development time and Rate of Rise govern sweetness and astringency. ROR crashes bake flavors; runaway finishes turn bitter and flat.',
+                viBody: 'Thời gian phát triển sau crack 1 và tốc độ tăng nhiệt (ROR) quyết định độ ngọt. ROR sụt mạnh dễ gây mùi nướng; cuối mẻ quá nhiệt sẽ đắng gắt.'
+            },
+            {
+                zhTitle: '10 · 粉水比、EY 與 TDS 換算', enTitle: '10 · Ratio, Extraction Yield & TDS', viTitle: '10 · Tỷ lệ, Hiệu suất chiết xuất & TDS',
+                zhBody: '常見金杯區間約為萃取率（EY）18–22%、濃度（TDS）1.15–1.45%。同一豆款改用較高粉水比可提升清透度，降低粉水比則強化濃郁度。',
+                enBody: 'Classic filter targets sit around 18–22% extraction yield and 1.15–1.45% TDS. Wider ratios increase clarity; tighter ratios build intensity.',
+                viBody: 'Khoảng chiết xuất phổ biến cho lọc là 18–22% và TDS 1.15–1.45%. Tăng tỷ lệ nước giúp trong trẻo; giảm tỷ lệ nước tăng độ đậm.'
+            },
+            {
+                zhTitle: '11 · 浸泡式 10g vs 濾掛式 12g', enTitle: '11 · Steep Bag 10g vs Drip Bag 12g', viTitle: '11 · Túi ngâm 10g vs Phin giấy 12g',
+                zhBody: '浸泡包（10g）靠時間與攪拌釋放醇厚感，適合辦公室、露營與奶咖底；濾掛包（12g）靠流速與過濾層呈現乾淨尾韻，適合黑咖啡體驗。',
+                enBody: 'Steep bags (10g) build body via immersion and agitation—great for offices, camping and milk drinks. Drip bags (12g) favor cleaner black-coffee clarity.',
+                viBody: 'Túi ngâm 10g tạo độ dày qua thời gian ngâm, hợp văn phòng và pha sữa; phin giấy 12g cho hậu vị sạch hơn, hợp uống đen.'
+            },
+            {
+                zhTitle: '12 · 越南 Phin 壺與煉乳搭配', enTitle: '12 · Vietnamese Phin & Condensed Milk', viTitle: '12 · Phin Việt Nam & Sữa đặc',
+                zhBody: 'Phin 壺講究中粗偏細研磨與輕壓粉層，滴速控制在每秒約 1–2 滴。搭配煉乳時建議選 80R:20A 或 100% Robusta S16，才不會被甜奶蓋過。',
+                enBody: 'Phin brewing relies on a gentle bed level and ~1–2 drops/sec. Pair with condensed milk using 80R:20A or 100% Robusta S16 so coffee stays audible.',
+                viBody: 'Pha phin cần nén nhẹ và tốc độ khoảng 1–2 giọt/giây. Kết hợp sữa đặc nên dùng 80R:20A hoặc 100% Robusta S16 để không bị lấn át.'
+            },
+            {
+                zhTitle: '13 · 瑕疵豆辨識與杯測品管', enTitle: '13 · Defects, Cupping & QC', viTitle: '13 · Hạt lỗi, Cupping & Kiểm soát chất lượng',
+                zhBody: '黑豆、酸豆、發酵豆與蟲蛀豆會直接拉低整體杯測。進貨抽樣建議採盲測杯測（聞乾香、破渣、降溫後甜感與餘韻），再決定配方比例。',
+                enBody: 'Blacks, sours, stinker/over-fermented and insect-damaged beans drag down quality. Blind cupping across cooling stages keeps sourcing objective.',
+                viBody: 'Hạt đen, hạt chua, lên men quá mức và sâu mọt làm giảm chất lượng. Nên thử nếm mù theo từng mức nhiệt để đánh giá khách quan.'
+            },
+            {
+                zhTitle: '14 · 商用出杯、OEM 貼牌與成本控管', enTitle: '14 · Café Operations, OEM & Costing', viTitle: '14 · Vận hành quán, OEM & Tối ưu chi phí',
+                zhBody: '門市與 B2B 合作除豆價外，還需算入包材損耗、氮氣充填、封口良率與物流距離。先以主力配方鎖定 70–80% 銷量，再搭配單品做季刊亮點。',
+                enBody: 'Beyond green/roasted bean cost, factor pouches, nitrogen flushing, seal yield and transit zones. Anchor 70–80% volume with core blends, then rotate singles.',
+                viBody: 'Ngoài giá hạt, cần tính bao bì, bơm nitơ, độ kín mép hàn và phí vận chuyển. Giữ 70–80% sản lượng ở dòng chủ lực và xoay vòng dòng đặc sản.'
             },
         ];
 
