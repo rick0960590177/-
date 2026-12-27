@@ -143,9 +143,56 @@
         </section>
 
         <section id="view-coffee" class="hidden space-y-5">
-            <div><h2 id="sec-bean-title" class="font-serif font-bold text-lg mb-2">精品熟豆（1kg）</h2><div id="list-bean" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
-            <div><h2 id="sec-steep-title" class="font-serif font-bold text-lg mb-2">浸泡式咖啡包（10g）</h2><div id="list-steep" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
-            <div><h2 id="sec-drip-title" class="font-serif font-bold text-lg mb-2">濾掛式咖啡包（12g）</h2><div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <button type="button" data-cf-filter="all" onclick="setCoffeeFilter('all')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-matcha text-washi font-bold transition">全部</button>
+                        <button type="button" data-cf-filter="bean" onclick="setCoffeeFilter('bean')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">熟豆 1kg</button>
+                        <button type="button" data-cf-filter="steep" onclick="setCoffeeFilter('steep')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">浸泡 10g</button>
+                        <button type="button" data-cf-filter="drip" onclick="setCoffeeFilter('drip')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">濾掛 12g</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-1 min-w-[220px] max-w-sm">
+                        <input id="cf-search" type="search" oninput="setCoffeeSearch(this.value)" placeholder="搜尋配方 / 90R / Arabica…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1.5 text-xs focus:outline-none focus:border-matcha">
+                        <button type="button" id="cf-reset-btn" onclick="resetCoffeeFilters()" class="shrink-0 px-3 py-1.5 rounded-full border border-sand bg-oat text-ink text-xs font-medium hover:border-matcha transition">重設</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] border-t border-sand/70 pt-2">
+                    <span class="text-muted mr-0.5">配方：</span>
+                    <button type="button" data-cf-blend="all" onclick="setCoffeeBlend('all')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
+                    <button type="button" data-cf-blend="100R" onclick="setCoffeeBlend('100R')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">100R</button>
+                    <button type="button" data-cf-blend="80R:20A" onclick="setCoffeeBlend('80R:20A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">80R:20A</button>
+                    <button type="button" data-cf-blend="50R:50A" onclick="setCoffeeBlend('50R:50A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">50R:50A</button>
+                    <button type="button" data-cf-blend="Arabica" onclick="setCoffeeBlend('Arabica')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">Arabica</button>
+                    <span class="text-muted ml-2 mr-0.5">烘焙度：</span>
+                    <button type="button" data-cf-roast="all" onclick="setCoffeeRoast('all')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
+                    <button type="button" data-cf-roast="light-med" onclick="setCoffeeRoast('light-med')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">淺中焙</button>
+                    <button type="button" data-cf-roast="medium" onclick="setCoffeeRoast('medium')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中焙</button>
+                    <button type="button" data-cf-roast="med-dark" onclick="setCoffeeRoast('med-dark')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中深焙</button>
+                    <button type="button" data-cf-roast="dark" onclick="setCoffeeRoast('dark')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">深焙</button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted border-t border-sand/70 pt-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-bean')" class="hover:text-matchaDark underline-offset-2 hover:underline">精品熟豆 (<span id="cf-cnt-bean">0</span>)</button>
+                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-steep')" class="hover:text-matchaDark underline-offset-2 hover:underline">浸泡式 (<span id="cf-cnt-steep">0</span>)</button>
+                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-drip')" class="hover:text-matchaDark underline-offset-2 hover:underline">濾掛式 (<span id="cf-cnt-drip">0</span>)</button>
+                    </div>
+                    <span id="cf-result-count">共 27 款</span>
+                </div>
+            </div>
+
+            <div id="sec-coffee-bean" class="space-y-2">
+                <h2 id="sec-bean-title" class="font-serif font-bold text-lg">精品熟豆（1kg）</h2>
+                <div id="list-bean" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </div>
+            <div id="sec-coffee-steep" class="space-y-2">
+                <h2 id="sec-steep-title" class="font-serif font-bold text-lg">浸泡式咖啡包（10g）</h2>
+                <div id="list-steep" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </div>
+            <div id="sec-coffee-drip" class="space-y-2">
+                <h2 id="sec-drip-title" class="font-serif font-bold text-lg">濾掛式咖啡包（12g）</h2>
+                <div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </div>
+            <div id="cf-empty" class="hidden text-xs text-muted py-8 text-center bg-[#fffdf9] border border-sand rounded-2xl">找不到符合條件的咖啡品項</div>
         </section>
 
         <section id="view-restock" class="hidden space-y-4">
@@ -165,12 +212,31 @@
                         <button type="button" id="rs-logout-btn" onclick="logoutRestock()" class="px-3 py-1.5 rounded-xl bg-oat border border-sand text-xs">登出</button>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <button type="button" data-rs-filter="all" onclick="setRestockFilter('all')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-oat font-bold">全部</button>
-                    <button type="button" data-rs-filter="bean" onclick="setRestockFilter('bean')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">熟豆 500g</button>
-                    <button type="button" data-rs-filter="steep" onclick="setRestockFilter('steep')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">浸泡 10g</button>
-                    <button type="button" data-rs-filter="drip" onclick="setRestockFilter('drip')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">濾掛 12g</button>
-                    <input id="rs-search" type="search" oninput="setRestockSearch(this.value)" placeholder="搜尋配方 / 90R / Đà Lạt…" class="flex-1 min-w-[180px] bg-[#fffdf9] border border-sand rounded-full px-3 py-1 text-xs focus:outline-none focus:border-matcha">
+                <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-rs-filter="all" onclick="setRestockFilter('all')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-oat font-bold">全部</button>
+                        <button type="button" data-rs-filter="bean" onclick="setRestockFilter('bean')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">熟豆 500g</button>
+                        <button type="button" data-rs-filter="steep" onclick="setRestockFilter('steep')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">浸泡 10g</button>
+                        <button type="button" data-rs-filter="drip" onclick="setRestockFilter('drip')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">濾掛 12g</button>
+                        <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
+                            <input id="rs-search" type="search" oninput="setRestockSearch(this.value)" placeholder="搜尋配方 / 90R / Đà Lạt…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1 text-xs focus:outline-none focus:border-matcha">
+                            <button type="button" id="rs-reset-btn" onclick="resetRestockFilters()" class="shrink-0 px-3 py-1 rounded-full border border-sand bg-oat text-ink text-xs font-medium hover:border-matcha transition">重設</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] border-t border-sand/70 pt-2">
+                        <span class="text-muted mr-0.5">配方：</span>
+                        <button type="button" data-rs-blend="all" onclick="setRestockBlend('all')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
+                        <button type="button" data-rs-blend="100R" onclick="setRestockBlend('100R')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">100R</button>
+                        <button type="button" data-rs-blend="80R:20A" onclick="setRestockBlend('80R:20A')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">80R:20A</button>
+                        <button type="button" data-rs-blend="50R:50A" onclick="setRestockBlend('50R:50A')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">50R:50A</button>
+                        <button type="button" data-rs-blend="Arabica" onclick="setRestockBlend('Arabica')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">Arabica</button>
+                        <span class="text-muted ml-2 mr-0.5">烘焙度：</span>
+                        <button type="button" data-rs-roast="all" onclick="setRestockRoast('all')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
+                        <button type="button" data-rs-roast="light-med" onclick="setRestockRoast('light-med')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">淺中焙</button>
+                        <button type="button" data-rs-roast="medium" onclick="setRestockRoast('medium')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中焙</button>
+                        <button type="button" data-rs-roast="med-dark" onclick="setRestockRoast('med-dark')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中深焙</button>
+                        <button type="button" data-rs-roast="dark" onclick="setRestockRoast('dark')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">深焙</button>
+                    </div>
                 </div>
                 <div id="list-restock" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
                 <div class="bg-[#fffdf9] border border-sand rounded-2xl p-4 space-y-2.5 max-w-xl">
@@ -481,7 +547,7 @@
             }
         };
 
-                const KNOWLEDGE_ITEMS = [
+        const KNOWLEDGE_ITEMS = [
             {
                 zhTitle: '01 · 品種與配方比例', enTitle: '01 · Origins & Blend Ratios', viTitle: '01 · Giống hạt & Tỷ lệ phối trộn',
                 zhBody: 'Robusta S16 帶來厚實油脂、可可與堅果調性；Lâm Đồng Arabica S16 提供花香、柑橘與明亮酸值。商業配方常見 80R:20A 或 50R:50A，兼顧 Crema 與平衡度。',
@@ -634,8 +700,7 @@
             },
         ];
 
-        // 便當 (b7~b12) 個別照片網址（已移除多餘查詢參數）
-                // 便當 (b7~b12) 改用同源相對路徑（需與 HTML 同層或位於 images/ 目錄下）
+        // 便當 (b7~b12) 改用同源相對路徑（需與 HTML 同層或位於 images/ 目錄下）
         const CATALOG = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: './images/IMG_5874.png' },
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: './images/IMG_5876.png' },
@@ -661,16 +726,46 @@
             { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', en: 'Steep Bag Premium 50R : 50A', vi: 'Ngâm 50R : 50A', price: 13750 },
             { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', en: 'Steep Bag Floral 30R : 70A', vi: 'Ngâm 30R : 70A', price: 15250 },
             { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', en: 'Steep Bag 100% Arabica', vi: 'Ngâm 100% Arabica', price: 17000 },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', en: 'Drip Bag Robusta Natural', vi: 'Phin giấy Robusta Natural', price: 12000 },
-            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', en: 'Drip Bag Robusta Clean', vi: 'Phin giấy Robusta Clean', price: 12400 },
-            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', en: 'Drip Bag Robusta Honey', vi: 'Phin giấy Robusta Honey', price: 12700 },
-            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', en: 'Drip Bag Classic 90R : 10A', vi: 'Phin giấy 90R : 10A', price: 12500 },
-            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', en: 'Drip Bag Espresso 80R : 20A', vi: 'Phin giấy 80R : 20A', price: 12700 },
-            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', en: 'Drip Bag Balanced 70R : 30A', vi: 'Phin giấy 70R : 30A', price: 15100 },
-            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 15700 },
-            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 14200 },
-            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 15200 },
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', en: 'Drip Bag Robusta Natural', vi: 'Phin giấy Robusta Natural', price: 8200 },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', en: 'Drip Bag Robusta Clean', vi: 'Phin giấy Robusta Clean', price: 8400 },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', en: 'Drip Bag Robusta Honey', vi: 'Phin giấy Robusta Honey', price: 8700 },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', en: 'Drip Bag Classic 90R : 10A', vi: 'Phin giấy 90R : 10A', price: 8500 },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', en: 'Drip Bag Espresso 80R : 20A', vi: 'Phin giấy 80R : 20A', price: 8700 },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', en: 'Drip Bag Balanced 70R : 30A', vi: 'Phin giấy 70R : 30A', price: 9100 },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 9700 },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 10200 },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 11200 },
         ];
+
+        const COFFEE_META = {
+            rb1: { blend: '100R', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            rb2: { blend: '100R', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            rb3: { blend: '100R', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            rb4: { blend: '90R:10A', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            rb5: { blend: '80R:20A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            rb6: { blend: '70R:30A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            rb7: { blend: '50R:50A', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            rb8: { blend: '30R:70A', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+            rb9: { blend: 'Arabica', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+            st1: { blend: '100R', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            st2: { blend: '100R', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            st3: { blend: '100R', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            st4: { blend: '90R:10A', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            st5: { blend: '80R:20A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            st6: { blend: '70R:30A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            st7: { blend: '50R:50A', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            st8: { blend: '30R:70A', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+            st9: { blend: 'Arabica', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+            dr1: { blend: '100R', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            dr2: { blend: '100R', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            dr3: { blend: '100R', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            dr4: { blend: '90R:10A', roast: 'dark', roastZh: '深焙', roastEn: 'Dark', roastVi: 'Rang đậm' },
+            dr5: { blend: '80R:20A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            dr6: { blend: '70R:30A', roast: 'med-dark', roastZh: '中深焙', roastEn: 'Med-Dark', roastVi: 'Rang vừa-đậm' },
+            dr7: { blend: '50R:50A', roast: 'medium', roastZh: '中焙', roastEn: 'Medium', roastVi: 'Rang vừa' },
+            dr8: { blend: '30R:70A', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+            dr9: { blend: 'Arabica', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
+        };
 
         const RESTOCK_CATALOG = CATALOG.filter(p => p.cat !== 'bento').map(p => ({
             id: 'r_' + p.id, sourceId: p.id, cat: p.cat,
@@ -679,10 +774,18 @@
         }));
 
         let currentLang = 'zh';
-        let cart = [], restockQty = {}, remoteAccounts = [], loggedInRestockUser = '', currentAppTab = 'home', restockFilter = 'all', restockSearch = '', isSubmitting = false, pickupHintTimer = null, toastTimer = null, manualRadiusMode = 'auto';
+        let cart = [], restockQty = {}, remoteAccounts = [], loggedInRestockUser = '', currentAppTab = 'home';
+        let coffeeFilter = 'all', coffeeBlend = 'all', coffeeRoast = 'all', coffeeSearch = '';
+        let restockFilter = 'all', restockBlend = 'all', restockRoast = 'all', restockSearch = '';
+        let isSubmitting = false, pickupHintTimer = null, toastTimer = null, manualRadiusMode = 'auto';
         const brewTimers = {};
         const brewDoses = {};
 
+        function getCoffeeMeta(id) { return COFFEE_META[id] || null; }
+        function getRoastLabel(meta) {
+            if (!meta) return '';
+            return currentLang === 'en' ? meta.roastEn : (currentLang === 'vi' ? meta.roastVi : meta.roastZh);
+        }
         function t() { return I18N[currentLang] || I18N.zh; }
         function getProdName(p) { return p ? (p[currentLang] || p.zh || p.vi || p.en || '') : ''; }
         function getProdSub(p) {
@@ -747,6 +850,7 @@
 
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+            const resetTxt = currentLang === 'en' ? 'Reset' : (currentLang === 'vi' ? 'Đặt lại' : '重設');
 
             setTxt('retry-title', d.retryTitle); setTxt('retry-send-btn', d.retrySend); setTxt('retry-view-btn', d.retryView); setTxt('retry-clear-btn', d.retryClear);
             setTxt('home-bento-t', d.home.bentoT); setTxt('home-bento-s', d.home.bentoS);
@@ -762,6 +866,13 @@
             setTxt('brew-title', d.brewTitle); setTxt('brew-subtitle', d.brewSub); setTxt('brew-to-coffee-btn', d.toCoffee);
             setTxt('sec-bento-title', d.secBento); setTxt('sec-bean-title', d.secBean); setTxt('sec-steep-title', d.secSteep); setTxt('sec-drip-title', d.secDrip);
 
+            document.querySelectorAll('.cf-filter-btn').forEach(b => {
+                const map = { all: d.rsFilterAll, bean: d.secBean.replace(/（.*）|\s*\(.*\)/, ''), steep: d.rsFilterSteep, drip: d.rsFilterDrip };
+                if (map[b.dataset.cfFilter]) b.textContent = map[b.dataset.cfFilter];
+            });
+            setPh('cf-search', d.rsSearch);
+            setTxt('cf-reset-btn', resetTxt);
+
             setTxt('rs-login-title', d.rsLoginTitle); setTxt('rs-login-desc', d.rsLoginDesc); setTxt('rs-login-btn', d.rsLoginBtn);
             setPh('login-user', d.rsUser); setPh('login-pass', d.rsPass);
             setTxt('rs-panel-title', d.rsPanelTitle); setTxt('rs-clear-btn', d.rsClear); setTxt('rs-logout-btn', d.rsLogout);
@@ -769,7 +880,8 @@
                 const map = { all: d.rsFilterAll, bean: d.rsFilterBean, steep: d.rsFilterSteep, drip: d.rsFilterDrip };
                 if (map[b.dataset.rsFilter]) b.textContent = map[b.dataset.rsFilter];
             });
-            setPh('rs-search', d.rsSearch); setTxt('rs-submit-title', d.rsSubmitTitle);
+            setPh('rs-search', d.rsSearch); setTxt('rs-reset-btn', resetTxt);
+            setTxt('rs-submit-title', d.rsSubmitTitle);
             setPh('rs-customer', d.rsCustomer); setPh('rs-phone', d.rsPhone); setPh('rs-address', d.rsAddress); setTxt('rs-submit-btn', d.rsSubmitBtn);
 
             setTxt('b2b-title', d.b2bTitle); setPh('b2b-company', d.b2bCompany); setPh('b2b-phone', d.b2bPhone);
@@ -992,6 +1104,7 @@
             if (out) out.textContent = `${Math.round(dose * ratioMult)} ml`;
         }
         function jumpToRecommendedProduct(productId) {
+            resetCoffeeFilters();
             switchTab('coffee');
             setTimeout(() => {
                 const card = document.getElementById(`card-retail-${productId}`); if (!card) return;
@@ -1071,7 +1184,176 @@
             const totalQty = entries.reduce((s, x) => s + x.qty, 0), totalAmt = entries.reduce((s, x) => s + x.item.price * x.qty, 0);
             el.innerHTML = `<div class="font-bold text-ink mb-1">${totalQty} · ${fmt(totalAmt)} đ</div>` + entries.map(x => `<div class="flex justify-between text-[11px]"><span>${escapeHtml(getProdName(x.item))} × ${x.qty}</span><span>${fmt(x.item.price * x.qty)} đ</span></div>`).join('');
         }
-        function setRestockFilter(cat) { restockFilter = cat; document.querySelectorAll('.rs-filter-btn').forEach(b => { const active = b.dataset.rsFilter === cat; b.classList.toggle('bg-oat', active); b.classList.toggle('font-bold', active); }); renderRestockCatalog(); }
+        function setCoffeeFilter(cat) {
+            coffeeFilter = cat;
+            document.querySelectorAll('.cf-filter-btn').forEach(b => {
+                const active = b.dataset.cfFilter === cat;
+                b.classList.toggle('bg-matcha', active);
+                b.classList.toggle('text-washi', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+                b.classList.toggle('text-ink', !active);
+            });
+            renderCoffeeCatalog();
+        }
+        function setCoffeeBlend(blend) {
+            coffeeBlend = blend;
+            document.querySelectorAll('.cf-blend-btn').forEach(b => {
+                const active = b.dataset.cfBlend === blend;
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderCoffeeCatalog();
+        }
+        function setCoffeeRoast(roast) {
+            coffeeRoast = roast;
+            document.querySelectorAll('.cf-roast-btn').forEach(b => {
+                const active = b.dataset.cfRoast === roast;
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderCoffeeCatalog();
+        }
+        function setCoffeeSearch(val) {
+            coffeeSearch = String(val || '').trim().toLowerCase();
+            renderCoffeeCatalog();
+        }
+        function resetCoffeeFilters() {
+            coffeeSearch = '';
+            const searchEl = document.getElementById('cf-search');
+            if (searchEl) searchEl.value = '';
+            coffeeFilter = 'all';
+            document.querySelectorAll('.cf-filter-btn').forEach(b => {
+                const active = b.dataset.cfFilter === 'all';
+                b.classList.toggle('bg-matcha', active);
+                b.classList.toggle('text-washi', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+                b.classList.toggle('text-ink', !active);
+            });
+            coffeeBlend = 'all';
+            document.querySelectorAll('.cf-blend-btn').forEach(b => {
+                const active = b.dataset.cfBlend === 'all';
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            coffeeRoast = 'all';
+            document.querySelectorAll('.cf-roast-btn').forEach(b => {
+                const active = b.dataset.cfRoast === 'all';
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderCoffeeCatalog();
+        }
+        function jumpCoffeeSection(secId) {
+            const el = document.getElementById(secId);
+            if (!el || el.classList.contains('hidden')) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function matchCoffeeItem(p) {
+            if (coffeeFilter !== 'all' && p.cat !== coffeeFilter) return false;
+            const meta = getCoffeeMeta(p.id);
+            if (coffeeBlend !== 'all' && meta?.blend !== coffeeBlend) return false;
+            if (coffeeRoast !== 'all' && meta?.roast !== coffeeRoast) return false;
+            if (!coffeeSearch) return true;
+            return `${p.zh} ${p.en} ${p.vi} ${p.id} ${meta?.blend || ''} ${meta?.roastZh || ''}`.toLowerCase().includes(coffeeSearch);
+        }
+        function renderCoffeeCatalog() {
+            const beans = CATALOG.filter(p => p.cat === 'bean' && matchCoffeeItem(p));
+            const steeps = CATALOG.filter(p => p.cat === 'steep' && matchCoffeeItem(p));
+            const drips = CATALOG.filter(p => p.cat === 'drip' && matchCoffeeItem(p));
+
+            const secBean = document.getElementById('sec-coffee-bean');
+            const secSteep = document.getElementById('sec-coffee-steep');
+            const secDrip = document.getElementById('sec-coffee-drip');
+            const emptyEl = document.getElementById('cf-empty');
+
+            if (secBean) secBean.classList.toggle('hidden', beans.length === 0);
+            if (secSteep) secSteep.classList.toggle('hidden', steeps.length === 0);
+            if (secDrip) secDrip.classList.toggle('hidden', drips.length === 0);
+
+            document.getElementById('list-bean').innerHTML = beans.map(p => makeCard(p, true)).join('');
+            document.getElementById('list-steep').innerHTML = steeps.map(p => makeCard(p, true)).join('');
+            document.getElementById('list-drip').innerHTML = drips.map(p => makeCard(p, true)).join('');
+
+            const cntBean = document.getElementById('cf-cnt-bean');
+            const cntSteep = document.getElementById('cf-cnt-steep');
+            const cntDrip = document.getElementById('cf-cnt-drip');
+            const totalCnt = beans.length + steeps.length + drips.length;
+            if (cntBean) cntBean.textContent = beans.length;
+            if (cntSteep) cntSteep.textContent = steeps.length;
+            if (cntDrip) cntDrip.textContent = drips.length;
+
+            const resEl = document.getElementById('cf-result-count');
+            if (resEl) {
+                resEl.textContent = currentLang === 'en' ? `${totalCnt} items` : (currentLang === 'vi' ? `${totalCnt} sản phẩm` : `共 ${totalCnt} 款`);
+            }
+            if (emptyEl) {
+                emptyEl.classList.toggle('hidden', totalCnt > 0);
+                emptyEl.textContent = currentLang === 'en' ? 'No matching coffee items' : (currentLang === 'vi' ? 'Không tìm thấy cà phê phù hợp' : '找不到符合條件的咖啡品項');
+            }
+        }
+        function setRestockFilter(cat) {
+            restockFilter = cat;
+            document.querySelectorAll('.rs-filter-btn').forEach(b => {
+                const active = b.dataset.rsFilter === cat;
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderRestockCatalog();
+        }
+        function setRestockBlend(blend) {
+            restockBlend = blend;
+            document.querySelectorAll('.rs-blend-btn').forEach(b => {
+                const active = b.dataset.rsBlend === blend;
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderRestockCatalog();
+        }
+        function setRestockRoast(roast) {
+            restockRoast = roast;
+            document.querySelectorAll('.rs-roast-btn').forEach(b => {
+                const active = b.dataset.rsRoast === roast;
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderRestockCatalog();
+        }
+        function resetRestockFilters() {
+            restockFilter = 'all';
+            restockBlend = 'all';
+            restockRoast = 'all';
+            restockSearch = '';
+            const searchEl = document.getElementById('rs-search');
+            if (searchEl) searchEl.value = '';
+            document.querySelectorAll('.rs-filter-btn').forEach(b => {
+                const active = b.dataset.rsFilter === 'all';
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            document.querySelectorAll('.rs-blend-btn').forEach(b => {
+                const active = b.dataset.rsBlend === 'all';
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            document.querySelectorAll('.rs-roast-btn').forEach(b => {
+                const active = b.dataset.rsRoast === 'all';
+                b.classList.toggle('bg-oat', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-[#fffdf9]', !active);
+            });
+            renderRestockCatalog();
+        }
         function setRestockSearch(val) { restockSearch = String(val || '').trim().toLowerCase(); renderRestockCatalog(); }
         function clearRestockQuantities() { restockQty = {}; saveRestockDraft(); renderRestockCatalog(); renderRestockSummary(); toast('OK'); }
         function setRestockQty(id, rawQty) { const qty = Math.max(0, parseInt(rawQty, 10) || 0); restockQty[id] = qty; saveRestockDraft(); const el = document.getElementById(`qty-restock-${id}`); if (el) el.value = qty; renderRestockSummary(); }
@@ -1110,18 +1392,32 @@
                 </div>`;
             }
 
-            return `<div id="${escapeHtml(cardId)}" class="bg-[#fffdf9] border border-sand rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 transition"><div class="min-w-0"><div class="flex items-start justify-between gap-1.5"><div class="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(getProdName(p))}</div><span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-oat border border-sand text-muted">${escapeHtml(badge)}</span></div><div class="text-[10px] sm:text-[11px] text-muted truncate mt-0.5">${escapeHtml(getProdSub(p))}</div></div><div class="space-y-2"><div class="font-bold text-xs sm:text-sm text-matchaDark">${fmt(price)} đ</div><div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',-1)` : `stepRestockQty('${safeId}',-1)`}" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button><input id="${escapeHtml(inputId)}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="${isRetail ? `setCartQty('${safeId}',this.value)` : `setRestockQty('${safeId}',this.value)`}" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',1)` : `stepRestockQty('${safeId}',1)`}" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button></div></div></div>`;
+            const metaKey = p.sourceId || (String(p.id || '').startsWith('r_') ? p.id.slice(2) : p.id);
+            const meta = p.cat !== 'bento' ? getCoffeeMeta(metaKey) : null;
+            const metaBadges = meta
+                ? `<div class="flex flex-wrap gap-1 mt-1.5"><span class="text-[9px] px-1.5 py-0.5 rounded bg-matcha/15 text-matchaDark font-bold">${escapeHtml(meta.blend)}</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-clay/15 text-clay font-medium">${escapeHtml(getRoastLabel(meta))}</span></div>`
+                : '';
+
+            return `<div id="${escapeHtml(cardId)}" class="bg-[#fffdf9] border border-sand rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 transition"><div class="min-w-0"><div class="flex items-start justify-between gap-1.5"><div class="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(getProdName(p))}</div><span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-oat border border-sand text-muted">${escapeHtml(badge)}</span></div><div class="text-[10px] sm:text-[11px] text-muted truncate mt-0.5">${escapeHtml(getProdSub(p))}</div>${metaBadges}</div><div class="space-y-2"><div class="font-bold text-xs sm:text-sm text-matchaDark">${fmt(price)} đ</div><div class="flex items-center justify-between gap-1 bg-washi border border-sand rounded-xl p-1"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',-1)` : `stepRestockQty('${safeId}',-1)`}" class="w-7 h-7 rounded-lg bg-oat border border-sand text-sm font-bold leading-none active:scale-95">－</button><input id="${escapeHtml(inputId)}" type="number" min="0" inputmode="numeric" value="${currentQty}" onchange="${isRetail ? `setCartQty('${safeId}',this.value)` : `setRestockQty('${safeId}',this.value)`}" class="w-full min-w-0 text-center bg-transparent text-xs font-bold focus:outline-none"><button type="button" onclick="${isRetail ? `stepCartQty('${safeId}',1)` : `stepRestockQty('${safeId}',1)`}" class="w-7 h-7 rounded-lg bg-matcha text-washi text-sm font-bold leading-none active:scale-95">＋</button></div></div></div>`;
         }
         function renderRestockCatalog() {
-            const list = RESTOCK_CATALOG.filter(p => { if (restockFilter !== 'all' && p.cat !== restockFilter) return false; if (!restockSearch) return true; return `${p.zh} ${p.en} ${p.vi} ${p.id}`.toLowerCase().includes(restockSearch); });
-            document.getElementById('list-restock').innerHTML = list.length > 0 ? list.map(p => makeCard(p, false)).join('') : `<div class="col-span-full text-xs text-muted py-6 text-center bg-[#fffdf9] border border-sand rounded-2xl">${escapeHtml(t().rsEmpty)}</div>`;
+            const list = RESTOCK_CATALOG.filter(p => {
+                if (restockFilter !== 'all' && p.cat !== restockFilter) return false;
+                const meta = getCoffeeMeta(p.sourceId || p.id.replace(/^r_/, ''));
+                if (restockBlend !== 'all' && meta?.blend !== restockBlend) return false;
+                if (restockRoast !== 'all' && meta?.roast !== restockRoast) return false;
+                if (!restockSearch) return true;
+                return `${p.zh} ${p.en} ${p.vi} ${p.id} ${meta?.blend || ''} ${meta?.roastZh || ''}`.toLowerCase().includes(restockSearch);
+            });
+            document.getElementById('list-restock').innerHTML = list.length > 0
+                ? list.map(p => makeCard(p, false)).join('')
+                : `<div class="col-span-full text-xs text-muted py-6 text-center bg-[#fffdf9] border border-sand rounded-2xl">${escapeHtml(t().rsEmpty)}</div>`;
         }
         function renderCatalog() {
             document.getElementById('list-bento').innerHTML = CATALOG.filter(p => p.cat === 'bento').map(p => makeCard(p, true)).join('');
-            document.getElementById('list-bean').innerHTML = CATALOG.filter(p => p.cat === 'bean').map(p => makeCard(p, true)).join('');
-            document.getElementById('list-steep').innerHTML = CATALOG.filter(p => p.cat === 'steep').map(p => makeCard(p, true)).join('');
-            document.getElementById('list-drip').innerHTML = CATALOG.filter(p => p.cat === 'drip').map(p => makeCard(p, true)).join('');
-            renderRestockCatalog(); renderRestockSummary();
+            renderCoffeeCatalog();
+            renderRestockCatalog();
+            renderRestockSummary();
         }
         function updateStickyBar() {
             const bar = document.getElementById('sticky-checkout-bar'); if (!bar) return;
