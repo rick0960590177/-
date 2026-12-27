@@ -394,7 +394,7 @@
         const TDM_FEE_2KM = 0;
         const TDM_FEE_6KM = 40000;
         const TDM_FEE_12KM = 60000;
-        const STEEP_RETAIL_MULT = 1;
+        const STEEP_RETAIL_MULT = 2.5;
         const MIN_BENTO_LEAD_HOURS = 3;
         const ZALO_PHONE = '0839681380';
         const RETRY_STORAGE_KEY = 'solo_ops_pending_retry_v1';
@@ -700,7 +700,6 @@
             },
         ];
 
-        // 便當 (b7~b12) 改用同源相對路徑（需與 HTML 同層或位於 images/ 目錄下）
         const CATALOG = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: './images/IMG_5874.png' },
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: './images/IMG_5876.png' },
@@ -717,24 +716,24 @@
             { id: 'rb7', cat: 'bean', zh: '精品商業 50R : 50A', en: 'Premium Commercial 50R : 50A', vi: 'Cao cấp 50R : 50A', price: 325500 },
             { id: 'rb8', cat: 'bean', zh: '花果香氣 30R : 70A', en: 'Floral & Fruity 30R : 70A', vi: 'Thiên Hương Thơm 30R:70A', price: 376100 },
             { id: 'rb9', cat: 'bean', zh: '100% Arabica S16 大叻水洗', en: '100% Lâm Đồng Arabica S16', vi: '100% Arabica Lâm Đồng', price: 450800 },
-            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', en: 'Steep Bag Robusta Natural', vi: 'Ngâm Robusta Natural', price: 9000 },
-            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', en: 'Steep Bag Robusta Clean', vi: 'Ngâm Robusta Clean', price: 10000 },
-            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', en: 'Steep Bag Robusta Honey', vi: 'Ngâm Robusta Honey', price: 11000 },
+            { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', en: 'Steep Bag Robusta Natural', vi: 'Ngâm Robusta Natural', price: 11000 },
+            { id: 'st2', cat: 'steep', zh: '浸泡 100% Robusta 色選', en: 'Steep Bag Robusta Clean', vi: 'Ngâm Robusta Clean', price: 11250 },
+            { id: 'st3', cat: 'steep', zh: '浸泡 100% Robusta 蜜處理', en: 'Steep Bag Robusta Honey', vi: 'Ngâm Robusta Honey', price: 12000 },
             { id: 'st4', cat: 'steep', zh: '浸泡 經典 90R : 10A', en: 'Steep Bag Classic 90R : 10A', vi: 'Ngâm 90R : 10A', price: 11500 },
             { id: 'st5', cat: 'steep', zh: '浸泡 義式 80R : 20A', en: 'Steep Bag Espresso 80R : 20A', vi: 'Ngâm 80R : 20A', price: 12000 },
-            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', en: 'Steep Bag Balanced 70R : 30A', vi: 'Ngâm 70R : 30A', price: 12500 },
-            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', en: 'Steep Bag Premium 50R : 50A', vi: 'Ngâm 50R : 50A', price: 13000 },
-            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', en: 'Steep Bag Floral 30R : 70A', vi: 'Ngâm 30R : 70A', price: 13500 },
-            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', en: 'Steep Bag 100% Arabica', vi: 'Ngâm 100% Arabica', price: 14000 },
-            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', en: 'Drip Bag Robusta Natural', vi: 'Phin giấy Robusta Natural', price: 12200 },
-            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', en: 'Drip Bag Robusta Clean', vi: 'Phin giấy Robusta Clean', price: 12400 },
-            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', en: 'Drip Bag Robusta Honey', vi: 'Phin giấy Robusta Honey', price: 12700 },
-            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', en: 'Drip Bag Classic 90R : 10A', vi: 'Phin giấy 90R : 10A', price: 12500 },
-            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', en: 'Drip Bag Espresso 80R : 20A', vi: 'Phin giấy 80R : 20A', price: 12700 },
-            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', en: 'Drip Bag Balanced 70R : 30A', vi: 'Phin giấy 70R : 30A', price: 13100 },
-            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 13700 },
-            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 14200 },
-            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 15200 },
+            { id: 'st6', cat: 'steep', zh: '浸泡 均衡 70R : 30A', en: 'Steep Bag Balanced 70R : 30A', vi: 'Ngâm 70R : 30A', price: 12750 },
+            { id: 'st7', cat: 'steep', zh: '浸泡 精品 50R : 50A', en: 'Steep Bag Premium 50R : 50A', vi: 'Ngâm 50R : 50A', price: 13750 },
+            { id: 'st8', cat: 'steep', zh: '浸泡 香氣 30R : 70A', en: 'Steep Bag Floral 30R : 70A', vi: 'Ngâm 30R : 70A', price: 15250 },
+            { id: 'st9', cat: 'steep', zh: '浸泡 100% Arabica 大叻', en: 'Steep Bag 100% Arabica', vi: 'Ngâm 100% Arabica', price: 17000 },
+            { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', en: 'Drip Bag Robusta Natural', vi: 'Phin giấy Robusta Natural', price: 8200 },
+            { id: 'dr2', cat: 'drip', zh: '濾掛 100% Robusta 色選', en: 'Drip Bag Robusta Clean', vi: 'Phin giấy Robusta Clean', price: 8400 },
+            { id: 'dr3', cat: 'drip', zh: '濾掛 100% Robusta 蜜處理', en: 'Drip Bag Robusta Honey', vi: 'Phin giấy Robusta Honey', price: 8700 },
+            { id: 'dr4', cat: 'drip', zh: '濾掛 經典 90R : 10A', en: 'Drip Bag Classic 90R : 10A', vi: 'Phin giấy 90R : 10A', price: 8500 },
+            { id: 'dr5', cat: 'drip', zh: '濾掛 義式 80R : 20A', en: 'Drip Bag Espresso 80R : 20A', vi: 'Phin giấy 80R : 20A', price: 8700 },
+            { id: 'dr6', cat: 'drip', zh: '濾掛 均衡 70R : 30A', en: 'Drip Bag Balanced 70R : 30A', vi: 'Phin giấy 70R : 30A', price: 9100 },
+            { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 9700 },
+            { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 10200 },
+            { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 11200 },
         ];
 
         const COFFEE_META = {
@@ -767,10 +766,12 @@
             dr9: { blend: 'Arabica', roast: 'light-med', roastZh: '淺中焙', roastEn: 'Light-Med', roastVi: 'Rang sáng-vừa' },
         };
 
+        function calcRestockPrice(basePrice) { return Math.round(Number(basePrice || 0) / 2) + 6000; }
+
         const RESTOCK_CATALOG = CATALOG.filter(p => p.cat !== 'bento').map(p => ({
             id: 'r_' + p.id, sourceId: p.id, cat: p.cat,
             zh: `${p.zh} (500g)`, en: `${p.en} (500g)`, vi: `${p.vi} 500g`,
-            price: Math.round(p.price / 2) + 6000,
+            price: calcRestockPrice(p.price),
         }));
 
         let currentLang = 'zh';
@@ -1216,10 +1217,7 @@
             });
             renderCoffeeCatalog();
         }
-        function setCoffeeSearch(val) {
-            coffeeSearch = String(val || '').trim().toLowerCase();
-            renderCoffeeCatalog();
-        }
+        function setCoffeeSearch(val) { coffeeSearch = String(val || '').trim().toLowerCase(); renderCoffeeCatalog(); }
         function resetCoffeeFilters() {
             coffeeSearch = '';
             const searchEl = document.getElementById('cf-search');
@@ -1328,30 +1326,12 @@
             renderRestockCatalog();
         }
         function resetRestockFilters() {
-            restockFilter = 'all';
-            restockBlend = 'all';
-            restockRoast = 'all';
-            restockSearch = '';
+            restockFilter = 'all'; restockBlend = 'all'; restockRoast = 'all'; restockSearch = '';
             const searchEl = document.getElementById('rs-search');
             if (searchEl) searchEl.value = '';
-            document.querySelectorAll('.rs-filter-btn').forEach(b => {
-                const active = b.dataset.rsFilter === 'all';
-                b.classList.toggle('bg-oat', active);
-                b.classList.toggle('font-bold', active);
-                b.classList.toggle('bg-[#fffdf9]', !active);
-            });
-            document.querySelectorAll('.rs-blend-btn').forEach(b => {
-                const active = b.dataset.rsBlend === 'all';
-                b.classList.toggle('bg-oat', active);
-                b.classList.toggle('font-bold', active);
-                b.classList.toggle('bg-[#fffdf9]', !active);
-            });
-            document.querySelectorAll('.rs-roast-btn').forEach(b => {
-                const active = b.dataset.rsRoast === 'all';
-                b.classList.toggle('bg-oat', active);
-                b.classList.toggle('font-bold', active);
-                b.classList.toggle('bg-[#fffdf9]', !active);
-            });
+            document.querySelectorAll('.rs-filter-btn').forEach(b => { const active = b.dataset.rsFilter === 'all'; b.classList.toggle('bg-oat', active); b.classList.toggle('font-bold', active); b.classList.toggle('bg-[#fffdf9]', !active); });
+            document.querySelectorAll('.rs-blend-btn').forEach(b => { const active = b.dataset.rsBlend === 'all'; b.classList.toggle('bg-oat', active); b.classList.toggle('font-bold', active); b.classList.toggle('bg-[#fffdf9]', !active); });
+            document.querySelectorAll('.rs-roast-btn').forEach(b => { const active = b.dataset.rsRoast === 'all'; b.classList.toggle('bg-oat', active); b.classList.toggle('font-bold', active); b.classList.toggle('bg-[#fffdf9]', !active); });
             renderRestockCatalog();
         }
         function setRestockSearch(val) { restockSearch = String(val || '').trim().toLowerCase(); renderRestockCatalog(); }
@@ -1506,9 +1486,64 @@
         function removeCartItem(index) { const r = cart[index]; cart.splice(index, 1); if (r) { const el = document.getElementById(`qty-retail-${r.id}`); if (el) el.value = 0; } saveCartDraft(); updateCartBadge(); renderCartModalContent(); }
         function closeCartModal() { stopPickupHintTimer(); document.getElementById('cart-modal').classList.add('hidden'); }
         async function postGAS(payload) { await fetch(GAS_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); return true; }
+
+        function applyRemoteProducts(data) {
+            if (!data || typeof data !== 'object') return false;
+            const priceMap = new Map();
+            if (data.prices && typeof data.prices === 'object') {
+                Object.entries(data.prices).forEach(([id, price]) => {
+                    const n = Number(price);
+                    if (id && Number.isFinite(n) && n >= 0) priceMap.set(String(id).trim(), n);
+                });
+            }
+            if (Array.isArray(data.products)) {
+                data.products.forEach(row => {
+                    const id = String(row?.id || '').trim();
+                    const n = Number(row?.price);
+                    if (id && Number.isFinite(n) && n >= 0) priceMap.set(id, n);
+                });
+            }
+            if (priceMap.size === 0) return false;
+
+            const updatedBaseIds = new Set();
+            CATALOG.forEach(p => {
+                if (priceMap.has(p.id)) {
+                    p.price = priceMap.get(p.id);
+                    if (p.cat !== 'bento') updatedBaseIds.add(p.id);
+                }
+            });
+            RESTOCK_CATALOG.forEach(rp => {
+                if (priceMap.has(rp.id)) { rp.price = priceMap.get(rp.id); return; }
+                const srcId = rp.sourceId || (String(rp.id || '').startsWith('r_') ? rp.id.slice(2) : rp.id);
+                const srcItem = CATALOG.find(p => p.id === srcId);
+                if (srcItem && (updatedBaseIds.has(srcId) || priceMap.has(srcId))) {
+                    rp.price = calcRestockPrice(srcItem.price);
+                }
+            });
+            if (Array.isArray(cart) && cart.length > 0) {
+                cart.forEach(c => { const src = CATALOG.find(p => p.id === c.id); if (src) c.price = getRetailPrice(src); });
+                saveCartDraft();
+            }
+            renderCatalog();
+            updateCartBadge();
+            if (!document.getElementById('cart-modal').classList.contains('hidden')) renderCartModalContent();
+            return true;
+        }
+
         async function loadRemoteAccounts() {
             const srcEl = document.getElementById('restock-auth-source');
-            try { const res = await fetch(`${GAS_API_URL}?action=list`); const data = await res.json(); const accs = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data.restockAccounts) ? data.restockAccounts : []); if (accs.length > 0) { remoteAccounts = accs; if (srcEl) srcEl.textContent = 'Google Sheets synced'; return; } } catch {}
+            try {
+                const res = await fetch(`${GAS_API_URL}?action=list`);
+                const data = await res.json();
+                const priceApplied = applyRemoteProducts(data);
+                const accs = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data.restockAccounts) ? data.restockAccounts : []);
+                if (accs.length > 0) {
+                    remoteAccounts = accs;
+                    if (srcEl) srcEl.textContent = priceApplied ? 'Google Sheets synced (prices + accounts)' : 'Google Sheets synced';
+                    return;
+                }
+                if (srcEl && priceApplied) srcEl.textContent = 'Google Sheets prices synced';
+            } catch {}
             if (srcEl) srcEl.textContent = 'Offline fallback account ready';
         }
         function loginRestock() {
