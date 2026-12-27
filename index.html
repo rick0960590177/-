@@ -98,7 +98,7 @@
                 </button>
                 <button type="button" onclick="switchTab('restock')" class="bg-[#fffdf9] border border-clay/40 rounded-2xl p-5 text-left hover:border-clay transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">📦</span>
-                    <div><div id="home-restock-t" class="font-serif font-bold text-sm sm:text-base">叫貨專區</div><div id="home-restock-s" class="text-[11px] text-muted mt-0.5">需帳號密碼 · </div></div>
+                    <div><div id="home-restock-t" class="font-serif font-bold text-sm sm:text-base">叫貨專區</div><div id="home-restock-s" class="text-[11px] text-muted mt-0.5">需帳號密碼 · 統一 500g</div></div>
                 </button>
                 <button type="button" onclick="switchTab('b2b')" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 text-left hover:border-matcha transition flex flex-col justify-between min-h-[130px]">
                     <span class="text-2xl">🏢</span>
@@ -151,6 +151,7 @@
         <section id="view-restock" class="hidden space-y-4">
             <div id="restock-login-box" class="bg-[#fffdf9] border border-sand rounded-2xl p-5 max-w-md space-y-3">
                 <h2 id="rs-login-title" class="font-serif font-bold text-lg">叫貨專區登入</h2>
+                <p id="rs-login-desc" class="text-xs text-muted">統一 500g 計價；浸泡式 10g、濾掛式 12g。</p>
                 <p id="restock-auth-source" class="text-[11px] text-muted">帳號來源：檢查中…</p>
                 <input id="login-user" type="text" placeholder="帳號" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
                 <input id="login-pass" type="password" placeholder="密碼" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs">
@@ -403,7 +404,7 @@
                 knowledgeTitle: 'Coffee Knowledge Guide', knowledgeSub: 'Understand Robusta S16, Lâm Đồng Arabica S16, roast levels, and extraction basics.', toBrew: 'Go to Brew Guide →',
                 brewTitle: 'Brewing Methods & Equipment', brewSub: 'Standard recipes, interactive countdown timers, and ratio calculator.', toCoffee: 'Shop Coffee',
                 secBento: 'Bento Meals (3h Advance Notice)', secBean: 'Whole Beans (1kg)', secSteep: 'Steeping Coffee Bags (10g)', secDrip: 'Drip Coffee Bags (12g)',
-                rsLoginTitle: 'Restock Portal Login', rsLoginDesc: 'Standard 500g pricing ; Steep 10g, Drip 12g.', rsLoginBtn: 'Sign In',
+                rsLoginTitle: 'Restock Portal Login', rsLoginDesc: 'Standard 500g pricing; Steep 10g, Drip 12g.', rsLoginBtn: 'Sign In',
                 rsUser: 'Username', rsPass: 'Password', rsPanelTitle: 'Restock Portal (User: ', rsClear: 'Clear', rsLogout: 'Logout',
                 rsFilterAll: 'All', rsFilterBean: 'Beans 500g', rsFilterSteep: 'Steep 10g', rsFilterDrip: 'Drip 12g', rsSearch: 'Search blend / 90R / Đà Lạt…',
                 rsSubmitTitle: 'Submit Restock Order', rsCustomer: 'Store / Client Name *', rsPhone: 'Phone *', rsAddress: 'Delivery Address *', rsSubmitBtn: 'Submit Restock Order', rsEmpty: 'No restock items selected',
@@ -450,7 +451,7 @@
                 knowledgeTitle: 'Cẩm nang kiến thức cà phê', knowledgeSub: 'Hiểu nhanh Robusta S16, Arabica Lâm Đồng S16, mức độ rang và chiết xuất.', toBrew: 'Xem hướng dẫn pha chế →',
                 brewTitle: 'Hướng dẫn pha chế & dụng cụ', brewSub: 'Thông số chuẩn, đồng hồ đếm ngược và tính tỷ lệ nước.', toCoffee: 'Chọn mua cà phê',
                 secBento: 'Cơm hộp (Đặt trước 3 giờ)', secBean: 'Cà phê hạt rang (1kg)', secSteep: 'Túi ngâm cà phê (10g)', secDrip: 'Cà phê phin giấy (12g)',
-                rsLoginTitle: 'Đăng nhập khu nhập hàng', rsLoginDesc: 'Quy cách 500g ; Túi ngâm 10g, Phin giấy 12g.', rsLoginBtn: 'Xác thực & Vào',
+                rsLoginTitle: 'Đăng nhập khu nhập hàng', rsLoginDesc: 'Quy cách 500g; Túi ngâm 10g, Phin giấy 12g.', rsLoginBtn: 'Xác thực & Vào',
                 rsUser: 'Tài khoản', rsPass: 'Mật khẩu', rsPanelTitle: 'Khu nhập hàng (User: ', rsClear: 'Xóa đã chọn', rsLogout: 'Đăng xuất',
                 rsFilterAll: 'Tất cả', rsFilterBean: 'Hạt 500g', rsFilterSteep: 'Ngâm 10g', rsFilterDrip: 'Phin 12g', rsSearch: 'Tìm công thức / 90R / Đà Lạt…',
                 rsSubmitTitle: 'Gửi đơn nhập hàng', rsCustomer: 'Tên khách / Quán *', rsPhone: 'Số điện thoại *', rsAddress: 'Địa chỉ giao hàng *', rsSubmitBtn: 'Gửi đơn nhập hàng', rsEmpty: 'Chưa chọn sản phẩm nhập hàng',
@@ -573,14 +574,14 @@
             },
         ];
 
-        // 這裡已為便當 (b7~b12) 預留圖片欄位 img，請將其替換為你上傳至圖床或 Google Drive 的個別便當照片網址
+        // 便當 (b7~b12) 個別照片網址（已移除多餘查詢參數）
         const CATALOG = [
-            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5874.png?raw=true w=400&q=80' },
-            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5876.png?raw=true w=400&q=80' },
-            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5877.png?raw=true w=400&q=80' },
-            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5878.png?raw=true w=400&q=80' },
-            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5879.png?raw=true w=400&q=80' },
-            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5875.jpeg?raw=true w=400&q=80' },
+            { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5874.png?raw=true' },
+            { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5876.png?raw=true' },
+            { id: 'b9', cat: 'bento', zh: '古早味控肉', en: 'Traditional Braised Pork Belly', vi: 'Thịt kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5877.png?raw=true' },
+            { id: 'b10', cat: 'bento', zh: '蔥爆牛肉', en: 'Stir-Fried Beef with Scallions', vi: 'Thịt bò xào hành', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5878.png?raw=true' },
+            { id: 'b11', cat: 'bento', zh: '梅花叉燒', en: 'Honey-Glazed Char Siu Pork', vi: 'Xá xíu nạc vai', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5879.png?raw=true' },
+            { id: 'b12', cat: 'bento', zh: '古早味豬腳', en: 'Traditional Braised Pork Trotter', vi: 'Giò heo kho truyền thống', price: 80000, img: 'https://github.com/rick0960590177/-/blob/main/images/IMG_5875.jpeg?raw=true' },
             { id: 'rb1', cat: 'bean', zh: '100% Robusta S16 自然日曬', en: '100% Robusta S16 Natural', vi: '100% Robusta S16 Natural', price: 201300 },
             { id: 'rb2', cat: 'bean', zh: '100% Robusta S16 水洗色選', en: '100% Robusta S16 Washed Clean', vi: '100% Robusta S16 Clean', price: 216200 },
             { id: 'rb3', cat: 'bean', zh: '100% Robusta S16 蜜處理', en: '100% Robusta S16 Honey', vi: '100% Robusta S16 Honey', price: 249600 },
@@ -683,11 +684,11 @@
             document.querySelectorAll('.tab-btn').forEach(b => { if (d.tabs[b.dataset.tab]) b.textContent = d.tabs[b.dataset.tab]; });
             document.getElementById('nav-cart-label').textContent = d.cart;
 
-            const setTxt = (id,) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
 
             setTxt('retry-title', d.retryTitle); setTxt('retry-send-btn', d.retrySend); setTxt('retry-view-btn', d.retryView); setTxt('retry-clear-btn', d.retryClear);
-=
+            setTxt('home-bento-t', d.home.bentoT); setTxt('home-bento-s', d.home.bentoS);
             setTxt('home-coffee-t', d.home.coffeeT); setTxt('home-coffee-s', d.home.coffeeS);
             setTxt('home-knowledge-t', d.home.knowledgeT); setTxt('home-knowledge-s', d.home.knowledgeS);
             setTxt('home-brew-t', d.home.brewT); setTxt('home-brew-s', d.home.brewS);
@@ -1022,7 +1023,6 @@
             const cardId = isRetail ? `card-retail-${p.id}` : `card-restock-${p.id}`;
             const safeId = escapeHtml(p.id), badge = getUnitBadge(p.cat, isRetail);
 
-            // 若該品項為便當且有設定 img 屬性，採用左圖右資訊的橫式排版
             if (p.cat === 'bento' && p.img) {
                 return `
                 <div id="${escapeHtml(cardId)}" class="bg-[#fffdf9] border border-sand rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition">
