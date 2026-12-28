@@ -411,6 +411,69 @@
 <div id="toast" class="toast"></div>
 
 <script>
+const VN_RADAR = {
+  beans: {
+    kw: "cà phê rang xay sỉ OR quán cà phê mới mở",
+    pitch_vi:
+      "Chào anh/chị! Bên em là xưởng rang Viebucks tại Bình Dương, chuyên cung cấp cà phê hạt rang xay (Robusta S16 / Arabica S16 / Blend) ổn định theo mẻ cho quán và OEM.\nBên em có set mẫu thử 3 mức rang để quán test vị trực tiếp. Anh/chị tiện cho em xin gu quán đang dùng để em gửi mẫu và bảng giá sỉ Zalo nhé!",
+    pitch_zh:
+      "您好！我們是平陽在地烘焙廠 Viebucks，專營穩定批次的咖啡熟豆（Robusta S16 / Arabica S16 / 配方豆）批發與 OEM。\n我們有準備 3 款烘焙度試飲組讓店家直接試喝，請問您目前店內偏好哪種風味？方便我傳報價單與安排寄樣給您參考。"
+  },
+  drip: {
+    kw: "gia công cà phê túi lọc OR cà phê phin giấy giá sỉ OR quà tặng doanh nghiệp cà phê",
+    pitch_vi:
+      "Chào anh/chị! Bên em là Viebucks (Bình Dương), chuyên sản xuất & gia công OEM cà phê phin giấy (drip bag 12g) cho khách sạn, văn phòng và quà tặng doanh nghiệp.\nMOQ linh hoạt, đóng gói đẹp, có sẵn trang hướng dẫn pha bằng QR Code. Anh/chị cần mẫu thử hoặc báo giá sỉ thì nhắn em nhé!",
+    pitch_zh:
+      "您好！我們是平陽 Viebucks，專營 12g 掛耳式咖啡包（Drip Bag）批發與小量客製 OEM，適合飯店備品、企業禮盒與辦公室。\n起訂量彈性，並可附上專屬 QR Code 沖泡教學頁。如需樣品或批發報價，歡迎直接回覆！"
+  },
+  immersion: {
+    kw: "cung cấp cà phê văn phòng OR cà phê túi nhúng giá sỉ",
+    pitch_vi:
+      "Chào anh/chị! Bên em là Viebucks, cung cấp cà phê túi nhúng 10g tiện lợi (nhúng nóng hoặc ủ lạnh đều ngon, không cần phin).\nRất phù hợp cho văn phòng, nhà máy và khách hàng bận rộn muốn uống cà phê nguyên chất mỗi ngày. Em xin phép gửi mẫu thử và báo giá thùng theo tháng cho bên mình tham khảo ạ!",
+    pitch_zh:
+      "您好！我們是 Viebucks，提供 10g 浸泡式咖啡包（熱泡冷萃皆可，免濾杯器材），非常適合辦公室、廠區幹部與忙碌上班族。\n想請問是否方便寄送試飲包，並提供您月配箱購的企業優惠價給您參考？"
+  }
+};
+
+let vnPitchLang = "vi";
+
+function updateVnRadar() {
+  const cat = document.getElementById("vnPresetCat").value;
+  const area = document.getElementById("vnPresetArea").value;
+  const data = VN_RADAR[cat];
+  document.getElementById("vnQueryPreview").value = `${data.kw} ${area}`;
+  document.getElementById("vnPitchBox").value = vnPitchLang === "vi" ? data.pitch_vi : data.pitch_zh;
+}
+
+function setPitchLang(lang) {
+  vnPitchLang = lang;
+  updateVnRadar();
+}
+
+function openVnGoogleMaps() {
+  const q = document.getElementById("vnQueryPreview").value.trim();
+  window.open("https://www.google.com/maps/search/" + encodeURIComponent(q), "_blank");
+}
+
+function openVnGoogleSearch() {
+  const q = document.getElementById("vnQueryPreview").value.trim();
+  window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
+}
+
+function copyVnQuery() {
+  copyText(document.getElementById("vnQueryPreview").value, "已複製越文搜尋字串");
+}
+
+function copyVnPitch() {
+  copyText(document.getElementById("vnPitchBox").value, "已複製開發話術");
+}
+
+function copyFollowUpPitch() {
+  const msg = vnPitchLang === "vi"
+    ? "Chào anh/chị! Hôm trước em có nhắn về mẫu thử cà phê Viebucks. Không biết bên mình đã có dịp xem qua chưa ạ? Nếu cần em gửi thêm bảng giá theo số lượng dự kiến thì báo em nhé!"
+    : "您好！前幾天有傳給您 Viebucks 的咖啡樣品與介紹，不知道您方便參考了嗎？如果這週想安排寄樣試喝或需要特定數量的報價單，隨時告訴我喔！";
+  copyText(msg, "已複製第 3 天跟進話術");
+}
   const FX = { USD: 25400, TWD: 785, CNY: 3500 };
 
   const i18n = {
