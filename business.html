@@ -1,276 +1,372 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Viebucks Global Coffee Lead Hub | 全球咖啡外貿尋客與開發工作台</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIEBUCKS HUB - 全球咖啡外貿尋客與開發工作台</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            ink: '#141414',
-            paper: '#F8F7F4',
-            surface: '#FFFFFF',
-            hairline: '#E2DFD8',
-            amberGold: '#8C6239',
-            amberLight: '#F3ECE4',
-            muted: '#66635E'
+            paper: '#F7F5F0',
+            charcoal: '#1C1A18',
+            gold: '#A88454',
+            goldLight: '#F3EDE3',
+            hairline: '#E2DDD5',
+            muted: '#6E6860'
           },
           fontFamily: {
-            sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
-      background-color: #F8F7F4;
-      color: #141414;
+      background-color: #F7F5F0;
+      color: #1C1A18;
       -webkit-font-smoothing: antialiased;
     }
-    /* Custom scrollbar for minimalist look */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #F8F7F4; }
-    ::-webkit-scrollbar-thumb { background: #D1CDC4; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #8C6239; }
-    .tab-active {
-      border-bottom: 2px solid #141414;
-      color: #141414;
+    /* Hide scrollbar for smooth mobile horizontal tabs */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .nav-tab {
+      transition: all 0.18s ease;
+    }
+    .nav-tab.active {
+      color: #1C1A18;
+      border-bottom: 2px solid #1C1A18;
       font-weight: 600;
     }
-    .tab-inactive {
+    .nav-tab:not(.active) {
+      color: #6E6860;
       border-bottom: 2px solid transparent;
-      color: #66635E;
     }
-    .tab-inactive:hover {
-      color: #141414;
+    .nav-tab:not(.active):hover {
+      color: #1C1A18;
     }
-    @media (min-width: 1024px) {
-      .tab-active {
-        border-bottom: none;
-        background-color: #141414;
-        color: #FFFFFF;
-      }
-      .tab-inactive {
-        border-bottom: none;
-      }
-      .tab-inactive:hover {
-        background-color: #ECEAE4;
-      }
+
+    /* Subtle custom select arrow */
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E6860' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      appearance: none;
+      padding-right: 2.25rem;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Sidebar / Top Navigation -->
-  <aside class="w-full lg:w-64 bg-surface border-b lg:border-b-0 lg:border-r border-hairline flex-shrink-0 flex flex-col">
-    <div class="p-5 lg:p-6 border-b border-hairline">
-      <div class="flex items-center justify-between lg:block">
-        <div>
-          <div class="text-[11px] font-mono tracking-widest uppercase text-amberGold font-semibold">Global Export Suite</div>
-          <h1 class="text-lg font-bold tracking-tight text-ink mt-1">VIEBUCKS HUB</h1>
-          <p class="text-xs text-muted mt-0.5">全球咖啡外貿尋客與開發工作台</p>
+  <!-- ===================== TOP HEADER ===================== -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-2">
+      <div class="flex items-start sm:items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-charcoal">VIEBUCKS HUB</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-goldLight text-gold border border-gold/25">
+              OEM / ODM
+            </span>
+          </div>
+          <p class="text-xs text-muted mt-0.5 truncate">全球咖啡外貿尋客與開發工作台 · Viebucks / Phoenix Coffee</p>
         </div>
-        <span class="lg:hidden inline-flex items-center px-2.5 py-1 rounded text-[11px] font-mono bg-amberLight text-amberGold border border-hairline">
-          OEM / ODM
-        </span>
+
+        <!-- Cloud Sync Button -->
+        <button
+          type="button"
+          onclick="openCloudModal()"
+          class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-hairline bg-white hover:bg-stone-50 text-xs font-medium text-charcoal transition shadow-sm"
+          title="設定 Google Apps Script 雲端同步"
+        >
+          <span id="connDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span>☁ 雲端設定 / 同步</span>
+        </button>
       </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs -->
+      <nav class="mt-3 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-5 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab active pb-2.5 text-sm shrink-0">
+          01 儀表板 Dashboard
+        </button>
+        <button type="button" data-tab="radar" onclick="switchTab('radar')" class="nav-tab pb-2.5 text-sm shrink-0">
+          02 全球尋客雷達
+        </button>
+        <button type="button" data-tab="crm" onclick="switchTab('crm')" class="nav-tab pb-2.5 text-sm shrink-0">
+          03 客戶 CRM 與開發信
+        </button>
+        <button type="button" data-tab="quote" onclick="switchTab('quote')" class="nav-tab pb-2.5 text-sm shrink-0">
+          04 OEM 快速報價
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex lg:flex-col overflow-x-auto lg:overflow-visible p-2 lg:p-4 gap-1 text-sm" id="main-nav">
-      <button data-tab="dashboard" class="nav-btn tab-active flex items-center gap-3 px-4 py-2.5 rounded-lg whitespace-nowrap transition-colors text-left">
-        <span class="font-mono text-xs opacity-70">01</span>
-        <span>儀表板 Dashboard</span>
-      </button>
-      <button data-tab="finder" class="nav-btn tab-inactive flex items-center gap-3 px-4 py-2.5 rounded-lg whitespace-nowrap transition-colors text-left">
-        <span class="font-mono text-xs opacity-70">02</span>
-        <span>全球尋客雷達</span>
-      </button>
-      <button data-tab="crm" class="nav-btn tab-inactive flex items-center gap-3 px-4 py-2.5 rounded-lg whitespace-nowrap transition-colors text-left">
-        <span class="font-mono text-xs opacity-70">03</span>
-        <span>客戶 CRM 與開發信</span>
-      </button>
-      <button data-tab="quote" class="nav-btn tab-inactive flex items-center gap-3 px-4 py-2.5 rounded-lg whitespace-nowrap transition-colors text-left">
-        <span class="font-mono text-xs opacity-70">04</span>
-        <span>外貿快速報價</span>
-      </button>
-    </nav>
-
-    <!-- Sender Profile Info Footer (Desktop) -->
-    <div class="hidden lg:block mt-auto p-5 border-t border-hairline bg-paper/50 text-xs space-y-2">
-      <div class="font-semibold text-ink">發信與報價主體</div>
-      <div class="text-muted leading-relaxed">
-        CÔNG TY TNHH VIEBUCKS VIỆT NAM<br>
-        品牌：Viebucks / Phoenix<br>
-        聯絡：張育偉 (Zhang Yu Wei)<br>
-        Zalo/WA：<span class="font-mono text-ink">+84 839681380</span><br>
-        夥伴：Miu Kim Phuong<br>
-        Zalo：<span class="font-mono text-ink">0348246669</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Content Area -->
-  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden">
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="tab-dashboard" class="tab-panel space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-hairline pb-4">
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold tracking-tight">外貿開發總覽</h2>
-          <p class="text-sm text-muted mt-1">即時追蹤熟豆烘焙加工、12g 濾掛式、10g 浸泡式咖啡包全球 B2B 開發進度。</p>
+          <h2 class="text-xl font-bold tracking-tight">開發進度總覽</h2>
+          <p class="text-sm text-muted mt-1">追蹤熟豆烘焙 S16、12g 濾掛式與 10g 浸泡式咖啡包全球開發成效。</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('finder')" class="px-4 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-neutral-800 transition-colors">
-            + 尋找新客戶
+          <button type="button" onclick="switchTab('radar')" class="px-4 py-2 rounded-lg bg-charcoal text-white text-sm font-medium hover:bg-stone-800 transition">
+            + 開啟尋客雷達
           </button>
-          <button onclick="exportCSV()" class="px-4 py-2 bg-surface border border-hairline text-ink text-sm font-medium rounded-lg hover:bg-paper transition-colors">
-            匯出 CSV (Google Sheets)
+          <button type="button" onclick="switchTab('radar'); setTimeout(()=>document.getElementById('quickAddCard').scrollIntoView({behavior:'smooth'}), 100);" class="px-4 py-2 rounded-lg border border-hairline bg-white text-charcoal text-sm font-medium hover:bg-stone-50 transition">
+            + 新增客戶名單
           </button>
         </div>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-container">
-        <!-- Populated by JS -->
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-hairline rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-muted">潛在客戶總數 (Total Leads)</p>
+          <p id="kpiTotalLeads" class="text-2xl sm:text-3xl font-bold text-charcoal mt-2">0</p>
+          <p class="text-[11px] text-gold mt-1">含東南亞與全球市場</p>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-muted">已寄開發信 (Emails Sent)</p>
+          <p id="kpiEmailsSent" class="text-2xl sm:text-3xl font-bold text-charcoal mt-2">0</p>
+          <p class="text-[11px] text-muted mt-1">含寄送後跟進中客戶</p>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-muted">樣品 / 報價中 (Active)</p>
+          <p id="kpiActiveDeals" class="text-2xl sm:text-3xl font-bold text-charcoal mt-2">0</p>
+          <p class="text-[11px] text-muted mt-1">樣品寄送、報價與成交</p>
+        </div>
+        <div class="bg-white border border-hairline rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-muted">預估總商機 (Pipeline USD)</p>
+          <p id="kpiPipeline" class="text-2xl sm:text-3xl font-bold text-gold mt-2">$0</p>
+          <p class="text-[11px] text-muted mt-1">依據預估訂單金額加總</p>
+        </div>
       </div>
 
-      <!-- Pipeline Breakdown & Core Product Summary -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-surface border border-hairline rounded-xl p-6">
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="font-semibold text-base">開發漏斗狀態 (Pipeline)</h3>
-            <span class="text-xs font-mono text-muted" id="pipeline-total-label">Total: 0</span>
+      <!-- Region Distribution Chart & Quick Info -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="lg:col-span-2 bg-white border border-hairline rounded-xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-semibold">客戶區域分佈 (Southeast Asia vs Global)</h3>
+              <p class="text-xs text-muted mt-0.5">即時依 CRM 名單自動統計</p>
+            </div>
+            <span id="seaShareBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-goldLight text-gold">東南亞佔比 0%</span>
           </div>
-          <div id="pipeline-bars" class="space-y-4">
-            <!-- Populated by JS -->
-          </div>
+          <div id="regionBars" class="space-y-3.5"></div>
         </div>
 
-        <div class="bg-surface border border-hairline rounded-xl p-6 flex flex-col justify-between">
+        <div class="bg-white border border-hairline rounded-xl p-5 sm:p-6 flex flex-col justify-between">
           <div>
-            <h3 class="font-semibold text-base mb-4">主力出口 OEM 產品線</h3>
-            <ul class="space-y-3 text-sm">
+            <h3 class="text-base font-semibold">主力出口 OEM 產品線</h3>
+            <p class="text-xs text-muted mt-0.5">越南工廠直供 · 支援彈性低 MOQ</p>
+            <ul class="mt-4 space-y-3 text-sm">
               <li class="p-3 rounded-lg bg-paper border border-hairline">
-                <div class="font-semibold text-ink">咖啡豆烘焙加工 (Roasted Beans)</div>
-                <div class="text-xs text-muted mt-0.5">Robusta S16 / Arabica S16 / 客製配方豆</div>
+                <div class="font-semibold text-charcoal">熟豆烘焙加工 (S16)</div>
+                <div class="text-xs text-muted mt-0.5">Arabica / Robusta / 客製配方曲線</div>
               </li>
               <li class="p-3 rounded-lg bg-paper border border-hairline">
-                <div class="font-semibold text-ink">12g 濾掛式咖啡包 (Drip Bag)</div>
-                <div class="text-xs text-muted mt-0.5">OEM 貼牌代工、高海拔精品/商業配方</div>
+                <div class="font-semibold text-charcoal">12g 濾掛式咖啡包 (Drip Bag)</div>
+                <div class="text-xs text-muted mt-0.5">氮氣保鮮充填、客製彩印袋/盒</div>
               </li>
               <li class="p-3 rounded-lg bg-paper border border-hairline">
-                <div class="font-semibold text-ink">10g 浸泡式咖啡包 (Immersion Bag)</div>
-                <div class="text-xs text-muted mt-0.5">冷萃/熱泡兩用，飯店與企業禮品熱銷</div>
+                <div class="font-semibold text-charcoal">10g 浸泡式咖啡包 (Immersion)</div>
+                <div class="text-xs text-muted mt-0.5">冷萃熱泡皆宜、飯店與企業禮品熱銷</div>
               </li>
             </ul>
           </div>
-          <button onclick="switchTab('quote')" class="mt-5 w-full py-2.5 text-sm font-medium text-amberGold bg-amberLight border border-amberGold/30 rounded-lg hover:bg-amberGold hover:text-white transition-colors">
-            前往快速報價試算 (FOB/EXW) →
+          <button type="button" onclick="switchTab('quote')" class="mt-4 w-full py-2.5 rounded-lg border border-charcoal text-charcoal text-sm font-medium hover:bg-charcoal hover:text-white transition">
+            前往 OEM 快速報價試算 →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: GLOBAL LEAD FINDER ==================== -->
-    <section id="tab-finder" class="tab-panel hidden space-y-6">
-      <div class="border-b border-hairline pb-4">
-        <h2 class="text-2xl font-bold tracking-tight">全球尋客雷達</h2>
-        <p class="text-sm text-muted mt-1">自動組合精準的 Google Dork、LinkedIn 與 Google Maps 搜尋指令，一鍵發掘全球潛在買家。</p>
+    <!-- ==================== TAB 2: LEAD RADAR ==================== -->
+    <section id="tab-radar" class="hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight">全球尋客雷達 (Lead Radar)</h2>
+        <p class="text-sm text-muted mt-1">自動組合當地語言與英文 B2B 關鍵字，一鍵開啟 Google Dork、LinkedIn 與 Google Maps。</p>
       </div>
 
-      <!-- Generator Controls -->
-      <div class="bg-surface border border-hairline rounded-xl p-6 space-y-5">
+      <!-- Radar Card -->
+      <div class="bg-white border border-hairline rounded-xl p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 1. Country Select -->
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">目標國家 / 區域</label>
-            <select id="targetCountry" class="w-full px-3 py-2 border border-stone-300 rounded bg-white text-stone-900">
-  <optgroup label="東南亞 (Southeast Asia)">
-    <option value="Vietnam">Vietnam (越南)</option>
-    <option value="Thailand">Thailand (泰國)</option>
-    <option value="Singapore">Singapore (新加坡)</option>
-    <option value="Malaysia">Malaysia (馬來西亞)</option>
-    <option value="Indonesia">Indonesia (印尼)</option>
-    <option value="Philippines">Philippines (菲律賓)</option>
-    <option value="Cambodia">Cambodia (柬埔寨)</option>
-    <option value="Laos">Laos (寮國)</option>
-    <option value="Myanmar">Myanmar (緬甸)</option>
-    <option value="Brunei">Brunei (汶萊)</option>
-  </optgroup>
-  <optgroup label="亞太其他 (Asia-Pacific)">
-    <option value="Taiwan">Taiwan (台灣)</option>
-    <option value="Japan">Japan (日本)</option>
-    <option value="South Korea">South Korea (韓國)</option>
-    <option value="Hong Kong">Hong Kong (香港)</option>
-    <option value="Australia">Australia (澳洲)</option>
-  </optgroup>
-  <optgroup label="歐美與全球 (Global)">
-    <option value="USA">USA (美國)</option>
-    <option value="UK">UK (英國)</option>
-    <option value="Germany">Germany (德國)</option>
-    <option value="France">France (法國)</option>
-    <option value="Canada">Canada (加拿大)</option>
-    <option value="UAE">UAE (阿聯酋)</option>
-  </optgroup>
-</select>
+            <label for="targetCountry" class="block text-xs font-semibold text-charcoal mb-1.5">1. 目標國家 / 區域</label>
+            <select id="targetCountry" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-charcoal focus:outline-none focus:border-charcoal">
+              <optgroup label="東南亞 (Southeast Asia)">
+                <option value="Vietnam">Vietnam (越南)</option>
+                <option value="Thailand">Thailand (泰國)</option>
+                <option value="Singapore">Singapore (新加坡)</option>
+                <option value="Malaysia">Malaysia (馬來西亞)</option>
+                <option value="Indonesia">Indonesia (印尼)</option>
+                <option value="Philippines">Philippines (菲律賓)</option>
+                <option value="Cambodia">Cambodia (柬埔寨)</option>
+                <option value="Laos">Laos (寮國)</option>
+                <option value="Myanmar">Myanmar (緬甸)</option>
+                <option value="Brunei">Brunei (汶萊)</option>
+              </optgroup>
+              <optgroup label="亞太其他 (Asia-Pacific)">
+                <option value="Taiwan">Taiwan (台灣)</option>
+                <option value="Japan">Japan (日本)</option>
+                <option value="South Korea">South Korea (韓國)</option>
+                <option value="Hong Kong">Hong Kong (香港)</option>
+                <option value="Australia">Australia (澳洲)</option>
+              </optgroup>
+              <optgroup label="歐美與全球 (Global)">
+                <option value="USA">USA (美國)</option>
+                <option value="UK">UK (英國)</option>
+                <option value="Germany">Germany (德國)</option>
+                <option value="France">France (法國)</option>
+                <option value="Canada">Canada (加拿大)</option>
+                <option value="UAE">UAE (阿聯酋)</option>
+              </optgroup>
             </select>
           </div>
+
+          <!-- 2. Target Category -->
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">目標客群類型</label>
-            <select id="finder-buyer" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-              <option value="cafe">咖啡廳 / 烘焙品牌 (Roaster / Cafe)</option>
-              <option value="gift">企業禮品 / 活動公司 (Corporate Gifts)</option>
-              <option value="hotel">飯店 / 渡假村 (Hospitality / Hotel)</option>
-              <option value="chain">連鎖餐飲 / 選物電商 (Chain / E-commerce)</option>
-              <option value="importer">進口批發商 (Importer / Distributor)</option>
+            <label for="targetCategory" class="block text-xs font-semibold text-charcoal mb-1.5">2. 目標客群類型</label>
+            <select id="targetCategory" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-charcoal focus:outline-none focus:border-charcoal">
+              <option value="coffee roaster cafe">咖啡廳 / 烘焙品牌 (Roaster / Cafe)</option>
+              <option value="corporate gift">企業禮品公司 (Corporate Gift)</option>
+              <option value="boutique hotel resort">飯店 / 民宿 / Resort</option>
+              <option value="ecommerce select shop">電商選物店 (E-commerce)</option>
+              <option value="coffee chain F&B">連鎖餐飲 (Chain F&amp;B)</option>
+              <option value="importer wholesale distributor">貿易進口商 / 批發 (Importer / Wholesale)</option>
             </select>
           </div>
+
+          <!-- 3. Product -->
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">主打切入產品</label>
-            <select id="finder-product" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-              <option value="all">全部 OEM 代工 (All OEM)</option>
-              <option value="beans">咖啡豆烘焙加工 (Roasted Beans)</option>
-              <option value="drip">12g 濾掛式咖啡包 (Drip Coffee Bags)</option>
-              <option value="immersion">10g 浸泡式咖啡包 (Immersion Bags)</option>
+            <label for="targetProduct" class="block text-xs font-semibold text-charcoal mb-1.5">3. 主打切入產品</label>
+            <select id="targetProduct" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-charcoal focus:outline-none focus:border-charcoal">
+              <option value="private label OEM coffee">全部 OEM 代工 (All OEM)</option>
+              <option value="roasted coffee beans S16">熟豆烘焙加工 (Roasted S16 Beans)</option>
+              <option value="12g drip coffee bag OEM">12g 濾掛式咖啡包 (Drip Bag OEM)</option>
+              <option value="10g immersion coffee bag OEM">10g 浸泡式咖啡包 (Immersion Bag OEM)</option>
             </select>
           </div>
         </div>
 
-        <!-- Generated Queries Output -->
-        <div class="grid grid-cols-1 gap-4 pt-2" id="dork-results">
-          <!-- Populated by JS -->
+        <!-- Primary Action Button -->
+        <button
+          type="button"
+          onclick="generateRadarLinks()"
+          class="w-full py-3 px-4 rounded-lg bg-charcoal hover:bg-stone-800 text-white text-sm font-semibold tracking-wide transition shadow-sm"
+        >
+          產生精準尋客搜尋連結
+        </button>
+
+        <!-- Result Links Container -->
+        <div id="radarResults" class="hidden pt-4 border-t border-hairline space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-muted">
+              已為 <span id="radarCountryLabel" class="font-semibold text-charcoal"></span> 產生搜尋指令：
+            </p>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-goldLight text-gold border border-gold/25">
+              建議開發信語言：<span id="radarLangBadge" class="ml-1">EN</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <a id="linkGoogleDork" href="#" target="_blank" rel="noopener" class="flex items-center justify-between px-3.5 py-3 rounded-lg border border-hairline bg-paper hover:bg-goldLight/60 hover:border-gold/40 text-sm font-medium text-charcoal transition">
+              <span>🔍 Google Dork（找官網與聯絡信箱）</span>
+              <span class="text-muted text-xs ml-2">↗</span>
+            </a>
+            <a id="linkLinkedIn" href="#" target="_blank" rel="noopener" class="flex items-center justify-between px-3.5 py-3 rounded-lg border border-hairline bg-paper hover:bg-goldLight/60 hover:border-gold/40 text-sm font-medium text-charcoal transition">
+              <span>💼 LinkedIn（找採購 / 品牌主理人）</span>
+              <span class="text-muted text-xs ml-2">↗</span>
+            </a>
+            <a id="linkGoogleMaps" href="#" target="_blank" rel="noopener" class="flex items-center justify-between px-3.5 py-3 rounded-lg border border-hairline bg-paper hover:bg-goldLight/60 hover:border-gold/40 text-sm font-medium text-charcoal transition">
+              <span>📍 Google Maps（找當地烘焙與批發商）</span>
+              <span class="text-muted text-xs ml-2">↗</span>
+            </a>
+          </div>
+
+          <div class="p-3 rounded-lg bg-stone-50 border border-hairline text-xs text-muted break-all">
+            <span class="font-semibold text-charcoal">當地語言關鍵字：</span>
+            <span id="radarKeywordsText"></span>
+          </div>
         </div>
       </div>
 
-      <!-- Quick Add Lead to CRM -->
-      <div class="bg-surface border border-hairline rounded-xl p-6">
-        <h3 class="font-semibold text-base mb-1">快速新增客戶至 CRM</h3>
-        <p class="text-xs text-muted mb-4">找到潛在買家後，直接貼上資料建立開發卡片。</p>
-        <form id="add-lead-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <input type="text" id="new-company" required placeholder="公司名稱 *" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <input type="text" id="new-country" required placeholder="國家/城市 (例: Tokyo, Japan) *" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <input type="text" id="new-contact" placeholder="聯絡人姓名 (例: Kenji Sato)" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <input type="text" id="new-email" placeholder="Email / WhatsApp / Zalo" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <select id="new-product" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-            <option value="12g 濾掛式咖啡包">12g 濾掛式咖啡包 (Drip Bag)</option>
-            <option value="10g 浸泡式咖啡包">10g 浸泡式咖啡包 (Immersion Bag)</option>
-            <option value="咖啡豆烘焙加工">咖啡豆烘焙加工 (Roasted Beans)</option>
-            <option value="全品項 OEM 代工">全品項 OEM 代工</option>
-          </select>
-          <input type="number" id="new-value" min="0" step="100" placeholder="預估商機金額 USD (例: 5000)" class="p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-            <button type="submit" class="px-6 py-2.5 bg-ink text-white text-sm font-medium rounded-lg hover:bg-neutral-800 transition-colors">
-              新增至 CRM 名單
+      <!-- Quick Add Lead Card -->
+      <div id="quickAddCard" class="bg-white border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-semibold">快速新增客戶至 CRM</h3>
+            <p class="text-xs text-muted mt-0.5">新增後將自動儲存於本機，若已設定雲端 URL 也會同步寫入 Google Sheets。</p>
+          </div>
+        </div>
+
+        <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">公司名稱 *</label>
+            <input type="text" id="addCompany" required placeholder="例如：Bangkok Roast Lab" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">國家 / 城市 *</label>
+            <input type="text" id="addCountry" required placeholder="例如：Thailand / Bangkok" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">聯絡窗口</label>
+            <input type="text" id="addContact" placeholder="姓名或職稱" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">Email</label>
+            <input type="email" id="addEmail" placeholder="buyer@company.com" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">Phone / Zalo / WhatsApp</label>
+            <input type="text" id="addPhone" placeholder="+84 / +66 / +886..." class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">感興趣品項</label>
+            <select id="addProduct" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal">
+              <option value="12g 濾掛式咖啡包 (Drip Bag OEM)">12g 濾掛式咖啡包 (Drip Bag OEM)</option>
+              <option value="10g 浸泡式咖啡包 (Immersion OEM)">10g 浸泡式咖啡包 (Immersion OEM)</option>
+              <option value="Arabica S16 Roasted Beans">Arabica S16 Roasted Beans</option>
+              <option value="Robusta S16 Roasted Beans">Robusta S16 Roasted Beans</option>
+              <option value="Blend S16 / 全品項 OEM">Blend S16 / 全品項 OEM</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">預估金額 (USD)</label>
+            <input type="number" id="addValue" min="0" step="100" value="3500" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">開發信語言</label>
+            <select id="addLang" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal">
+              <option value="EN">EN (English)</option>
+              <option value="ZH-TW">ZH-TW (繁體中文)</option>
+              <option value="JA">JA (日本語)</option>
+              <option value="VI">VI (Tiếng Việt)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">備註</label>
+            <input type="text" id="addNotes" placeholder="例如：需要低起訂量樣品" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-charcoal hover:bg-stone-800 text-white text-sm font-medium transition">
+              儲存至 CRM 名單
             </button>
           </div>
         </form>
@@ -278,393 +374,327 @@
     </section>
 
     <!-- ==================== TAB 3: CRM & OUTREACH ==================== -->
-    <section id="tab-crm" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-hairline pb-4">
+    <section id="tab-crm" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold tracking-tight">客戶 CRM 與開發信</h2>
-          <p class="text-sm text-muted mt-1">管理全球客戶狀態，一鍵生成 EN / ZH-TW / JA / VI 四語系開發信與 WhatsApp/Zalo 話術。</p>
+          <h2 class="text-xl font-bold tracking-tight">客戶 CRM 與開發信</h2>
+          <p class="text-sm text-muted mt-1">管理全球潛在買家狀態、自動寄信開關，一鍵生成四語系開發信與 Zalo / WhatsApp 招呼語。</p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="resetSampleData()" class="px-3 py-2 text-xs text-muted border border-hairline rounded-lg hover:bg-paper transition-colors">
-            重置範例資料
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncFromCloud()" class="px-3.5 py-2 rounded-lg border border-hairline bg-white hover:bg-stone-50 text-xs font-medium text-charcoal transition">
+            ⟳ 立即同步雲端
           </button>
-          <button onclick="exportCSV()" class="px-4 py-2 bg-surface border border-hairline text-ink text-sm font-medium rounded-lg hover:bg-paper transition-colors">
-            匯出 CSV
+          <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-lg border border-hairline bg-white hover:bg-stone-50 text-xs font-medium text-charcoal transition">
+            ↓ 匯出 UTF-8 CSV
           </button>
         </div>
       </div>
 
-      <!-- Search & Filter -->
-      <div class="flex flex-col sm:flex-row gap-3">
-        <input type="text" id="crm-search" placeholder="搜尋公司名稱、國家、聯絡人或產品..." class="flex-1 p-2.5 bg-surface border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-        <select id="crm-status-filter" class="p-2.5 bg-surface border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-          <option value="all">所有狀態</option>
-          <option value="待開發">待開發</option>
-          <option value="已寄信">已寄信</option>
-          <option value="樣品寄送中">樣品寄送中</option>
-          <option value="報價中">報價中</option>
-          <option value="成交">成交</option>
-        </select>
+      <!-- Filter Bar -->
+      <div class="bg-white border border-hairline rounded-xl p-3.5 flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-pill="ALL" onclick="setCrmFilter('ALL')" class="crm-pill px-3 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white">全部</button>
+          <button type="button" data-pill="SEA" onclick="setCrmFilter('SEA')" class="crm-pill px-3 py-1.5 rounded-full text-xs font-medium bg-paper text-muted hover:text-charcoal border border-hairline">東南亞</button>
+          <button type="button" data-pill="TODO" onclick="setCrmFilter('TODO')" class="crm-pill px-3 py-1.5 rounded-full text-xs font-medium bg-paper text-muted hover:text-charcoal border border-hairline">待開發</button>
+        </div>
+        <div class="w-full md:w-72">
+          <input id="crmSearch" oninput="renderCRM()" type="text" placeholder="搜尋公司、國家、產品或窗口..." class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-xs sm:text-sm focus:outline-none focus:border-charcoal" />
+        </div>
       </div>
 
-      <!-- CRM Table -->
-      <div class="bg-surface border border-hairline rounded-xl overflow-hidden">
+      <!-- Mobile Cards View -->
+      <div id="crmMobileList" class="grid grid-cols-1 gap-3 md:hidden"></div>
+
+      <!-- Desktop Table View -->
+      <div class="hidden md:block bg-white border border-hairline rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-paper border-b border-hairline text-xs uppercase tracking-wider text-muted font-semibold">
-                <th class="p-4">公司 / 國家</th>
-                <th class="p-4">窗口與聯絡方式</th>
-                <th class="p-4">感興趣產品</th>
-                <th class="p-4">預估商機</th>
-                <th class="p-4">開發狀態</th>
-                <th class="p-4 text-right">操作</th>
+              <tr class="bg-paper border-b border-hairline text-xs font-semibold text-muted uppercase tracking-wider">
+                <th class="px-4 py-3">ID / 公司</th>
+                <th class="px-4 py-3">國家 / 客群</th>
+                <th class="px-4 py-3">聯絡窗口</th>
+                <th class="px-4 py-3">感興趣產品</th>
+                <th class="px-4 py-3 text-right">預估 USD</th>
+                <th class="px-4 py-3">狀態</th>
+                <th class="px-4 py-3 text-center">Auto</th>
+                <th class="px-4 py-3 text-right">操作</th>
               </tr>
             </thead>
-            <tbody id="crm-tbody" class="divide-y divide-hairline text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="crmTableBody" class="divide-y divide-hairline"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: QUICK QUOTE ==================== -->
-    <section id="tab-quote" class="tab-panel hidden space-y-6">
-      <div class="border-b border-hairline pb-4">
-        <h2 class="text-2xl font-bold tracking-tight">外貿快速報價 (FOB / EXW Estimator)</h2>
-        <p class="text-sm text-muted mt-1">即時試算熟豆烘焙加工、濾掛包與浸泡包階梯報價、材積重量與標準英文/中文報價單摘要。</p>
+    <!-- ==================== TAB 4: OEM QUICK QUOTE ==================== -->
+    <section id="tab-quote" class="hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight">OEM 快速報價試算</h2>
+        <p class="text-sm text-muted mt-1">快速估算 EXW / FOB 越南出口參考單價、預估總毛重與中英雙語報價摘要。</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <!-- Calculator Inputs -->
-        <div class="lg:col-span-7 bg-surface border border-hairline rounded-xl p-6 space-y-5">
+        <div class="lg:col-span-3 bg-white border border-hairline rounded-xl p-5 sm:p-6 space-y-4">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">1. 選擇報價產品</label>
-            <select id="q-product" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-              <option value="robusta_s16">熟豆烘焙加工 - Robusta S16 (Vietnam Grade 1)</option>
-              <option value="arabica_s16">熟豆烘焙加工 - Arabica S16 (Specialty / Blend)</option>
-              <option value="drip_12g">12g 濾掛式咖啡包 (OEM Drip Coffee Bag)</option>
-              <option value="immersion_10g">10g 浸泡式咖啡包 (OEM Immersion Coffee Bag)</option>
+            <label for="qProduct" class="block text-xs font-semibold text-charcoal mb-1.5">產品規格 (Product)</label>
+            <select id="qProduct" onchange="calcQuote()" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal">
+              <option value="arabica_s16">Arabica S16 Roasted Beans (每單位 kg)</option>
+              <option value="robusta_s16">Robusta S16 Roasted Beans (每單位 kg)</option>
+              <option value="blend_s16">Blend S16 Roasted Beans (每單位 kg)</option>
+              <option value="drip_12g">12g Drip Coffee Bag OEM (每單位 包/bag)</option>
+              <option value="immersion_10g">10g Immersion Coffee Bag OEM (每單位 包/bag)</option>
             </select>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2" id="q-qty-label">2. 訂購數量 (kg / 包)</label>
-              <input type="number" id="q-qty" value="500" min="50" step="50" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm font-mono focus:outline-none focus:border-ink">
-              <div class="text-[11px] text-muted mt-1" id="q-moq-hint">建議 MOQ: 100 kg (熟豆) / 1,000 包 (濾掛/浸泡)</div>
+              <label for="qQty" id="qQtyLabel" class="block text-xs font-semibold text-charcoal mb-1.5">訂購數量 (kg)</label>
+              <input id="qQty" type="number" min="10" step="10" value="500" oninput="calcQuote()" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">3. 包裝規格</label>
-              <select id="q-packaging" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
+              <label for="qPack" class="block text-xs font-semibold text-charcoal mb-1.5">包裝形式 (Packaging)</label>
+              <select id="qPack" onchange="calcQuote()" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal">
                 <option value="bulk">散裝 / 商用大袋 (Bulk)</option>
-                <option value="blank">素色鋁箔袋 + 排氣閥 (Blank Foil)</option>
-                <option value="oem">客製化彩印 OEM (Private Label)</option>
-                <option value="giftbox">精品禮盒裝 (Gift Box)</option>
+                <option value="oem_bag">客製 OEM 袋裝 (Custom Bag)</option>
+                <option value="gift_box">精品禮盒裝 (Gift Box)</option>
               </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">4. 貿易條件 (Incoterms)</label>
-              <select id="q-incoterm" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-                <option value="EXW">EXW (越南平陽/胡志明工廠交貨)</option>
-                <option value="FOB">FOB (胡志明卡萊港 Cat Lai Port)</option>
-                <option value="CIF">CIF (含預估海運緩衝)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">5. 顯示幣別</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-curr="USD" class="curr-btn py-2 text-xs font-mono font-semibold rounded-lg border border-ink bg-ink text-white">USD $</button>
-                <button type="button" data-curr="TWD" class="curr-btn py-2 text-xs font-mono font-semibold rounded-lg border border-hairline bg-paper text-ink">TWD NT$</button>
-                <button type="button" data-curr="VND" class="curr-btn py-2 text-xs font-mono font-semibold rounded-lg border border-hairline bg-paper text-ink">VND ₫</button>
-              </div>
-            </div>
+          <div>
+            <label for="qIncoterm" class="block text-xs font-semibold text-charcoal mb-1.5">貿易條件 (Incoterm)</label>
+            <select id="qIncoterm" onchange="calcQuote()" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal">
+              <option value="EXW">EXW 平陽 / 胡志明工廠交貨 (Binh Duong / HCMC)</option>
+              <option value="FOB">FOB 胡志明港出口 (Cat Lai Port, HCMC)</option>
+            </select>
+          </div>
+
+          <div class="p-3 rounded-lg bg-goldLight/60 border border-gold/25 text-xs text-muted leading-relaxed">
+            * 試算結果為 B2B 外貿開發初期估算參考價（USD），實際報價請依當期生豆盤價、包材印刷色數與最終裝箱材積確認。
           </div>
         </div>
 
-        <!-- Calculator Output Summary -->
-        <div class="lg:col-span-5 bg-ink text-white rounded-xl p-6 flex flex-col justify-between space-y-6">
-          <div class="space-y-4">
+        <!-- Output & Copyable Bilingual Summary -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <div class="bg-charcoal text-white rounded-xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between border-b border-white/15 pb-3">
-              <span class="text-xs font-mono uppercase tracking-widest text-white/60">Quotation Estimate</span>
-              <span class="text-xs font-mono px-2 py-0.5 rounded bg-amberGold text-white" id="res-incoterm">EXW</span>
+              <span class="text-xs text-stone-300">預估單價 (Unit Price)</span>
+              <span id="qUnitOut" class="text-lg font-bold text-gold">$0.00</span>
             </div>
-
-            <div>
-              <div class="text-xs text-white/60">預估總金額 (Total Value)</div>
-              <div class="text-3xl font-mono font-bold tracking-tight mt-1" id="res-total">$0.00</div>
+            <div class="flex items-center justify-between border-b border-white/15 pb-3">
+              <span class="text-xs text-stone-300">預估總額 (Est. Total)</span>
+              <span id="qTotalOut" class="text-2xl font-bold">$0</span>
             </div>
-
-            <div class="grid grid-cols-2 gap-4 pt-2 border-t border-white/15 text-sm">
-              <div>
-                <div class="text-xs text-white/60">預估單價 (Unit Price)</div>
-                <div class="font-mono font-semibold mt-0.5" id="res-unit">$0.00</div>
-              </div>
-              <div>
-                <div class="text-xs text-white/60">預估總毛重 (Gross Weight)</div>
-                <div class="font-mono font-semibold mt-0.5" id="res-weight">0 kg</div>
-              </div>
-              <div>
-                <div class="text-xs text-white/60">預估外箱數 (Cartons)</div>
-                <div class="font-mono font-semibold mt-0.5" id="res-cartons">0 ctns</div>
-              </div>
-              <div>
-                <div class="text-xs text-white/60">預估交期 (Lead Time)</div>
-                <div class="font-mono font-semibold mt-0.5" id="res-leadtime">7-12 Days</div>
-              </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-stone-300">預估總毛重 (Approx. Gross Weight)</span>
+              <span id="qWeightOut" class="text-sm font-semibold">0 kg</span>
             </div>
           </div>
 
-          <div class="space-y-2">
-            <button onclick="copyQuoteSummary('EN')" class="w-full py-2.5 bg-amberGold hover:bg-[#a37345] text-white text-sm font-medium rounded-lg transition-colors">
-              一鍵複製英文報價摘要 (EN)
-            </button>
-            <button onclick="copyQuoteSummary('ZH')" class="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg transition-colors">
-              一鍵複製中文報價摘要 (ZH-TW)
-            </button>
+          <div class="bg-white border border-hairline rounded-xl p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-charcoal">中英雙語報價摘要 (ZH / EN)</span>
+              <button type="button" onclick="copyText(document.getElementById('qSummaryBox').value, '已複製雙語報價摘要')" class="px-2.5 py-1 rounded bg-charcoal text-white text-xs hover:bg-stone-800 transition">
+                複製摘要
+              </button>
+            </div>
+            <textarea id="qSummaryBox" readonly rows="8" class="w-full flex-1 p-3 rounded-lg bg-paper border border-hairline text-xs text-charcoal font-mono leading-relaxed focus:outline-none resize-none"></textarea>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- ==================== OUTREACH MODAL ==================== -->
-  <div id="outreach-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div class="bg-surface border border-hairline rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-5 border-b border-hairline flex items-center justify-between">
+  <!-- ===================== CLOUD SETTINGS MODAL ===================== -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between">
         <div>
-          <h3 class="font-bold text-base" id="modal-company-title">生成開發信與話術</h3>
-          <p class="text-xs text-muted mt-0.5" id="modal-company-sub">選擇語言與發送管道</p>
+          <h3 class="text-base font-bold text-charcoal">☁ 雲端設定 / Google Sheets 同步</h3>
+          <p class="text-xs text-muted mt-0.5">貼上你的 Google Apps Script Web App 網址，即可啟用雙向同步與遠端寄信。</p>
         </div>
-        <button onclick="closeModal()" class="p-2 text-muted hover:text-ink text-lg leading-none">&times;</button>
+        <button type="button" onclick="closeCloudModal()" class="text-muted hover:text-charcoal text-xl leading-none px-1">&times;</button>
       </div>
 
-      <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <div class="flex flex-wrap gap-3 justify-between">
-          <!-- Language Selector -->
-          <div class="flex gap-1.5 bg-paper p-1 rounded-lg border border-hairline">
-            <button type="button" data-lang="EN" class="modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white">EN</button>
-            <button type="button" data-lang="ZH" class="modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink">繁中</button>
-            <button type="button" data-lang="JA" class="modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink">日本語</button>
-            <button type="button" data-lang="VI" class="modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink">Tiếng Việt</button>
-          </div>
-          <!-- Channel Selector -->
-          <div class="flex gap-1.5 bg-paper p-1 rounded-lg border border-hairline">
-            <button type="button" data-chan="email" class="modal-chan-btn px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white">Email 開發信</button>
-            <button type="button" data-chan="wa" class="modal-chan-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink">WhatsApp / Zalo</button>
-          </div>
-        </div>
+      <div>
+        <label for="gasUrlInput" class="block text-xs font-semibold text-charcoal mb-1.5">Google Apps Script Web App URL</label>
+        <input id="gasUrlInput" type="url" placeholder="請貼上部署後的 https://script.google.com/macros/s/.../exec 網址" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-xs sm:text-sm focus:outline-none focus:border-charcoal" />
+        <p class="text-[11px] text-muted mt-1.5">
+          網址僅儲存在你的瀏覽器 <code class="px-1 py-0.5 bg-paper rounded">localStorage ('viebucks_gas_url')</code>，不會寫死在程式碼中。留空時將自動使用本機模式。
+        </p>
+      </div>
 
-        <div id="modal-subject-wrap">
-          <label class="block text-xs font-semibold text-muted mb-1">信件主旨 (Subject)</label>
-          <input type="text" id="modal-subject" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm font-medium focus:outline-none">
-        </div>
+      <div id="cloudStatusBox" class="p-3 rounded-lg bg-paper border border-hairline text-xs text-muted">
+        目前狀態：本機模式 (Local / Offline)
+      </div>
 
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" onclick="clearGasUrl()" class="px-3.5 py-2 rounded-lg border border-hairline text-xs font-medium text-muted hover:text-charcoal">
+          清除網址
+        </button>
+        <button type="button" onclick="saveAndSyncCloud()" class="px-4 py-2 rounded-lg bg-charcoal hover:bg-stone-800 text-white text-xs font-semibold transition">
+          儲存並測試同步
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== OUTREACH EMAIL MODAL ===================== -->
+  <div id="emailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <label class="block text-xs font-semibold text-muted mb-1">開發信 / 訊息內文</label>
-          <textarea id="modal-body" rows="10" class="w-full p-3 bg-paper border border-hairline rounded-lg text-sm leading-relaxed focus:outline-none font-sans"></textarea>
+          <h3 class="text-base font-bold text-charcoal">寫開發信：<span id="emLeadName"></span></h3>
+          <p class="text-xs text-muted mt-0.5" id="emLeadMeta"></p>
+        </div>
+        <button type="button" onclick="closeEmailModal()" class="text-muted hover:text-charcoal text-xl leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs text-muted mr-1">切換語言模板：</span>
+        <button type="button" data-lang="EN" onclick="applyEmailLang('EN')" class="em-lang-btn px-3 py-1 rounded-full text-xs font-medium border border-hairline">EN</button>
+        <button type="button" data-lang="ZH-TW" onclick="applyEmailLang('ZH-TW')" class="em-lang-btn px-3 py-1 rounded-full text-xs font-medium border border-hairline">ZH-TW</button>
+        <button type="button" data-lang="JA" onclick="applyEmailLang('JA')" class="em-lang-btn px-3 py-1 rounded-full text-xs font-medium border border-hairline">JA</button>
+        <button type="button" data-lang="VI" onclick="applyEmailLang('VI')" class="em-lang-btn px-3 py-1 rounded-full text-xs font-medium border border-hairline">VI</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">信件主旨 (Subject)</label>
+          <input id="emSubject" type="text" class="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-sm focus:outline-none focus:border-charcoal" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal mb-1">信件內容 (Body)</label>
+          <textarea id="emBody" rows="10" class="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm leading-relaxed focus:outline-none focus:border-charcoal"></textarea>
         </div>
       </div>
 
-      <div class="p-4 border-t border-hairline bg-paper flex flex-wrap justify-between gap-2">
-        <button onclick="markModalLeadContacted()" class="px-4 py-2 bg-amberLight text-amberGold border border-amberGold/30 text-sm font-medium rounded-lg hover:bg-amberGold hover:text-white transition-colors">
-          標記為「已寄信」
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
+        <button type="button" onclick="copyCurrentEmail()" class="px-4 py-2 rounded-lg border border-hairline bg-white hover:bg-stone-50 text-xs font-medium text-charcoal transition">
+          複製主旨與內文
         </button>
         <div class="flex gap-2">
-          <button onclick="closeModal()" class="px-4 py-2 border border-hairline bg-surface text-ink text-sm rounded-lg hover:bg-paper">關閉</button>
-          <button onclick="copyModalContent()" class="px-5 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-neutral-800">一鍵複製內容</button>
+          <button type="button" onclick="closeEmailModal()" class="px-3.5 py-2 rounded-lg text-xs text-muted hover:text-charcoal">關閉</button>
+          <button type="button" onclick="sendEmailViaGas()" class="px-4 py-2 rounded-lg bg-gold hover:bg-[#937246] text-white text-xs font-semibold transition">
+            ✉ 透過雲端 GAS 直接寄信
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium border border-white/10 transition-opacity">
-    已複製到剪貼簿
-  </div>
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-charcoal text-white text-xs font-medium shadow-lg"></div>
 
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
   <script>
-    // ==================== DATA & STATE ====================
-    const STORAGE_KEY = 'viebucks_global_leads_v1';
-    const STATUS_LIST = ['待開發', '已寄信', '樣品寄送中', '報價中', '成交'];
+    const LEADS_STORAGE_KEY = 'viebucks_hub_leads_v1';
+    const GAS_URL_STORAGE_KEY = 'viebucks_gas_url';
+    const SEA_COUNTRIES = ['Vietnam', 'Thailand', 'Singapore', 'Malaysia', 'Indonesia', 'Philippines', 'Cambodia', 'Laos', 'Myanmar', 'Brunei'];
+    const STATUS_OPTIONS = ['待開發', '已寄信', '樣品寄送', '報價中', '成交'];
 
-    const DEFAULT_LEADS = [
-      {
-        id: 'L-101',
-        company: 'Pacific Roast Collective',
-        country: 'Seattle, USA',
-        contact: 'David Miller',
-        email: 'sourcing@pacificroast.example.com',
-        product: '咖啡豆烘焙加工',
-        value: 18500,
-        status: '報價中'
-      },
-      {
-        id: 'L-102',
-        company: 'Kuroda Coffee Labo',
-        country: 'Tokyo, Japan',
-        contact: 'Kenji Sato',
-        email: 'k.sato@kurodacoffee.example.jp',
-        product: '12g 濾掛式咖啡包',
-        value: 12000,
-        status: '樣品寄送中'
-      },
-      {
-        id: 'L-103',
-        company: '山嵐選物禮品股份有限公司',
-        country: 'Taipei, Taiwan',
-        contact: '林思妤 (Siyu Lin)',
-        email: 'siyu@shanlan-gift.example.tw',
-        product: '10g 浸泡式咖啡包',
-        value: 6800,
-        status: '已寄信'
-      },
-      {
-        id: 'L-104',
-        company: 'Hafen Roasters GmbH',
-        country: 'Hamburg, Germany',
-        contact: 'Lukas Weber',
-        email: 'trade@hafenroasters.example.de',
-        product: '咖啡豆烘焙加工',
-        value: 24000,
-        status: '待開發'
-      },
-      {
-        id: 'L-105',
-        company: 'Meridian Boutique Hotels',
-        country: 'Singapore',
-        contact: 'Rachel Tan',
-        email: '+65 9123 4567 (WhatsApp)',
-        product: '10g 浸泡式咖啡包',
-        value: 9200,
-        status: '成交'
-      },
-      {
-        id: 'L-106',
-        company: 'Southern Cross Pantry',
-        country: 'Melbourne, Australia',
-        contact: 'Chloe Evans',
-        email: 'buying@scpantry.example.au',
-        product: '12g 濾掛式咖啡包',
-        value: 14500,
-        status: '待開發'
-      }
+    // Comprehensive country search configuration with local-language keywords
+    const COUNTRY_SEARCH_CONFIG = {
+      // Southeast Asia (10)
+      'Vietnam': { region: 'SEA', tld: 'site:.vn', defaultLang: 'VI', citySample: 'Ho Chi Minh City', localKeywords: 'cà phê rang xay giá sỉ OR gia công cà phê phin giấy OR cà phê túi nhúng OEM' },
+      'Thailand': { region: 'SEA', tld: 'site:.th', defaultLang: 'EN', citySample: 'Bangkok', localKeywords: 'กาแฟดริป OEM OR รับผลิตกาแฟ OR ขายส่งเมล็ดกาแฟคั่ว OR coffee roaster wholesale' },
+      'Singapore': { region: 'SEA', tld: 'site:.sg', defaultLang: 'EN', citySample: 'Singapore', localKeywords: 'drip coffee bag OEM OR wholesale roasted coffee beans OR corporate gift coffee' },
+      'Malaysia': { region: 'SEA', tld: 'site:.my', defaultLang: 'EN', citySample: 'Kuala Lumpur', localKeywords: 'pembekal kopi OR OEM coffee drip bag Malaysia OR wholesale coffee roaster' },
+      'Indonesia': { region: 'SEA', tld: 'site:.id', defaultLang: 'EN', citySample: 'Jakarta', localKeywords: 'maklon kopi drip bag OR supplier kopi roasted OR corporate gift coffee Indonesia' },
+      'Philippines': { region: 'SEA', tld: 'site:.ph', defaultLang: 'EN', citySample: 'Manila', localKeywords: 'drip coffee supplier Philippines OR wholesale coffee beans OEM OR coffee roaster' },
+      'Cambodia': { region: 'SEA', tld: 'site:.kh', defaultLang: 'EN', citySample: 'Phnom Penh', localKeywords: 'coffee supplier Cambodia OR wholesale roasted coffee beans OR cafe chain' },
+      'Laos': { region: 'SEA', tld: 'site:.la', defaultLang: 'EN', citySample: 'Vientiane', localKeywords: 'coffee distributor Laos OR roasted coffee wholesale OR hotel coffee supplier' },
+      'Myanmar': { region: 'SEA', tld: 'site:.mm', defaultLang: 'EN', citySample: 'Yangon', localKeywords: 'coffee supplier Myanmar OR wholesale coffee beans OR drip coffee distributor' },
+      'Brunei': { region: 'SEA', tld: 'site:.bn', defaultLang: 'EN', citySample: 'Bandar Seri Begawan', localKeywords: 'coffee supplier Brunei OR specialty coffee roaster OR wholesale coffee' },
+      // Asia-Pacific
+      'Taiwan': { region: 'APAC', tld: 'site:.tw', defaultLang: 'ZH-TW', citySample: 'Taipei', localKeywords: '濾掛式咖啡代工 OR 浸泡式咖啡包批發 OR 咖啡豆批發 OEM' },
+      'Japan': { region: 'APAC', tld: 'site:.jp', defaultLang: 'JA', citySample: 'Tokyo', localKeywords: 'ドリップバッグ OEM OR コーヒー豆 卸売り OR 浸漬式コーヒー' },
+      'South Korea': { region: 'APAC', tld: 'site:.kr', defaultLang: 'EN', citySample: 'Seoul', localKeywords: '드립백 OEM OR 원두 도매 OR coffee importer Korea' },
+      'Hong Kong': { region: 'APAC', tld: 'site:.hk', defaultLang: 'ZH-TW', citySample: 'Hong Kong', localKeywords: '掛耳咖啡代工 OR 企業禮品咖啡 OR wholesale coffee beans Hong Kong' },
+      'Australia': { region: 'APAC', tld: 'site:.au', defaultLang: 'EN', citySample: 'Melbourne', localKeywords: 'private label drip coffee bags OR wholesale coffee roaster Australia' },
+      // Global
+      'USA': { region: 'GLOBAL', tld: 'site:.com', defaultLang: 'EN', citySample: 'Los Angeles', localKeywords: 'private label drip coffee bags OR vietnamese coffee importer wholesale' },
+      'UK': { region: 'GLOBAL', tld: 'site:.uk', defaultLang: 'EN', citySample: 'London', localKeywords: 'drip coffee bags OEM UK OR wholesale roasted coffee importer' },
+      'Germany': { region: 'GLOBAL', tld: 'site:.de', defaultLang: 'EN', citySample: 'Hamburg', localKeywords: 'Kaffee Importeur Großhandel OR drip coffee OEM Germany' },
+      'France': { region: 'GLOBAL', tld: 'site:.fr', defaultLang: 'EN', citySample: 'Paris', localKeywords: 'importateur café grossiste OR drip coffee OEM France' },
+      'Canada': { region: 'GLOBAL', tld: 'site:.ca', defaultLang: 'EN', citySample: 'Toronto', localKeywords: 'wholesale coffee beans importer Canada OR private label drip coffee' },
+      'UAE': { region: 'GLOBAL', tld: 'site:.ae', defaultLang: 'EN', citySample: 'Dubai', localKeywords: 'coffee supplier Dubai hotel OR private label drip coffee UAE' }
+    };
+
+    // 8 realistic sample leads covering SEA + Taiwan + Japan
+    const SAMPLE_LEADS = [
+      { ID: 'LD-1001', Company: 'Saigon Bean Atelier', Country: 'Vietnam / HCMC', Category: '咖啡廳 / 烘焙品牌', Contact_Name: 'Nguyễn Minh', Email: 'minh@saigonbean.example.vn', Phone_Zalo_WA: '+84 908 112 233', Product_Interest: 'Blend S16 / 全品項 OEM', Language: 'VI', Status: '報價中', Auto_Send: 'NO', Est_Value_USD: 6200, Notes: '每月固定熟豆供應評估中' },
+      { ID: 'LD-1002', Company: 'Siam Craft Gifting Co.', Country: 'Thailand / Bangkok', Category: '企業禮品公司', Contact_Name: 'Nattapong S.', Email: 'sourcing@siamcraft.example.th', Phone_Zalo_WA: '+66 81 555 0199', Product_Interest: '12g 濾掛式咖啡包 (Drip Bag OEM)', Language: 'EN', Status: '樣品寄送', Auto_Send: 'YES', Est_Value_USD: 7800, Notes: '對客製泰式節慶禮盒有興趣' },
+      { ID: 'LD-1003', Company: 'Marina Stay Hospitality', Country: 'Singapore', Category: '飯店 / 民宿 / Resort', Contact_Name: 'Rachel Tan', Email: 'procurement@marinastay.example.sg', Phone_Zalo_WA: '+65 9123 4567', Product_Interest: '10g 浸泡式咖啡包 (Immersion OEM)', Language: 'EN', Status: '已寄信', Auto_Send: 'NO', Est_Value_USD: 5400, Notes: '客房迎賓咖啡包年度採購' },
+      { ID: 'LD-1004', Company: 'KL Urban Roasters', Country: 'Malaysia / Kuala Lumpur', Category: '貿易進口商 / 批發', Contact_Name: 'Daniel Lim', Email: 'daniel@klurban.example.my', Phone_Zalo_WA: '+60 12 345 6789', Product_Interest: 'Robusta S16 Roasted Beans', Language: 'EN', Status: '待開發', Auto_Send: 'YES', Est_Value_USD: 9500, Notes: '尋找越南一級羅布斯塔穩定貨源' },
+      { ID: 'LD-1005', Company: 'Nusantara Select Shop', Country: 'Indonesia / Jakarta', Category: '電商選物店', Contact_Name: 'Budi Santoso', Email: 'budi@nusantara.example.id', Phone_Zalo_WA: '+62 811 2233 445', Product_Interest: '12g 濾掛式咖啡包 (Drip Bag OEM)', Language: 'EN', Status: '待開發', Auto_Send: 'YES', Est_Value_USD: 4100, Notes: '想開發聯名濾掛系列' },
+      { ID: 'LD-1006', Company: 'Manila Daily Brew Inc.', Country: 'Philippines / Manila', Category: '連鎖餐飲', Contact_Name: 'Marco Reyes', Email: 'marco@dailybrew.example.ph', Phone_Zalo_WA: '+63 917 888 1234', Product_Interest: 'Arabica S16 Roasted Beans', Language: 'EN', Status: '已寄信', Auto_Send: 'NO', Est_Value_USD: 8200, Notes: '連鎖門市擴店尋求二供' },
+      { ID: 'LD-1007', Company: 'Formosa Bean Select', Country: 'Taiwan / Taipei', Category: '咖啡廳 / 烘焙品牌', Contact_Name: '林思妤', Email: 'purchasing@formosabean.example.tw', Phone_Zalo_WA: '+886 912 345 678', Product_Interest: '10g 浸泡式咖啡包 (Immersion OEM)', Language: 'ZH-TW', Status: '成交', Auto_Send: 'NO', Est_Value_USD: 4800, Notes: '首批 10,000 包已完成確認' },
+      { ID: 'LD-1008', Company: 'Kyoto Artisan Gifts', Country: 'Japan / Kyoto', Category: '企業禮品公司', Contact_Name: 'Kenji Sato', Email: 'buyer@kyoto-gifts.example.jp', Phone_Zalo_WA: '+81 90 1234 5678', Product_Interest: '12g 濾掛式咖啡包 (Drip Bag OEM)', Language: 'JA', Status: '樣品寄送', Auto_Send: 'NO', Est_Value_USD: 11200, Notes: '詢問日系 Kraft 霧面包裝 MOQ' }
     ];
 
     let leads = [];
-    let activeLeadId = null;
-    let modalLang = 'EN';
-    let modalChan = 'email';
-    let quoteCurr = 'USD';
-
-    const RATES = { USD: 1, TWD: 32.2, VND: 25400 };
-    const SYMBOLS = { USD: '$', TWD: 'NT$', VND: '₫' };
+    let crmPillFilter = 'ALL';
+    let activeEmailLeadId = null;
 
     // ==================== INITIALIZATION ====================
     function init() {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(LEADS_STORAGE_KEY);
       if (saved) {
-        try { leads = JSON.parse(saved); } catch (e) { leads = [...DEFAULT_LEADS]; }
-      } else {
-        leads = [...DEFAULT_LEADS];
-        saveLeads();
-      }
-      bindEvents();
-      renderDashboard();
-      generateDorks();
-      renderCRM();
-      calculateQuote();
-    }
-
-    function saveLeads() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
-    }
-
-    function bindEvents() {
-      // Tabs
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-      // Finder
-      ['finder-region', 'finder-buyer', 'finder-product'].forEach(id => {
-        document.getElementById(id).addEventListener('change', generateDorks);
-      });
-      // Add Lead Form
-      document.getElementById('add-lead-form').addEventListener('submit', handleAddLead);
-      // CRM filters
-      document.getElementById('crm-search').addEventListener('input', renderCRM);
-      document.getElementById('crm-status-filter').addEventListener('change', renderCRM);
-      // Quote controls
-      ['q-product', 'q-qty', 'q-packaging', 'q-incoterm'].forEach(id => {
-        document.getElementById(id).addEventListener('input', calculateQuote);
-        document.getElementById(id).addEventListener('change', calculateQuote);
-      });
-      document.querySelectorAll('.curr-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          quoteCurr = btn.dataset.curr;
-          document.querySelectorAll('.curr-btn').forEach(b => {
-            b.className = b === btn
-              ? 'curr-btn py-2 text-xs font-mono font-semibold rounded-lg border border-ink bg-ink text-white'
-              : 'curr-btn py-2 text-xs font-mono font-semibold rounded-lg border border-hairline bg-paper text-ink';
-          });
-          calculateQuote();
-        });
-      });
-      // Modal buttons
-      document.querySelectorAll('.modal-lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          modalLang = btn.dataset.lang;
-          document.querySelectorAll('.modal-lang-btn').forEach(b => {
-            b.className = b === btn
-              ? 'modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white'
-              : 'modal-lang-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink';
-          });
-          populateModalTemplate();
-        });
-      });
-      document.querySelectorAll('.modal-chan-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          modalChan = btn.dataset.chan;
-          document.querySelectorAll('.modal-chan-btn').forEach(b => {
-            b.className = b === btn
-              ? 'modal-chan-btn px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white'
-              : 'modal-chan-btn px-3 py-1.5 text-xs font-semibold rounded text-muted hover:text-ink';
-          });
-          populateModalTemplate();
-        });
-      });
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.remove('tab-inactive');
-          btn.classList.add('tab-active');
-        } else {
-          btn.classList.remove('tab-active');
-          btn.classList.add('tab-inactive');
+        try {
+          const parsed = JSON.parse(saved);
+          leads = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SAMPLE_LEADS];
+        } catch (e) {
+          leads = [...SAMPLE_LEADS];
         }
-      });
-      if (tabName === 'dashboard') renderDashboard();
-      if (tabName === 'crm') renderCRM();
+      } else {
+        leads = [...SAMPLE_LEADS];
+        saveLocalLeads();
+      }
+      updateConnectionUI();
+      renderDashboard();
+      renderCRM();
+      calcQuote();
     }
 
-    // ==================== UTILITIES ====================
+    function saveLocalLeads() {
+      localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+    }
+
+    function isSeaLead(lead) {
+      const c = (lead.Country || '').toLowerCase();
+      return SEA_COUNTRIES.some(sc => c.includes(sc.toLowerCase()));
+    }
+
+    // ==================== UI NAVIGATION & TOAST ====================
+    function switchTab(tabId) {
+      ['dashboard', 'radar', 'crm', 'quote'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'crm') renderCRM();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2400);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
-    function copyText(text, successMsg = '已複製到剪貼簿') {
+    function copyText(text, toastMsg = '已複製到剪貼簿') {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -673,596 +703,508 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(successMsg);
+        showToast(toastMsg);
       } catch (e) {
-        showToast('複製失敗，請手動選取');
+        showToast('複製失敗，請手動選取複製');
       }
       document.body.removeChild(ta);
     }
 
     // ==================== TAB 1: DASHBOARD ====================
     function renderDashboard() {
-      const totalLeads = leads.length;
-      const contacted = leads.filter(l => ['已寄信', '樣品寄送中', '報價中', '成交'].includes(l.status)).length;
-      const sampling = leads.filter(l => l.status === '樣品寄送中').length;
-      const totalValue = leads.reduce((sum, l) => sum + Number(l.value || 0), 0);
+      const total = leads.length;
+      const emailed = leads.filter(l => ['已寄信', '樣品寄送', '報價中', '成交'].includes(l.Status)).length;
+      const active = leads.filter(l => ['樣品寄送', '報價中', '成交'].includes(l.Status)).length;
+      const pipeline = leads.reduce((sum, l) => sum + (Number(l.Est_Value_USD) || 0), 0);
 
-      document.getElementById('kpi-container').innerHTML = `
-        <div class="bg-surface border border-hairline rounded-xl p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">總潛在客戶數</div>
-          <div class="text-3xl font-mono font-bold mt-2">${totalLeads}</div>
-          <div class="text-xs text-muted mt-1">涵蓋全球目標市場</div>
-        </div>
-        <div class="bg-surface border border-hairline rounded-xl p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">已聯繫 / 跟進中</div>
-          <div class="text-3xl font-mono font-bold mt-2">${contacted}</div>
-          <div class="text-xs text-amberGold mt-1">觸及率 ${totalLeads ? Math.round((contacted / totalLeads) * 100) : 0}%</div>
-        </div>
-        <div class="bg-surface border border-hairline rounded-xl p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">樣品寄送中</div>
-          <div class="text-3xl font-mono font-bold mt-2">${sampling}</div>
-          <div class="text-xs text-muted mt-1">高轉化潛力客戶</div>
-        </div>
-        <div class="bg-surface border border-hairline rounded-xl p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">預估外貿商機 (USD)</div>
-          <div class="text-3xl font-mono font-bold mt-2">$${totalValue.toLocaleString()}</div>
-          <div class="text-xs text-muted mt-1">Pipeline 總金額</div>
-        </div>
-      `;
+      document.getElementById('kpiTotalLeads').textContent = total;
+      document.getElementById('kpiEmailsSent').textContent = emailed;
+      document.getElementById('kpiActiveDeals').textContent = active;
+      document.getElementById('kpiPipeline').textContent = '$' + pipeline.toLocaleString();
 
-      document.getElementById('pipeline-total-label').textContent = `Total: ${totalLeads} leads`;
-      const colors = {
-        '待開發': 'bg-neutral-400',
-        '已寄信': 'bg-neutral-700',
-        '樣品寄送中': 'bg-amberGold',
-        '報價中': 'bg-ink',
-        '成交': 'bg-emerald-700'
-      };
+      // Distribution chart (SEA countries vs Global)
+      const seaCount = leads.filter(isSeaLead).length;
+      const seaPct = total ? Math.round((seaCount / total) * 100) : 0;
+      document.getElementById('seaShareBadge').textContent = `東南亞佔比 ${seaPct}%`;
 
-      document.getElementById('pipeline-bars').innerHTML = STATUS_LIST.map(st => {
-        const count = leads.filter(l => l.status === st).length;
-        const pct = totalLeads ? Math.round((count / totalLeads) * 100) : 0;
+      const counts = {};
+      leads.forEach(l => {
+        const key = (l.Country || 'Other').split('/')[0].trim();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const maxVal = sorted.length ? sorted[0][1] : 1;
+
+      document.getElementById('regionBars').innerHTML = sorted.map(([country, count]) => {
+        const isSea = SEA_COUNTRIES.some(sc => country.toLowerCase().includes(sc.toLowerCase()));
+        const width = Math.max(8, Math.round((count / maxVal) * 100));
         return `
           <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="font-medium text-ink">${st}</span>
-              <span class="font-mono text-muted">${count} (${pct}%)</span>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-charcoal flex items-center gap-1.5">
+                ${country}
+                ${isSea ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-goldLight text-gold">東南亞</span>' : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-stone-100 text-muted">全球</span>'}
+              </span>
+              <span class="text-muted font-medium">${count} 筆</span>
             </div>
-            <div class="w-full h-2.5 bg-paper rounded-full overflow-hidden border border-hairline">
-              <div class="${colors[st]} h-full rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            <div class="w-full h-2.5 rounded-full bg-paper overflow-hidden border border-hairline">
+              <div class="h-full rounded-full transition-all duration-500 ${isSea ? 'bg-gold' : 'bg-charcoal'}" style="width:${width}%"></div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // ==================== TAB 2: FINDER ====================
-    function generateDorks() {
-      const region = document.getElementById('finder-region').value;
-      const buyer = document.getElementById('finder-buyer').value;
-      const prod = document.getElementById('finder-product').value;
+    // ==================== TAB 2: LEAD RADAR ====================
+    function generateRadarLinks() {
+      const country = document.getElementById('targetCountry').value;
+      const category = document.getElementById('targetCategory').value;
+      const product = document.getElementById('targetProduct').value;
 
-      const regionTerm = region === 'Global' ? '' : `"${region}"`;
-      const buyerMap = {
-        cafe: '("specialty coffee" OR "coffee roaster" OR "cafe")',
-        gift: '("corporate gift" OR "promotional gift" OR "gift box")',
-        hotel: '("boutique hotel" OR "resort" OR "hospitality group")',
-        chain: '("coffee chain" OR "e-commerce" OR "select shop")',
-        importer: '("coffee importer" OR "distributor" OR "wholesale coffee")'
+      const cfg = COUNTRY_SEARCH_CONFIG[country] || COUNTRY_SEARCH_CONFIG['Singapore'];
+      const qGoogle = encodeURIComponent(`${cfg.tld} (${cfg.localKeywords}) "${category}" "${product}" ("email" OR "contact" OR "@")`);
+      const qLinkedIn = encodeURIComponent(`site:linkedin.com/in ("coffee" OR "purchasing" OR "buyer" OR "founder") "${country}"`);
+      const qMaps = encodeURIComponent(`${category} ${cfg.citySample} ${country}`);
+
+      document.getElementById('linkGoogleDork').href = `https://www.google.com/search?q=${qGoogle}`;
+      document.getElementById('linkLinkedIn').href = `https://www.google.com/search?q=${qLinkedIn}`;
+      document.getElementById('linkGoogleMaps').href = `https://www.google.com/maps/search/${qMaps}`;
+
+      document.getElementById('radarCountryLabel').textContent = country;
+      document.getElementById('radarLangBadge').textContent = cfg.defaultLang;
+      document.getElementById('radarKeywordsText').textContent = cfg.localKeywords;
+      document.getElementById('radarResults').classList.remove('hidden');
+      showToast(`已產生 ${country} 尋客連結`);
+    }
+
+    async function handleQuickAdd(e) {
+      e.preventDefault();
+      const newLead = {
+        ID: 'LD-' + Date.now().toString().slice(-5),
+        Company: document.getElementById('addCompany').value.trim(),
+        Country: document.getElementById('addCountry').value.trim(),
+        Category: 'B2B 新開發客戶',
+        Contact_Name: document.getElementById('addContact').value.trim() || 'Purchasing Team',
+        Email: document.getElementById('addEmail').value.trim(),
+        Phone_Zalo_WA: document.getElementById('addPhone').value.trim(),
+        Product_Interest: document.getElementById('addProduct').value,
+        Language: document.getElementById('addLang').value,
+        Status: '待開發',
+        Auto_Send: 'NO',
+        Est_Value_USD: Number(document.getElementById('addValue').value) || 0,
+        Notes: document.getElementById('addNotes').value.trim()
       };
-      const prodMap = {
-        all: '("private label" OR "OEM coffee" OR "drip coffee" OR "roasted beans")',
-        beans: '("roasted coffee beans" OR "wholesale coffee beans" OR "S16")',
-        drip: '("drip coffee bag" OR "pour over bag" OR "OEM drip coffee")',
-        immersion: '("immersion coffee bag" OR "coffee tea bag" OR "cold brew bag")'
-      };
 
-      const googleDork = `${buyerMap[buyer]} ${prodMap[prod]} ${regionTerm} ("email" OR "contact" OR "procurement")`.trim();
-      const linkedinDork = `site:linkedin.com/in/ ("purchasing manager" OR "founder" OR "buyer") coffee ${regionTerm}`.trim();
-      const mapsQuery = `${buyer === 'cafe' ? 'specialty coffee roaster' : buyer === 'hotel' ? 'boutique hotel' : buyer === 'gift' ? 'corporate gift supplier' : 'coffee distributor'} ${region === 'Global' ? '' : region}`.trim();
+      leads.unshift(newLead);
+      saveLocalLeads();
+      e.target.reset();
+      document.getElementById('addValue').value = 3500;
+      renderDashboard();
+      renderCRM();
+      showToast(`已新增「${newLead.Company}」至 CRM`);
 
-      const items = [
-        {
-          label: 'Google 網頁精準開發指令 (Dork)',
-          query: googleDork,
-          url: `https://www.google.com/search?q=${encodeURIComponent(googleDork)}`
-        },
-        {
-          label: 'LinkedIn 採購決策者搜尋指令',
-          query: linkedinDork,
-          url: `https://www.google.com/search?q=${encodeURIComponent(linkedinDork)}`
-        },
-        {
-          label: 'Google Maps 在地商家地圖搜尋',
-          query: mapsQuery,
-          url: `https://www.google.com/maps/search/${encodeURIComponent(mapsQuery)}`
-        }
-      ];
+      // Sync to GAS if configured
+      const url = getGasUrl();
+      if (url) {
+        const res = await postToGas({ action: 'upsertLead', lead: newLead });
+        if (res.ok) showToast(`已同步寫入 Google Sheets (${newLead.ID})`);
+      }
+    }
 
-      document.getElementById('dork-results').innerHTML = items.map(it => `
-        <div class="p-4 bg-paper border border-hairline rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold text-amberGold mb-1">${it.label}</div>
-            <div class="font-mono text-xs text-ink break-all bg-surface p-2 rounded border border-hairline">${it.query}</div>
+    // ==================== TAB 3: CRM ====================
+    function setCrmFilter(pill) {
+      crmPillFilter = pill;
+      document.querySelectorAll('.crm-pill').forEach(btn => {
+        const active = btn.dataset.pill === pill;
+        btn.className = active
+          ? 'crm-pill px-3 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white'
+          : 'crm-pill px-3 py-1.5 rounded-full text-xs font-medium bg-paper text-muted hover:text-charcoal border border-hairline';
+      });
+      renderCRM();
+    }
+
+    function getFilteredLeads() {
+      const q = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
+      return leads.filter(l => {
+        if (crmPillFilter === 'SEA' && !isSeaLead(l)) return false;
+        if (crmPillFilter === 'TODO' && l.Status !== '待開發') return false;
+        if (!q) return true;
+        return [l.ID, l.Company, l.Country, l.Contact_Name, l.Product_Interest, l.Category]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function renderCRM() {
+      const list = getFilteredLeads();
+      const tbody = document.getElementById('crmTableBody');
+      const mobile = document.getElementById('crmMobileList');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-muted text-sm">找不到符合條件的客戶資料</td></tr>`;
+        mobile.innerHTML = `<div class="bg-white border border-hairline rounded-xl p-6 text-center text-muted text-sm">找不到符合條件的客戶資料</div>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(l => `
+        <tr class="hover:bg-paper/60 transition">
+          <td class="px-4 py-3">
+            <div class="font-semibold text-charcoal">${escapeHtml(l.Company)}</div>
+            <div class="text-[11px] text-muted">${escapeHtml(l.ID)}</div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="text-xs font-medium text-charcoal">${escapeHtml(l.Country)}</div>
+            <div class="text-[11px] text-muted">${escapeHtml(l.Category || '')}</div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="text-xs text-charcoal">${escapeHtml(l.Contact_Name || '-')}</div>
+            <div class="text-[11px] text-muted truncate max-w-[160px]">${escapeHtml(l.Email || l.Phone_Zalo_WA || '')}</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-charcoal max-w-[170px]">${escapeHtml(l.Product_Interest || '')}</td>
+          <td class="px-4 py-3 text-right font-semibold text-xs text-charcoal">$${Number(l.Est_Value_USD || 0).toLocaleString()}</td>
+          <td class="px-4 py-3">
+            <select onchange="updateLeadField('${l.ID}','Status',this.value)" class="px-2 py-1 pr-7 rounded border border-hairline bg-paper text-xs font-medium">
+              ${STATUS_OPTIONS.map(s => `<option value="${s}" ${l.Status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button type="button" onclick="toggleAutoSend('${l.ID}')" class="px-2 py-1 rounded text-[11px] font-semibold border ${l.Auto_Send === 'YES' ? 'bg-goldLight text-gold border-gold/40' : 'bg-stone-100 text-muted border-hairline'}">
+              ${l.Auto_Send === 'YES' ? 'YES' : 'NO'}
+            </button>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openEmailModal('${l.ID}')" class="px-2.5 py-1.5 rounded bg-charcoal text-white text-xs hover:bg-stone-800">寫開發信</button>
+            <button type="button" onclick="copyZaloGreeting('${l.ID}')" class="px-2.5 py-1.5 rounded border border-hairline bg-white hover:bg-stone-50 text-xs text-charcoal" title="複製 Zalo / WhatsApp 招呼語">Zalo/WA</button>
+            <button type="button" onclick="deleteLead('${l.ID}')" class="px-2 py-1.5 rounded text-xs text-muted hover:text-red-600" title="刪除">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      mobile.innerHTML = list.map(l => `
+        <div class="bg-white border border-hairline rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-semibold text-charcoal">${escapeHtml(l.Company)}</div>
+              <div class="text-xs text-muted mt-0.5">${escapeHtml(l.Country)} · ${escapeHtml(l.ID)}</div>
+            </div>
+            <span class="text-sm font-bold text-gold">$${Number(l.Est_Value_USD || 0).toLocaleString()}</span>
           </div>
-          <div class="flex gap-2 flex-shrink-0">
-            <button onclick='copyText(${JSON.stringify(it.query)}, "已複製搜尋指令")' class="px-3 py-2 text-xs font-medium bg-surface border border-hairline rounded-lg hover:bg-white">複製指令</button>
-            <a href="${it.url}" target="_blank" rel="noopener" class="px-3 py-2 text-xs font-medium bg-ink text-white rounded-lg hover:bg-neutral-800">一鍵開啟搜尋 ↗</a>
+          <div class="text-xs text-muted space-y-1">
+            <div><strong class="text-charcoal">品項：</strong>${escapeHtml(l.Product_Interest || '')}</div>
+            <div><strong class="text-charcoal">窗口：</strong>${escapeHtml(l.Contact_Name || '-')} (${escapeHtml(l.Email || l.Phone_Zalo_WA || '')})</div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <select onchange="updateLeadField('${l.ID}','Status',this.value)" class="px-2.5 py-1.5 pr-8 rounded-lg border border-hairline bg-paper text-xs font-medium">
+              ${STATUS_OPTIONS.map(s => `<option value="${s}" ${l.Status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button type="button" onclick="toggleAutoSend('${l.ID}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${l.Auto_Send === 'YES' ? 'bg-goldLight text-gold border-gold/40' : 'bg-stone-100 text-muted border-hairline'}">
+              Auto: ${l.Auto_Send === 'YES' ? 'YES' : 'NO'}
+            </button>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-hairline">
+            <button type="button" onclick="openEmailModal('${l.ID}')" class="flex-1 py-2 rounded-lg bg-charcoal text-white text-xs font-medium">寫開發信</button>
+            <button type="button" onclick="copyZaloGreeting('${l.ID}')" class="flex-1 py-2 rounded-lg border border-hairline bg-paper text-charcoal text-xs font-medium">複製 Zalo/WA</button>
+            <button type="button" onclick="deleteLead('${l.ID}')" class="px-3 py-2 rounded-lg border border-hairline text-xs text-muted hover:text-red-600">刪除</button>
           </div>
         </div>
       `).join('');
     }
 
-    function handleAddLead(e) {
-      e.preventDefault();
-      const newLead = {
-        id: 'L-' + Math.floor(100 + Math.random() * 900),
-        company: document.getElementById('new-company').value.trim(),
-        country: document.getElementById('new-country').value.trim(),
-        contact: document.getElementById('new-contact').value.trim() || 'Procurement Team',
-        email: document.getElementById('new-email').value.trim() || '待補',
-        product: document.getElementById('new-product').value,
-        value: Number(document.getElementById('new-value').value) || 3000,
-        status: '待開發'
-      };
-      leads.unshift(newLead);
-      saveLeads();
-      e.target.reset();
-      showToast(`已將 ${newLead.company} 新增至 CRM`);
+    async function updateLeadField(id, field, value) {
+      const lead = leads.find(l => l.ID === id);
+      if (!lead) return;
+      lead[field] = value;
+      saveLocalLeads();
+      renderDashboard();
+      showToast(`已更新 ${lead.Company} 的狀態`);
+      if (getGasUrl()) await postToGas({ action: 'upsertLead', lead });
+    }
+
+    async function toggleAutoSend(id) {
+      const lead = leads.find(l => l.ID === id);
+      if (!lead) return;
+      lead.Auto_Send = lead.Auto_Send === 'YES' ? 'NO' : 'YES';
+      saveLocalLeads();
+      renderCRM();
+      showToast(`Auto_Send 已切換為 ${lead.Auto_Send}`);
+      if (getGasUrl()) await postToGas({ action: 'upsertLead', lead });
+    }
+
+    async function deleteLead(id) {
+      const lead = leads.find(l => l.ID === id);
+      if (!lead) return;
+      leads = leads.filter(l => l.ID !== id);
+      saveLocalLeads();
       renderDashboard();
       renderCRM();
-    }
-
-    // ==================== TAB 3: CRM ====================
-    function renderCRM() {
-      const q = document.getElementById('crm-search').value.toLowerCase();
-      const stFilter = document.getElementById('crm-status-filter').value;
-
-      const filtered = leads.filter(l => {
-        const matchQ = !q || [l.company, l.country, l.contact, l.product].some(v => (v || '').toLowerCase().includes(q));
-        const matchSt = stFilter === 'all' || l.status === stFilter;
-        return matchQ && matchSt;
-      });
-
-      const tbody = document.getElementById('crm-tbody');
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-muted">找不到符合條件的客戶資料。</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(l => `
-        <tr class="hover:bg-paper/60 transition-colors">
-          <td class="p-4">
-            <div class="font-semibold text-ink">${l.company}</div>
-            <div class="text-xs text-muted">${l.country}</div>
-          </td>
-          <td class="p-4">
-            <div class="text-ink">${l.contact}</div>
-            <div class="text-xs font-mono text-muted">${l.email}</div>
-          </td>
-          <td class="p-4">
-            <span class="inline-flex px-2 py-0.5 rounded text-xs bg-amberLight text-amberGold border border-amberGold/20">${l.product}</span>
-          </td>
-          <td class="p-4 font-mono font-medium">$${Number(l.value || 0).toLocaleString()}</td>
-          <td class="p-4">
-            <select onchange="updateLeadStatus('${l.id}', this.value)" class="p-1.5 bg-paper border border-hairline rounded text-xs font-medium focus:outline-none focus:border-ink">
-              ${STATUS_LIST.map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </td>
-          <td class="p-4 text-right whitespace-nowrap space-x-1.5">
-            <button onclick="openOutreachModal('${l.id}')" class="px-3 py-1.5 bg-ink text-white text-xs font-medium rounded hover:bg-neutral-800">生成開發信 / 話術</button>
-            <button onclick="deleteLead('${l.id}')" class="px-2 py-1.5 text-xs text-muted hover:text-red-600" title="刪除">✕</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateLeadStatus(id, newStatus) {
-      const lead = leads.find(l => l.id === id);
-      if (lead) {
-        lead.status = newStatus;
-        saveLeads();
-        renderDashboard();
-        showToast(`狀態已更新為「${newStatus}」`);
-      }
-    }
-
-    function deleteLead(id) {
-      leads = leads.filter(l => l.id !== id);
-      saveLeads();
-      renderCRM();
-      renderDashboard();
-      showToast('已刪除客戶資料');
-    }
-
-    function resetSampleData() {
-      leads = [...DEFAULT_LEADS];
-      saveLeads();
-      renderCRM();
-      renderDashboard();
-      showToast('已重置為預設範例資料');
+      showToast(`已刪除 ${lead.Company}`);
+      if (getGasUrl()) await postToGas({ action: 'deleteLead', id });
     }
 
     function exportCSV() {
-      const headers = ['ID', '公司名稱', '國家/城市', '聯絡人', 'Email/WA/Zalo', '感興趣產品', '預估商機(USD)', '開發狀態'];
-      const rows = leads.map(l => [l.id, l.company, l.country, l.contact, l.email, l.product, l.value, l.status]);
-      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const headers = ['ID', 'Company', 'Country', 'Category', 'Contact_Name', 'Email', 'Phone_Zalo_WA', 'Product_Interest', 'Language', 'Status', 'Auto_Send', 'Est_Value_USD', 'Notes'];
+      const rows = leads.map(l => headers.map(h => `"${String(l[h] ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'viebucks_global_leads.csv';
+      a.href = URL.createObjectURL(blob);
+      a.download = `viebucks_leads_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(a.href);
       showToast('已匯出 UTF-8 CSV 檔案');
     }
 
-    // ==================== OUTREACH MODAL ====================
-    function openOutreachModal(id) {
-      activeLeadId = id;
-      const lead = leads.find(l => l.id === id);
-      if (!lead) return;
-      document.getElementById('modal-company-title').textContent = `開發信與話術：${lead.company}`;
-      document.getElementById('modal-company-sub').textContent = `${lead.country} • ${lead.contact} • ${lead.product}`;
-      document.getElementById('outreach-modal').classList.remove('hidden');
-      document.getElementById('outreach-modal').classList.add('flex');
-      populateModalTemplate();
-    }
+    // ==================== EMAIL & ZALO TEMPLATES ====================
+    function buildTemplate(lead, lang) {
+      const company = lead.Company || 'your team';
+      const contact = lead.Contact_Name || 'Purchasing Team';
+      const prod = lead.Product_Interest || 'S16 Roasted Beans / 12g Drip / 10g Immersion OEM';
 
-    function closeModal() {
-      document.getElementById('outreach-modal').classList.add('hidden');
-      document.getElementById('outreach-modal').classList.remove('flex');
-    }
-
-    function populateModalTemplate() {
-      const lead = leads.find(l => l.id === activeLeadId);
-      if (!lead) return;
-
-      const wrap = document.getElementById('modal-subject-wrap');
-      const subjEl = document.getElementById('modal-subject');
-      const bodyEl = document.getElementById('modal-body');
-
-      wrap.classList.toggle('hidden', modalChan === 'wa');
-
-      const templates = {
-        EN: {
-          emailSub: `Direct Vietnam OEM Coffee Partner: ${lead.product} | Viebucks Coffee Roasters`,
-          emailBody: `Hi ${lead.contact},\n\nGreetings from Vietnam! I am Zhang Yu Wei from Viebucks Coffee Roasters (CÔNG TY TNHH VIEBUCKS VIỆT NAM / Phoenix Brand).\n\nI came across ${lead.company} in ${lead.country} and was impressed by your brand. We specialize in B2B & OEM export for:\n• Roasted Coffee Beans (Robusta S16, Arabica S16, Custom Blends)\n• 12g Drip Coffee Bags (OEM / Private Label)\n• 10g Immersion Coffee Bags (OEM / Hot & Cold Brew)\n\nWe offer factory-direct pricing, low MOQ, and fast sample dispatch worldwide.\n\nWould you be open to receiving our latest FOB quotation and a free sample kit to test the flavor profile?\n\nBest regards,\nZhang Yu Wei (張育偉)\nViebucks Coffee Roasters | Vietnam\nPhone / WhatsApp / Zalo: +84 839681380\nPartner: Miu Kim Phuong (+84 348246669)`,
-          wa: `Hi ${lead.contact}, this is Zhang from Viebucks Coffee Roasters in Vietnam ☕\nWe saw ${lead.company} and would love to support your ${lead.product} OEM/wholesale needs directly from our factory (Robusta/Arabica S16, 12g Drip, 10g Immersion bags).\nCan I send you our FOB catalog & sample details? WhatsApp/Zalo: +84 839681380`
-        },
-        ZH: {
-          emailSub: `越南咖啡源頭工廠直供與 OEM 代工合作：${lead.product}｜Viebucks`,
-          emailBody: `${lead.contact} 您好，\n\n我是越南 Viebucks Coffee Roasters（CÔNG TY TNHH VIEBUCKS VIỆT NAM / Phoenix 品牌）的張育偉。\n\n關注到貴公司 ${lead.company}（${lead.country}）在市場上的優秀表現，希望能為您提供穩定且具價格優勢的咖啡源頭供應與 OEM/ODM 貼牌代工服務：\n• 咖啡豆烘焙加工（越南精選 Robusta S16、Arabica S16、客製化配方豆）\n• 12g 濾掛式咖啡包（OEM 客製包裝）\n• 10g 浸泡式咖啡包（冷萃/熱泡兩用，禮品與飯店首選）\n\n我們支援小量試單（低 MOQ）與全球樣品寄送。\n方便的話，我可以先將最新的 FOB/EXW 報價表與樣品資訊寄給您參考嗎？\n\n順頌商祺\n\n張育偉 Zhang Yu Wei\nViebucks Coffee Roasters｜Vietnam\n電話 / Zalo / WhatsApp：+84 839681380\n合作夥伴：Miu Kim Phuong (+84 348246669)`,
-          wa: `${lead.contact} 您好！我是越南 Viebucks 咖啡烘焙廠的張育偉 ☕\n看到貴公司 ${lead.company}，想推薦我們工廠直供的「${lead.product}」OEM/批發服務（熟豆 S16、12g 濾掛、10g 浸泡包）。支援低 MOQ 與樣品寄送，方便提供型錄給您參考嗎？Zalo/WA: +84 839681380`
-        },
-        JA: {
-          emailSub: `ベトナム直営焙煎工場 OEM/ODM のご提案（${lead.product}）｜Viebucks`,
-          emailBody: `${lead.contact} 様\n\n初めてご連絡いたします。ベトナムのコーヒー焙煎工場「Viebucks Coffee Roasters（CÔNG TY TNHH VIEBUCKS VIỆT NAM / Phoenix）」の張育偉（Zhang Yu Wei）と申します。\n\n${lead.company} 様のご活動を拝見し、弊社の輸出・OEM製造サービスをご紹介したくご連絡いたしました。\n• 焙煎コーヒー豆（ロブスタ S16 / アラビカ S16 / オリジナルブレンド）\n• 12g ドリップバッグコーヒー（OEM / プライベートブランド）\n• 10g 浸漬式（ティーバッグ型）コーヒー（水出し・ホット両用）\n\n小ロット（低MOQ）から対応可能で、サンプル発送も承っております。\nよろしければ最新のFOBお見積りとカタログをお送りしてもよろしいでしょうか？\n\nよろしくお願い申し上げます。\n\n張育偉 (Zhang Yu Wei)\nViebucks Coffee Roasters | Vietnam\nPhone / WhatsApp / Zalo: +84 839681380`,
-          wa: `${lead.contact} 様、ベトナムの焙煎工場 Viebucks の張と申します☕\n${lead.company} 様向けに、12gドリップ・10g浸漬式・焙煎豆 S16 のOEM製造をご提案できます。小ロット・サンプル対応可能です。カタログをお送りしましょうか？WA/Zalo: +84 839681380`
-        },
-        VI: {
-          emailSub: `Hợp tác gia công OEM & cung cấp cà phê trực tiếp từ xưởng | Viebucks Coffee`,
-          emailBody: `Chào ${lead.contact},\n\nTôi là Zhang Yu Wei từ xưởng rang xay Viebucks Coffee Roasters (CÔNG TY TNHH VIEBUCKS VIỆT NAM / thương hiệu Phoenix).\n\nChúng tôi chuyên sản xuất và gia công OEM xuất khẩu:\n• Cà phê hạt rang (Robusta S16, Arabica S16, phối trộn theo yêu cầu)\n• Cà phê phin giấy 12g (Drip Bag OEM)\n• Cà phê túi lọc ngâm ủ 10g (Immersion Bag OEM)\n\nHỗ trợ MOQ thấp và gửi mẫu thử tận nơi. Rất mong có cơ hội gửi bảng giá FOB/EXW mới nhất để ${lead.company} tham khảo.\n\nTrân trọng,\nZhang Yu Wei\nZalo / WhatsApp: +84 839681380\nMiu Kim Phuong: 0348246669`,
-          wa: `Chào ${lead.contact}, mình là Zhang bên xưởng Viebucks Coffee Roasters ☕\nBên mình chuyên gia công OEM cà phê hạt S16, phin giấy 12g và túi lọc 10g cho ${lead.company}. Có hỗ trợ gửi mẫu thử và báo giá tốt từ xưởng. Mình gửi catalogue cho bạn tham khảo nhé! Zalo: 0839681380`
-        }
+      if (lang === 'ZH-TW') {
+        return {
+          subject: `【越南咖啡源頭代工】S16 熟豆烘焙 / 12g 濾掛與 10g 浸泡包 OEM — ${company}`,
+          body: `您好 ${contact}，\n\n我是越南 Viebucks Coffee Roasters（Phoenix Coffee）的張育偉。\n\n我們專注於越南精選 S16 咖啡豆（Arabica / Robusta / 客製配方）烘焙加工，以及高穩定度的 12g 濾掛式咖啡包、10g 浸泡式咖啡包 OEM/ODM 代工出口。\n\n針對貴司可能關注的「${prod}」，我們提供：\n• 工廠源頭直供與客製化烘焙曲線\n• 彈性低起訂量（MOQ）與客製化包裝設計\n• 支援 EXW 平陽/胡志明 與 FOB 胡志明港出口報價\n\n若您需要評估樣品或最新批發報價單，歡迎直接回信或透過 Zalo / WhatsApp（+84 839 681 380）聯繫我，我將立即為您安排。\n\n順頌商祺\n張育偉 Zhang Yu Wei\nViebucks Coffee Roasters | Vietnam\nPhone / Zalo / WhatsApp: +84 839 681 380`
+        };
+      }
+      if (lang === 'JA') {
+        return {
+          subject: `【ベトナム直販OEMのご案内】S16焙煎豆・ドリップ(12g)・浸漬式(10g) — ${company}様`,
+          body: `${company}\n${contact} 様\n\nはじめまして。ベトナムのコーヒー焙煎・OEM工場、Viebucks Coffee Roasters（Phoenix Coffee）の張育偉と申します。\n\n弊社は厳選された S16 焙煎豆（アラビカ・ロブスタ）、12g ドリップバッグ、10g 浸漬式コーヒーバッグの OEM/ODM 製造と輸出を行っております。\n\n「${prod}」について：\n• 産地直結の安定した焙煎・品質管理\n• 小ロットからの柔軟なオリジナルパッケージ対応\n• EXW / FOB ホーチミン港での競争力ある卸価格\n\nサンプルや価格表のご希望がございましたら、ぜひお気軽にご連絡ください。\n\nよろしくお願いいたします。\n張育偉 (Zhang Yu Wei)\nViebucks Coffee Roasters | Vietnam\nZalo / WhatsApp: +84 839 681 380`
+        };
+      }
+      if (lang === 'VI') {
+        return {
+          subject: `Hợp tác gia công OEM & cung ứng sỉ cà phê S16 / Phin giấy 12g / Túi nhúng 10g — ${company}`,
+          body: `Chào anh/chị ${contact},\n\nTôi là Zhang Yu Wei (Trương Dục Vỹ) từ Viebucks Coffee Roasters (Phoenix Coffee) tại Bình Dương / TP.HCM.\n\nChúng tôi chuyên rang xay gia công cà phê hạt S16 (Arabica / Robusta / Blend) và đóng gói OEM/ODM cà phê phin giấy 12g, cà phê túi nhúng 10g cho quán cà phê, khách sạn và đối tác quà tặng doanh nghiệp.\n\nĐối với "${prod}":\n• Nguồn hàng ổn định trực tiếp từ xưởng rang\n• Nhận gia công bao bì riêng với MOQ linh hoạt\n• Báo giá tốt nội địa & xuất khẩu (EXW / FOB HCM)\n\nAnh/chị vui lòng phản hồi email hoặc kết nối Zalo +84 839 681 380 để nhận mẫu thử và bảng giá mới nhất.\n\nTrân trọng,\nZhang Yu Wei\nViebucks Coffee Roasters`
+        };
+      }
+      return {
+        subject: `Direct Vietnam OEM Coffee Partner: S16 Beans, 12g Drip & 10g Immersion Bags — ${company}`,
+        body: `Dear ${contact},\n\nI am Zhang Yu Wei from Viebucks Coffee Roasters (Phoenix Coffee) in Southern Vietnam.\n\nWe specialize in B2B coffee roasting and OEM/ODM private-label manufacturing—Vietnamese S16 roasted beans (Arabica, Robusta, custom blends), 12g drip coffee bags, and 10g immersion coffee bags.\n\nFor "${prod}", we offer:\n• Direct-from-roaster pricing & consistent roast profiles\n• Flexible low MOQ for custom private-label packaging\n• Fast EXW / FOB Ho Chi Minh City export fulfillment\n\nWould you be open to receiving our latest FOB/EXW wholesale price sheet or a sample kit? Feel free to reply directly or message us on WhatsApp/Zalo.\n\nBest regards,\nZhang Yu Wei\nViebucks Coffee Roasters | Vietnam\nPhone / Zalo / WhatsApp: +84 839 681 380`
       };
-
-      subjEl.value = templates[modalLang].emailSub;
-      bodyEl.value = modalChan === 'email' ? templates[modalLang].emailBody : templates[modalLang].wa;
     }
 
-    function copyModalContent() {
-      const text = modalChan === 'email'
-        ? `Subject: ${document.getElementById('modal-subject').value}\n\n${document.getElementById('modal-body').value}`
-        : document.getElementById('modal-body').value;
-      copyText(text, '已複製開發信 / 話術內容');
+    function openEmailModal(id) {
+      const lead = leads.find(l => l.ID === id);
+      if (!lead) return;
+      activeEmailLeadId = id;
+      document.getElementById('emLeadName').textContent = lead.Company;
+      document.getElementById('emLeadMeta').textContent = `${lead.Country} · ${lead.Email || '尚未填寫 Email'}`;
+      applyEmailLang(lead.Language || 'EN');
+      document.getElementById('emailModal').classList.remove('hidden');
     }
 
-    function markModalLeadContacted() {
-      if (activeLeadId) {
-        updateLeadStatus(activeLeadId, '已寄信');
-        closeModal();
+    function closeEmailModal() {
+      document.getElementById('emailModal').classList.add('hidden');
+    }
+
+    function applyEmailLang(lang) {
+      const lead = leads.find(l => l.ID === activeEmailLeadId);
+      if (!lead) return;
+      const tpl = buildTemplate(lead, lang);
+      document.getElementById('emSubject').value = tpl.subject;
+      document.getElementById('emBody').value = tpl.body;
+      document.querySelectorAll('.em-lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.className = active
+          ? 'em-lang-btn px-3 py-1 rounded-full text-xs font-medium bg-charcoal text-white border border-charcoal'
+          : 'em-lang-btn px-3 py-1 rounded-full text-xs font-medium bg-paper text-muted border border-hairline';
+      });
+    }
+
+    function copyCurrentEmail() {
+      const sub = document.getElementById('emSubject').value;
+      const body = document.getElementById('emBody').value;
+      copyText(`Subject: ${sub}\n\n${body}`, '已複製開發信主旨與內文');
+    }
+
+    async function sendEmailViaGas() {
+      const url = getGasUrl();
+      if (!url) {
+        showToast('請先點擊右上角「雲端設定」貼上 GAS 網址');
+        openCloudModal();
+        return;
+      }
+      const lead = leads.find(l => l.ID === activeEmailLeadId);
+      if (!lead || !lead.Email || !lead.Email.includes('@')) {
+        showToast('此客戶尚未填寫有效的 Email');
+        return;
+      }
+      const res = await postToGas({
+        action: 'sendSingleEmail',
+        id: lead.ID,
+        customSubject: document.getElementById('emSubject').value,
+        customBody: document.getElementById('emBody').value
+      });
+      if (res.ok) {
+        lead.Status = '已寄信';
+        saveLocalLeads();
+        renderDashboard();
         renderCRM();
+        closeEmailModal();
+        showToast(`✅ 已成功透過 GAS 寄出開發信給 ${lead.Company}`);
+      } else {
+        showToast(`寄送失敗：${res.error || '請檢查 GAS 部署權限'}`);
       }
     }
 
-    // ==================== TAB 4: QUICK QUOTE ====================
-    function calculateQuote() {
-      const prod = document.getElementById('q-product').value;
-      const qty = Math.max(1, Number(document.getElementById('q-qty').value) || 0);
-      const pack = document.getElementById('q-packaging').value;
-      const term = document.getElementById('q-incoterm').value;
+    function copyZaloGreeting(id) {
+      const lead = leads.find(l => l.ID === id);
+      if (!lead) return;
+      const msg = (lead.Language === 'VI')
+        ? `Chào ${lead.Contact_Name || 'bạn'}, mình là Zhang từ xưởng rang Viebucks Coffee Roasters (Phoenix). Bên mình chuyên cung ứng cà phê S16 và gia công OEM phin giấy 12g / túi nhúng 10g. Xin phép gửi bảng giá sỉ & mẫu thử cho ${lead.Company} tham khảo nhé! Zalo: +84 839 681 380`
+        : (lead.Language === 'ZH-TW')
+          ? `您好 ${lead.Contact_Name || ''}，我是越南 Viebucks Coffee Roasters（Phoenix）的張育偉。我們主力供應 S16 熟豆與 12g 濾掛 / 10g 浸泡包 OEM 代工，方便提供 ${lead.Company} 最新批發報價與樣品資訊參考嗎？Zalo/WA: +84 839 681 380`
+          : `Hi ${lead.Contact_Name || ''}, this is Zhang from Viebucks Coffee Roasters (Vietnam). We roast S16 beans & manufacture 12g drip / 10g immersion coffee bags (OEM/private label). May I share our FOB price sheet & sample kit with ${lead.Company}? WA/Zalo: +84 839 681 380`;
+      copyText(msg, '已複製 Zalo / WhatsApp 招呼語');
+    }
 
-      // Base USD price per unit (kg for beans, bag for drip/immersion)
-      const basePrices = {
-        robusta_s16: 6.20,
-        arabica_s16: 11.80,
+    // ==================== TAB 4: OEM QUICK QUOTE ====================
+    function calcQuote() {
+      const prod = document.getElementById('qProduct').value;
+      const qty = Math.max(1, Number(document.getElementById('qQty').value) || 0);
+      const pack = document.getElementById('qPack').value;
+      const term = document.getElementById('qIncoterm').value;
+
+      const isBeans = ['arabica_s16', 'robusta_s16', 'blend_s16'].includes(prod);
+      document.getElementById('qQtyLabel').textContent = isBeans ? '訂購數量 (kg)' : '訂購數量 (包 / bags)';
+
+      const basePrice = {
+        arabica_s16: 12.80,
+        robusta_s16: 6.90,
+        blend_s16: 9.20,
         drip_12g: 0.28,
         immersion_10g: 0.26
-      };
-      const isBean = prod === 'robusta_s16' || prod === 'arabica_s16';
-      document.getElementById('q-qty-label').textContent = isBean ? '2. 訂購數量 (kg)' : '2. 訂購數量 (包 / bags)';
+      }[prod];
 
-      let unitUsd = basePrices[prod];
-      // Volume discount
-      if (isBean && qty >= 1000) unitUsd *= 0.90;
-      else if (isBean && qty >= 500) unitUsd *= 0.95;
-      if (!isBean && qty >= 10000) unitUsd *= 0.85;
-      else if (!isBean && qty >= 5000) unitUsd *= 0.92;
+      const packAdd = {
+        bulk: 0,
+        oem_bag: isBeans ? 0.85 : 0.05,
+        gift_box: isBeans ? 1.90 : 0.14
+      }[pack];
 
-      // Packaging adder
-      const packAdd = { bulk: 0, blank: isBean ? 0.45 : 0.03, oem: isBean ? 0.95 : 0.06, giftbox: isBean ? 2.20 : 0.14 };
-      unitUsd += packAdd[pack];
+      // Simple volume discount
+      let discount = 1.0;
+      if (isBeans && qty >= 1000) discount = 0.92;
+      else if (isBeans && qty >= 300) discount = 0.96;
+      else if (!isBeans && qty >= 10000) discount = 0.88;
+      else if (!isBeans && qty >= 3000) discount = 0.94;
 
-      // Incoterm adder
-      const termMult = { EXW: 1.0, FOB: 1.06, CIF: 1.15 };
-      unitUsd *= termMult[term];
+      const termAdd = term === 'FOB' ? (isBeans ? 0.35 : 0.02) : 0;
+      const unitPrice = (basePrice + packAdd) * discount + termAdd;
+      const total = unitPrice * qty;
+      const weight = isBeans ? qty * 1.06 : qty * (prod === 'drip_12g' ? 0.017 : 0.015);
 
-      const totalUsd = unitUsd * qty;
-      const grossWeight = isBean ? qty * 1.06 : qty * (prod === 'drip_12g' ? 0.018 : 0.015);
-      const cartons = Math.max(1, Math.ceil(grossWeight / 15));
+      document.getElementById('qUnitOut').textContent = `$${unitPrice.toFixed(2)} / ${isBeans ? 'kg' : 'bag'}`;
+      document.getElementById('qTotalOut').textContent = `$${Math.round(total).toLocaleString()} USD`;
+      document.getElementById('qWeightOut').textContent = `${weight.toFixed(1)} kg`;
 
-      const rate = RATES[quoteCurr];
-      const sym = SYMBOLS[quoteCurr];
-      const dec = quoteCurr === 'VND' ? 0 : 2;
-
-      document.getElementById('res-incoterm').textContent = term;
-      document.getElementById('res-unit').textContent = `${sym}${(unitUsd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
-      document.getElementById('res-total').textContent = `${sym}${(totalUsd * rate).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
-      document.getElementById('res-weight').textContent = `${grossWeight.toFixed(1)} kg`;
-      document.getElementById('res-cartons').textContent = `${cartons} ctns`;
-      document.getElementById('res-leadtime').textContent = pack === 'oem' || pack === 'giftbox' ? '15–21 Days' : '7–12 Days';
+      const prodName = document.getElementById('qProduct').selectedOptions[0].text;
+      const packName = document.getElementById('qPack').selectedOptions[0].text;
+      document.getElementById('qSummaryBox').value =
+        `【Viebucks Coffee Roasters / Phoenix — 報價參考 Quotation】\n` +
+        `Product 產品: ${prodName}\n` +
+        `Quantity 數量: ${qty.toLocaleString()} ${isBeans ? 'kg' : 'bags'}\n` +
+        `Packaging 包裝: ${packName}\n` +
+        `Incoterm 條件: ${term} (Vietnam)\n` +
+        `Est. Unit Price 預估單價: $${unitPrice.toFixed(2)} USD\n` +
+        `Est. Total 預估總額: $${Math.round(total).toLocaleString()} USD\n` +
+        `Approx. Gross Weight 預估毛重: ${weight.toFixed(1)} kg\n` +
+        `Contact: Zhang Yu Wei | Zalo/WA: +84 839 681 380`;
     }
 
-    function copyQuoteSummary(lang) {
-      const prodText = document.getElementById('q-product').selectedOptions[0].text;
-      const qty = document.getElementById('q-qty').value;
-      const term = document.getElementById('res-incoterm').textContent;
-      const unit = document.getElementById('res-unit').textContent;
-      const total = document.getElementById('res-total').textContent;
-      const wt = document.getElementById('res-weight').textContent;
-      const ctn = document.getElementById('res-cartons').textContent;
-      const lt = document.getElementById('res-leadtime').textContent;
-
-      const text = lang === 'EN'
-        ? `[Viebucks Coffee Roasters - Quick Quotation]\nProduct: ${prodText}\nQuantity: ${qty}\nIncoterms: ${term} (Vietnam)\nEst. Unit Price: ${unit}\nEst. Total Value: ${total}\nEst. Gross Weight: ${wt} (${ctn})\nLead Time: ${lt}\nContact: Zhang Yu Wei | WA/Zalo: +84 839681380`
-        : `【Viebucks 越南咖啡外貿快速報價摘要】\n產品：${prodText}\n數量：${qty}\n貿易條件：${term}\n預估單價：${unit}\n預估總額：${total}\n預估毛重/箱數：${wt}（約 ${ctn}）\n預估交期：${lt}\n聯絡人：張育偉 | Zalo/WA: +84 839681380`;
-
-      copyText(text, lang === 'EN' ? '已複製英文報價摘要' : '已複製中文報價摘要');
+    // ==================== CLOUD GAS INTEGRATION ====================
+    function updateConnectionUI(text) {
+      const url = getGasUrl();
+      const dot = document.getElementById('connDot');
+      const box = document.getElementById('cloudStatusBox');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        box.textContent = text || `目前狀態：已設定雲端網址（可隨時同步 Google Sheets）`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        box.textContent = text || '目前狀態：本機模式 (Local / Offline)';
+      }
     }
 
-    // Boot
+    function openCloudModal() {
+      document.getElementById('gasUrlInput').value = getGasUrl();
+      updateConnectionUI();
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function clearGasUrl() {
+      localStorage.removeItem(GAS_URL_STORAGE_KEY);
+      document.getElementById('gasUrlInput').value = '';
+      updateConnectionUI('已清除雲端網址，目前切換回本機模式');
+      showToast('已切換回本機模式');
+    }
+
+    async function saveAndSyncCloud() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (!val) {
+        clearGasUrl();
+        return;
+      }
+      localStorage.setItem(GAS_URL_STORAGE_KEY, val);
+      updateConnectionUI('連線測試與同步中...');
+      await syncFromCloud();
+    }
+
+    async function syncFromCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        showToast('尚未設定雲端網址，請先點「雲端設定」');
+        openCloudModal();
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=getLeads`);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.data)) {
+          leads = json.data;
+          saveLocalLeads();
+          renderDashboard();
+          renderCRM();
+          updateConnectionUI(`✅ 已連線同步成功，共載入 ${json.data.length} 筆客戶資料`);
+          showToast(`雲端同步成功（${json.data.length} 筆）`);
+        } else {
+          updateConnectionUI(`⚠️ GAS 回傳異常：${json.error || '未知錯誤'}`);
+          showToast('同步失敗，請檢查 GAS 部署設定');
+        }
+      } catch (err) {
+        updateConnectionUI(`❌ 無法連線至 Google Sheets：${err.message}`);
+        showToast('無法連線，已自動維持本機資料');
+      }
+    }
+
+    async function postToGas(payload) {
+      const url = getGasUrl();
+      if (!url) return { ok: false, error: 'No GAS URL configured' };
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        return { ok: false, error: String(err) };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     window.addEventListener('DOMContentLoaded', init);
   </script>
-  <script>
-  // === 1. 你的專屬 Google Apps Script 雲端後端網址 ===
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbztcillcPfG_VpgEMCaO__wiptjJbm3ATxXqPEcR1vCrQ5DnE7Ju2B-6nKEfzdYKKEv/exec';
-
-  // 2. 從 Google Sheets 讀取最新客戶名單 (GET)
-  async function syncFromGoogleSheets() {
-    try {
-      const res = await fetch(`${GAS_URL}?action=getLeads`);
-      const json = await res.json();
-      if (json.ok && Array.isArray(json.data)) {
-        console.log(`✅ 雲端同步成功，共載入 ${json.count} 筆客戶`);
-        return json.data;
-      }
-      console.warn('同步回傳異常:', json.error);
-      return [];
-    } catch (err) {
-      console.error('❌ 無法連線至 Google Sheets:', err);
-      return [];
-    }
-  }
-
-  // 3. 新增或更新單筆客戶到 Google Sheets (POST)
-  async function saveLeadToGoogleSheets(leadObj) {
-    try {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // 避開 CORS 預檢錯誤
-        body: JSON.stringify({
-          action: 'upsertLead',
-          lead: leadObj
-        })
-      });
-      const json = await res.json();
-      if (json.ok) {
-        console.log('✅ 已寫入 Google Sheets:', json.data.ID);
-      }
-      return json;
-    } catch (err) {
-      console.error('❌ 寫入失敗:', err);
-      return { ok: false, error: String(err) };
-    }
-  }
-
-  // 4. 透過後端 Gmail 直接寄出單封開發信 (POST)
-  async function sendLeadEmailNow(leadId, customSubject = '', customBody = '') {
-    try {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'sendSingleEmail',
-          id: leadId,
-          customSubject,
-          customBody
-        })
-      });
-      return await res.json();
-    } catch (err) {
-      console.error('❌ 寄信請求失敗:', err);
-      return { ok: false, error: String(err) };
-    }
-  }
-  const COUNTRY_SEARCH_CONFIG = {
-  // === 東南亞 10 國 (Southeast Asia) ===
-  'Vietnam': {
-    region: 'SEA',
-    tld: 'site:.vn',
-    defaultLang: 'VI',
-    citySample: 'Ho Chi Minh City',
-    localKeywords: 'cà phê rang xay giá sỉ OR gia công cà phê phin giấy OR cà phê túi nhúng OEM'
-  },
-  'Thailand': {
-    region: 'SEA',
-    tld: 'site:.th',
-    defaultLang: 'EN',
-    citySample: 'Bangkok',
-    localKeywords: 'กาแฟดริป OEM OR รับผลิตกาแฟ OR ขายส่งเมล็ดกาแฟคั่ว OR coffee roaster wholesale'
-  },
-  'Singapore': {
-    region: 'SEA',
-    tld: 'site:.sg',
-    defaultLang: 'EN',
-    citySample: 'Singapore',
-    localKeywords: 'drip coffee bag OEM OR wholesale roasted coffee beans OR corporate gift coffee'
-  },
-  'Malaysia': {
-    region: 'SEA',
-    tld: 'site:.my',
-    defaultLang: 'EN',
-    citySample: 'Kuala Lumpur',
-    localKeywords: 'pembekal kopi OR OEM coffee drip bag Malaysia OR wholesale coffee roaster'
-  },
-  'Indonesia': {
-    region: 'SEA',
-    tld: 'site:.id',
-    defaultLang: 'EN',
-    citySample: 'Jakarta',
-    localKeywords: 'maklon kopi drip bag OR supplier kopi roasted OR corporate gift coffee Indonesia'
-  },
-  'Philippines': {
-    region: 'SEA',
-    tld: 'site:.ph',
-    defaultLang: 'EN',
-    citySample: 'Manila',
-    localKeywords: 'drip coffee supplier Philippines OR wholesale coffee beans OEM OR coffee roaster'
-  },
-  'Cambodia': {
-    region: 'SEA',
-    tld: 'site:.kh',
-    defaultLang: 'EN',
-    citySample: 'Phnom Penh',
-    localKeywords: 'coffee supplier Cambodia OR wholesale roasted coffee beans OR cafe chain'
-  },
-  'Laos': {
-    region: 'SEA',
-    tld: 'site:.la',
-    defaultLang: 'EN',
-    citySample: 'Vientiane',
-    localKeywords: 'coffee distributor Laos OR roasted coffee wholesale OR hotel coffee supplier'
-  },
-  'Myanmar': {
-    region: 'SEA',
-    tld: 'site:.mm',
-    defaultLang: 'EN',
-    citySample: 'Yangon',
-    localKeywords: 'coffee supplier Myanmar OR wholesale coffee beans OR drip coffee distributor'
-  },
-  'Brunei': {
-    region: 'SEA',
-    tld: 'site:.bn',
-    defaultLang: 'EN',
-    citySample: 'Bandar Seri Begawan',
-    localKeywords: 'coffee supplier Brunei OR specialty coffee roaster OR wholesale coffee'
-  },
-
-  // === 亞太與全球主要市場 ===
-  'Taiwan': {
-    region: 'APAC',
-    tld: 'site:.tw',
-    defaultLang: 'ZH-TW',
-    citySample: 'Taipei',
-    localKeywords: '濾掛式咖啡代工 OR 浸泡式咖啡包批發 OR 咖啡豆批發 OEM'
-  },
-  'Japan': {
-    region: 'APAC',
-    tld: 'site:.jp',
-    defaultLang: 'JA',
-    citySample: 'Tokyo',
-    localKeywords: 'ドリップバッグ OEM OR コーヒー豆 卸売り OR 浸漬式コーヒー'
-  },
-  'South Korea': {
-    region: 'APAC',
-    tld: 'site:.kr',
-    defaultLang: 'EN',
-    citySample: 'Seoul',
-    localKeywords: '드립백 OEM OR 원두 도매 OR coffee importer Korea'
-  },
-  'Hong Kong': {
-    region: 'APAC',
-    tld: 'site:.hk',
-    defaultLang: 'ZH-TW',
-    citySample: 'Hong Kong',
-    localKeywords: '掛耳咖啡代工 OR 企業禮品咖啡 OR wholesale coffee beans Hong Kong'
-  },
-  'Australia': {
-    region: 'APAC',
-    tld: 'site:.au',
-    defaultLang: 'EN',
-    citySample: 'Melbourne',
-    localKeywords: 'private label drip coffee bags OR wholesale coffee roaster Australia'
-  },
-  'USA': {
-    region: 'GLOBAL',
-    tld: 'site:.com',
-    defaultLang: 'EN',
-    citySample: 'Los Angeles',
-    localKeywords: 'private label drip coffee bags OR vietnamese coffee importer wholesale'
-  },
-  'UK': {
-    region: 'GLOBAL',
-    tld: 'site:.uk',
-    defaultLang: 'EN',
-    citySample: 'London',
-    localKeywords: 'drip coffee bags OEM UK OR wholesale roasted coffee importer'
-  },
-  'Germany': {
-    region: 'GLOBAL',
-    tld: 'site:.de',
-    defaultLang: 'EN',
-    citySample: 'Hamburg',
-    localKeywords: 'Kaffee Importeur Großhandel OR drip coffee OEM Germany'
-  },
-  'France': {
-    region: 'GLOBAL',
-    tld: 'site:.fr',
-    defaultLang: 'EN',
-    citySample: 'Paris',
-    localKeywords: 'importateur café grossiste OR drip coffee OEM France'
-  },
-  'Canada': {
-    region: 'GLOBAL',
-    tld: 'site:.ca',
-    defaultLang: 'EN',
-    citySample: 'Toronto',
-    localKeywords: 'wholesale coffee beans importer Canada OR private label drip coffee'
-  },
-  'UAE': {
-    region: 'GLOBAL',
-    tld: 'site:.ae',
-    defaultLang: 'EN',
-    citySample: 'Dubai',
-    localKeywords: 'coffee supplier Dubai hotel OR private label drip coffee UAE'
-  }
-};
-
-// 產生三種尋客連結的輔助函式
-function buildSearchUrls(countryKey, categoryText = '') {
-  const cfg = COUNTRY_SEARCH_CONFIG[countryKey] || COUNTRY_SEARCH_CONFIG['Singapore'];
-  const qGoogle = encodeURIComponent(`${cfg.tld} (${cfg.localKeywords}) ${categoryText} ("email" OR "contact" OR "@")`);
-  const qLinkedIn = encodeURIComponent(`site:linkedin.com/in ("coffee" OR "purchasing" OR "buyer") "${countryKey}"`);
-  const qMaps = encodeURIComponent(`coffee roaster distributor wholesale ${cfg.citySample} ${countryKey}`);
-
-  return {
-    googleDork: `https://www.google.com/search?q=${qGoogle}`,
-    linkedIn: `https://www.google.com/search?q=${qLinkedIn}`,
-    googleMaps: `https://www.google.com/maps/search/${qMaps}`,
-    defaultLang: cfg.defaultLang
-  };
-}
-</script>
 </body>
 </html>
