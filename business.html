@@ -194,16 +194,35 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">目標國家 / 區域</label>
-            <select id="finder-region" class="w-full p-2.5 bg-paper border border-hairline rounded-lg text-sm focus:outline-none focus:border-ink">
-              <option value="Global">全球 (Global)</option>
-              <option value="USA">美國 (USA)</option>
-              <option value="Japan">日本 (Japan)</option>
-              <option value="Taiwan">台灣 (Taiwan)</option>
-              <option value="South Korea">韓國 (South Korea)</option>
-              <option value="EU/UK">歐洲 / 英國 (EU / UK)</option>
-              <option value="Australia">澳洲 (Australia)</option>
-              <option value="Singapore">新加坡 (Singapore)</option>
-              <option value="Middle East">中東 (UAE / Saudi)</option>
+            <select id="targetCountry" class="w-full px-3 py-2 border border-stone-300 rounded bg-white text-stone-900">
+  <optgroup label="東南亞 (Southeast Asia)">
+    <option value="Vietnam">Vietnam (越南)</option>
+    <option value="Thailand">Thailand (泰國)</option>
+    <option value="Singapore">Singapore (新加坡)</option>
+    <option value="Malaysia">Malaysia (馬來西亞)</option>
+    <option value="Indonesia">Indonesia (印尼)</option>
+    <option value="Philippines">Philippines (菲律賓)</option>
+    <option value="Cambodia">Cambodia (柬埔寨)</option>
+    <option value="Laos">Laos (寮國)</option>
+    <option value="Myanmar">Myanmar (緬甸)</option>
+    <option value="Brunei">Brunei (汶萊)</option>
+  </optgroup>
+  <optgroup label="亞太其他 (Asia-Pacific)">
+    <option value="Taiwan">Taiwan (台灣)</option>
+    <option value="Japan">Japan (日本)</option>
+    <option value="South Korea">South Korea (韓國)</option>
+    <option value="Hong Kong">Hong Kong (香港)</option>
+    <option value="Australia">Australia (澳洲)</option>
+  </optgroup>
+  <optgroup label="歐美與全球 (Global)">
+    <option value="USA">USA (美國)</option>
+    <option value="UK">UK (英國)</option>
+    <option value="Germany">Germany (德國)</option>
+    <option value="France">France (法國)</option>
+    <option value="Canada">Canada (加拿大)</option>
+    <option value="UAE">UAE (阿聯酋)</option>
+  </optgroup>
+</select>
             </select>
           </div>
           <div>
