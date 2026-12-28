@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viebucks Trade Ops | 跨境採購與外貿團隊管理</title>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --card: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #6b6b66;
+      --line: #e4e4dd;
+      --accent: #1a1a1a;
+      --ok: #1f6f4a;
+      --warn: #b45309;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+    .brand span { font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { opacity: 0.88; }
+    button.ghost:hover { background: #efefe9; }
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 12px 20px 0;
+      overflow-x: auto;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .tab {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 6px 6px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      border-bottom: none;
+    }
+    .tab.active {
+      color: var(--ink);
+      background: var(--bg);
+      border-top: 2px solid var(--ink);
+      position: relative;
+      top: 1px;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { font-size: 11px; color: var(--muted); font-weight: 600; background: #fafaf7; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: #fafaf7;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.ok { color: var(--ok); border-color: #b7dfc9; background: #f0faf4; }
+    .badge.warn { color: var(--warn); border-color: #f3d2a4; background: #fff9f0; }
+    .badge.danger { color: var(--danger); border-color: #f0baba; background: #fff2f2; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .result-box {
+      background: #fafaf7;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .result-line { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+    .result-line.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; font-weight: 700; font-size: 15px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
+    }
+    .check-item input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff;
+      padding: 10px 16px; border-radius: 6px; font-size: 13px; display: none; z-index: 50;
+    }
+    .role-note { font-size: 11px; color: var(--warn); background: #fff9f0; border: 1px solid #f3d2a4; padding: 4px 8px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>VIEBUCKS TRADE OPS</h1>
+    <span>MVP v1.0</span>
+  </div>
+  <div class="controls">
+    <span id="roleBadge" class="role-note"></span>
+    <select id="roleSelect" onchange="switchRole()">
+      <option value="ADMIN">老闆 / Admin（顯示底價與工廠）</option>
+      <option value="SALES">業務 / Sales（防飛單隱藏底價）</option>
+    </select>
+    <select id="langSelect" onchange="renderAll()">
+      <option value="zh">繁體中文</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="openTab('crm', this)" data-i18n="tab_crm">1. 業務開發 CRM</button>
+  <button class="tab" onclick="openTab('sourcing', this)" data-i18n="tab_sourcing">2. 工廠採購比價</button>
+  <button class="tab" onclick="openTab('quote', this)" data-i18n="tab_quote">3. 報價試算器</button>
+  <button class="tab" onclick="openTab('qc', this)" data-i18n="tab_qc">4. 跟單與驗貨 QC</button>
+  <button class="tab" onclick="openTab('team', this)" data-i18n="tab_team">5. 團隊與 KPI</button>
+</nav>
+
+<main>
+  <!-- 1. CRM -->
+  <section id="panel-crm" class="panel active">
+    <div class="grid grid-4" style="margin-bottom:14px;">
+      <div class="card"><div class="kpi-label" data-i18n="kpi_leads">進行中商機</div><div class="kpi-val" id="kpiLeads">0</div></div>
+      <div class="card"><div class="kpi-label" data-i18n="kpi_pipeline">預估商機總額</div><div class="kpi-val" id="kpiPipeline">$0</div></div>
+      <div class="card"><div class="kpi-label" data-i18n="kpi_orders">跟單中訂單</div><div class="kpi-val" id="kpiOrders">0</div></div>
+      <div class="card"><div class="kpi-label" data-i18n="kpi_margin">警示低毛利</div><div class="kpi-val" style="color:var(--ok);" id="kpiMarginStatus">正常</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2><span data-i18n="crm_title">客戶與商機漏斗</span>
+          <button class="primary" onclick="copyLeadScript()" data-i18n="btn_copy_script">一鍵複製 Zalo 開發訊息</button>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>客戶 / 國家</th>
+                <th>需求品項</th>
+                <th>階段</th>
+                <th>預估金額</th>
+                <th>負責業務</th>
+                <th>動作</th>
+              </tr>
+            </thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2 data-i18n="add_lead">新增商機</h2>
+        <div class="form-row">
+          <div class="field"><label>客戶名稱 / 公司</label><input id="newLeadCompany" placeholder="例：Taipei Roast Lab" /></div>
+          <div class="field"><label>國家</label><input id="newLeadCountry" placeholder="例：Taiwan / China / Japan" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>需求品項</label><input id="newLeadProduct" placeholder="例：12g 濾掛包 OEM 50,000包" /></div>
+          <div class="field"><label>預估金額 (USD)</label><input id="newLeadValue" type="number" value="8500" /></div>
+        </div>
+        <button class="primary" onclick="addLead()">新增至商機庫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sourcing -->
+  <section id="panel-sourcing" class="panel">
+    <div class="card">
+      <h2>
+        <span data-i18n="sourcing_title">越南供應商庫與詢價比價 (RFQ Matrix)</span>
+        <span class="badge">平陽 / 同奈 / 胡志明</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工廠名稱</th>
+              <th>地區 / 品類</th>
+              <th>MOQ</th>
+              <th>交期</th>
+              <th>認證</th>
+              <th class="admin-only">工廠真實底價 (VND)</th>
+              <th class="admin-only">聯絡人 / Zalo</th>
+              <th>評分</th>
+            </tr>
+          </thead>
+          <tbody id="suppliersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Quote Calculator -->
+  <section id="panel-quote" class="panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 data-i18n="quote_title">EXW / FOB / CIF / DDP 報價試算器</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>報價條款 (Incoterm)</label>
+            <select id="qIncoterm" onchange="calcQuote()">
+              <option value="EXW">EXW（工廠交貨）</option>
+              <option value="FOB" selected>FOB（胡志明港船上交貨）</option>
+              <option value="CIF">CIF（含海運與保險）</option>
+              <option value="DDP">DDP（含稅到門）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>報價幣別</label>
+            <select id="qCurrency" onchange="calcQuote()">
+              <option value="USD" selected>USD (1 USD = 25,400 VND)</option>
+              <option value="TWD">TWD (1 TWD = 785 VND)</option>
+              <option value="CNY">CNY (1 CNY = 3,500 VND)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>數量 (Units / Kg)</label><input id="qQty" type="number" value="1000" oninput="calcQuote()" /></div>
+          <div class="field"><label>工廠出廠單價 (VND)</label><input id="qExw" type="number" value="185000" oninput="calcQuote()" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>內陸運費 + 報關費總計 (VND)</label><input id="qLocalFee" type="number" value="6500000" oninput="calcQuote()" /></div>
+          <div class="field"><label>國際運費 / C/O / 稅費總計 (VND)</label><input id="qIntlFee" type="number" value="12000000" oninput="calcQuote()" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>目標毛利率 (%)</label><input id="qMargin" type="number" value="22" oninput="calcQuote()" /></div>
+          <div class="field"><label>品名說明</label><input id="qProduct" value="Robusta S16 熟豆 / 12g 濾掛 OEM" oninput="calcQuote()" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>報價結果與毛利防護</span><span id="marginAlert" class="badge ok">毛利健康</span></h2>
+        <div class="result-box">
+          <div class="result-line"><span>單件成本 (Cost / Unit)</span><strong id="outUnitCost">-</strong></div>
+          <div class="result-line"><span>建議報價單價 (Selling Price)</span><strong id="outUnitPrice">-</strong></div>
+          <div class="result-line"><span>預估淨毛利額 (Gross Profit)</span><strong id="outProfit">-</strong></div>
+          <div class="result-line total"><span>整批總報價 (<span id="outIncotermLabel">FOB</span>)</span><span id="outTotal">-</span></div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="primary" onclick="copyQuoteSummary()">複製 Zalo / Email 報價摘要</button>
+          <button class="ghost" onclick="window.print()">列印 / 存成 PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Order & QC -->
+  <section id="panel-qc" class="panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>代工跟單進度</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>單號</th><th>客戶</th><th>階段</th><th>尾款 (USD)</th><th>狀態</th></tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>現場驗貨檢核表 (QC Checklist)</span><span id="qcScore" class="badge">0/5</span></h2>
+        <div id="qcList"></div>
+        <div class="field" style="margin-top:10px;">
+          <label>異常與改善備註</label>
+          <textarea id="qcNote" rows="2" placeholder="記錄抽檢誤差、標籤問題或拍照編號..."></textarea>
+        </div>
+        <button class="primary" style="margin-top:8px;" onclick="copyQcReport()">複製驗貨結果傳給主管</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Team & KPI -->
+  <section id="panel-team" class="panel">
+    <div class="card">
+      <h2>團隊業績與 KPI 看板</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>成員</th><th>角色</th><th>月目標 (USD)</th><th>已完成 (USD)</th><th>達成率</th><th>轉換率</th></tr>
+          </thead>
+          <tbody id="teamBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const FX = { USD: 25400, TWD: 785, CNY: 3500 };
+
+  const i18n = {
+    zh: {
+      tab_crm: "1. 業務開發 CRM", tab_sourcing: "2. 工廠採購比價", tab_quote: "3. 報價試算器",
+      tab_qc: "4. 跟單與驗貨 QC", tab_team: "5. 團隊與 KPI",
+      kpi_leads: "進行中商機", kpi_pipeline: "預估商機總額", kpi_orders: "跟單中訂單", kpi_margin: "警示低毛利",
+      crm_title: "客戶與商機漏斗", btn_copy_script: "一鍵複製 Zalo 開發訊息", add_lead: "新增商機",
+      sourcing_title: "越南供應商庫與詢價比價 (RFQ Matrix)", quote_title: "EXW / FOB / CIF / DDP 報價試算器"
+    },
+    vi: {
+      tab_crm: "1. CRM Kinh doanh", tab_sourcing: "2. Nguồn hàng & So giá", tab_quote: "3. Tính giá XNK",
+      tab_qc: "4. Theo dõi & QC", tab_team: "5. Đội ngũ & KPI",
+      kpi_leads: "Cơ hội đang xử lý", kpi_pipeline: "Tổng giá trị dự kiến", kpi_orders: "Đơn hàng đang chạy", kpi_margin: "Cảnh báo biên lợi nhuận",
+      crm_title: "Phễu khách hàng & Cơ hội", btn_copy_script: "Sao chép mẫu Zalo", add_lead: "Thêm khách hàng mới",
+      sourcing_title: "Danh sách nhà máy & So sánh báo giá", quote_title: "Công cụ tính giá EXW / FOB / CIF / DDP"
+    },
+    en: {
+      tab_crm: "1. Sales CRM", tab_sourcing: "2. Sourcing & RFQ", tab_quote: "3. Quote Calc",
+      tab_qc: "4. Orders & QC", tab_team: "5. Team & KPI",
+      kpi_leads: "Active Leads", kpi_pipeline: "Pipeline Value", kpi_orders: "Active Orders", kpi_margin: "Margin Alert",
+      crm_title: "Sales Pipeline", btn_copy_script: "Copy Zalo Pitch", add_lead: "Add New Lead",
+      sourcing_title: "Vietnam Suppliers & RFQ Matrix", quote_title: "EXW / FOB / CIF / DDP Calculator"
+    }
+  };
+
+  let state = {
+    role: "ADMIN",
+    leads: [
+      { id: "L01", company: "Hsinchu Coffee Lab", country: "Taiwan", product: "Arabica S16 熟豆 OEM", stage: "報價中", value: 12000, owner: "張育偉" },
+      { id: "L02", company: "GreenPack Trading", country: "China", product: "12g 濾掛包代工 30,000包", stage: "打樣確認", value: 9400, owner: "Miu Kim Phuong" },
+      { id: "L03", company: "Kobe Roasters", country: "Japan", product: "10g 浸泡包 50,000包", stage: "需求確認", value: 18500, owner: "張育偉" }
+    ],
+    suppliers: [
+      { name: "Viebucks Roastery", area: "平陽 / 咖啡烘焙代工", moq: "50 kg", lead: "7 天", certs: "HACCP / C/O", price: "165,000", zalo: "0839681380", rating: "4.9" },
+      { name: "Binh Duong Pack Co.", area: "平陽 / 鋁箔包材印刷", moq: "10,000 袋", lead: "14 天", certs: "ISO 22000", price: "2,100", zalo: "090xxxxxxx", rating: "4.7" },
+      { name: "JBiChem (Viet Huong 2)", area: "平陽 / 工業與生物原料", moq: "500 kg", lead: "21 天", certs: "COA / MSDS", price: "議價專案", zalo: "業務窗口", rating: "4.8" }
+    ],
+    orders: [
+      { id: "PO-2612-01", company: "Hsinchu Coffee Lab", stage: "大貨生產中", balance: 4200, status: "正常" },
+      { id: "PO-2612-02", company: "GreenPack Trading", stage: "驗貨 QC", balance: 2800, status: "待收尾款" }
+    ],
+    qcItems: [
+      { text: "外箱麥頭、條碼與箱規數量正確", done: false },
+      { text: "單包重量抽檢誤差在 ±0.5g 內", done: false },
+      { text: "熱封口密封度測試無漏氣", done: false },
+      { text: "生產日期、批號與保存期限印刷清晰", done: false },
+      { text: "原產地證明 (C/O) 與裝箱單文件齊全", done: false }
+    ],
+    team: [
+      { name: "張育偉", role: "ADMIN", target: 25000, done: 21400, conv: "32%" },
+      { name: "Miu Kim Phuong", role: "SALES", target: 15000, done: 11200, conv: "28%" }
+    ]
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2200);
+  }
+
+  function openTab(id, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.getElementById("panel-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function switchRole() {
+    state.role = document.getElementById("roleSelect").value;
+    renderAll();
+  }
+
+  function renderAll() {
+    const lang = document.getElementById("langSelect").value;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (i18n[lang][k]) el.textContent = i18n[lang][k];
+    });
+
+    const isAdmin = state.role === "ADMIN";
+    document.getElementById("roleBadge").textContent = isAdmin ? "ADMIN 模式：已顯示底價與工廠資訊" : "SALES 模式：已隱藏底價與聯絡資訊（防飛單）";
+    document.querySelectorAll(".admin-only").forEach(el => el.style.display = isAdmin ? "" : "none");
+
+    // KPI
+    const visibleLeads = isAdmin ? state.leads : state.leads.filter(l => l.owner === "Miu Kim Phuong");
+    document.getElementById("kpiLeads").textContent = visibleLeads.length;
+    document.getElementById("kpiPipeline").textContent = "$" + visibleLeads.reduce((a, b) => a + b.value, 0).toLocaleString();
+    document.getElementById("kpiOrders").textContent = state.orders.length;
+
+    // Leads
+    document.getElementById("leadsBody").innerHTML = visibleLeads.map(l => `
+      <tr>
+        <td><strong>${l.company}</strong><br><span style="font-size:11px;color:var(--muted)">${l.country}</span></td>
+        <td>${l.product}</td>
+        <td><span class="badge">${l.stage}</span></td>
+        <td>$${l.value.toLocaleString()}</td>
+        <td>${l.owner}</td>
+        <td><button class="ghost" onclick="copyLeadPitch('${l.company}','${l.product}')">複製話術</button></td>
+      </tr>
+    `).join("");
+
+    // Suppliers
+    document.getElementById("suppliersBody").innerHTML = state.suppliers.map(s => `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.area}</td>
+        <td>${s.moq}</td>
+        <td>${s.lead}</td>
+        <td>${s.certs}</td>
+        ${isAdmin ? `<td>${s.price}</td><td>${s.zalo}</td>` : ""}
+        <td><span class="badge ok">${s.rating}</span></td>
+      </tr>
+    `).join("");
+
+    // Orders
+    document.getElementById("ordersBody").innerHTML = state.orders.map(o => `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${o.company}</td>
+        <td>${o.stage}</td>
+        <td>$${o.balance.toLocaleString()}</td>
+        <td><span class="badge ${o.status === '正常' ? 'ok' : 'warn'}">${o.status}</span></td>
+      </tr>
+    `).join("");
+
+    // QC
+    const doneCount = state.qcItems.filter(i => i.done).length;
+    document.getElementById("qcScore").textContent = `${doneCount}/${state.qcItems.length}`;
+    document.getElementById("qcList").innerHTML = state.qcItems.map((item, idx) => `
+      <label class="check-item">
+        <input type="checkbox" ${item.done ? "checked" : ""} onchange="state.qcItems[${idx}].done=this.checked;renderAll();" />
+        <span>${item.text}</span>
+      </label>
+    `).join("");
+
+    // Team
+    document.getElementById("teamBody").innerHTML = state.team.map(t => {
+      const pct = Math.round((t.done / t.target) * 100);
+      return `<tr>
+        <td><strong>${t.name}</strong></td>
+        <td><span class="badge">${t.role}</span></td>
+        <td>$${t.target.toLocaleString()}</td>
+        <td>$${t.done.toLocaleString()}</td>
+        <td><span class="badge ${pct >= 80 ? 'ok' : 'warn'}">${pct}%</span></td>
+        <td>${t.conv}</td>
+      </tr>`;
+    }).join("");
+
+    calcQuote();
+  }
+
+  function addLead() {
+    const company = document.getElementById("newLeadCompany").value.trim();
+    const country = document.getElementById("newLeadCountry").value.trim() || "Overseas";
+    const product = document.getElementById("newLeadProduct").value.trim() || "OEM Inquiry";
+    const value = Number(document.getElementById("newLeadValue").value) || 0;
+    if (!company) return showToast("請輸入客戶名稱");
+    state.leads.unshift({ id: "L" + Date.now(), company, country, product, stage: "潛在開發", value, owner: "張育偉" });
+    document.getElementById("newLeadCompany").value = "";
+    renderAll();
+    showToast("已新增商機：" + company);
+  }
+
+  function calcQuote() {
+    const term = document.getElementById("qIncoterm").value;
+    const cur = document.getElementById("qCurrency").value;
+    const rate = FX[cur];
+    const qty = Math.max(1, Number(document.getElementById("qQty").value) || 1);
+    const exw = Number(document.getElementById("qExw").value) || 0;
+    const localFee = term === "EXW" ? 0 : (Number(document.getElementById("qLocalFee").value) || 0);
+    const intlFee = (term === "CIF" || term === "DDP") ? (Number(document.getElementById("qIntlFee").value) || 0) : 0;
+    const margin = Math.min(80, Math.max(0, Number(document.getElementById("qMargin").value) || 0)) / 100;
+
+    const unitCostVnd = exw + (localFee + intlFee) / qty;
+    const unitPriceVnd = unitCostVnd / (1 - margin);
+    const unitCost = unitCostVnd / rate;
+    const unitPrice = unitPriceVnd / rate;
+    const total = unitPrice * qty;
+    const profit = (unitPrice - unitCost) * qty;
+
+    document.getElementById("outIncotermLabel").textContent = term;
+    document.getElementById("outUnitCost").textContent = `${cur} ${unitCost.toFixed(2)}`;
+    document.getElementById("outUnitPrice").textContent = `${cur} ${unitPrice.toFixed(2)}`;
+    document.getElementById("outProfit").textContent = `${cur} ${profit.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    document.getElementById("outTotal").textContent = `${cur} ${total.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+
+    const alertEl = document.getElementById("marginAlert");
+    if (margin < 0.15) {
+      alertEl.className = "badge danger"; alertEl.textContent = "低毛利警示 (<15%)";
+    } else if (margin < 0.2) {
+      alertEl.className = "badge warn"; alertEl.textContent = "毛利偏低";
+    } else {
+      alertEl.className = "badge ok"; alertEl.textContent = "毛利健康";
+    }
+  }
+
+  function copyText(txt, okMsg) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => showToast("請手動複製"));
+  }
+
+  function copyLeadScript() {
+    copyText("您好！我們是越南 Viebucks Coffee Roasters / 跨境採購團隊，專營咖啡熟豆/濾掛/浸泡包 OEM 與平陽周邊工廠代工尋源。若您近期有打樣或詢價需求，歡迎告訴我目標數量與交期，我們 24 小時內提供 FOB/CIF 報價。", "已複製 Zalo 開發訊息");
+  }
+
+  function copyLeadPitch(company, product) {
+    copyText(`Hi ${company} 團隊，針對您詢問的【${product}】，我們已完成初步工廠評估與成本試算，請問方便提供目標交期與包裝規格以便為您產出正式 PI 報價單嗎？`, "已複製客戶專屬話術");
+  }
+
+  function copyQuoteSummary() {
+    const product = document.getElementById("qProduct").value;
+    const term = document.getElementById("qIncoterm").value;
+    const qty = document.getElementById("qQty").value;
+    const unit = document.getElementById("outUnitPrice").textContent;
+    const total = document.getElementById("outTotal").textContent;
+    copyText(`【Viebucks 報價摘要】\n品項：${product}\n條款：${term}\n數量：${qty}\n單價：${unit}\n總金額：${total}\n(報價有效期 7 天，如需正式 PI 請回覆確認)`, "已複製報價摘要");
+  }
+
+  function copyQcReport() {
+    const done = state.qcItems.filter(i => i.done).length;
+    const note = document.getElementById("qcNote").value.trim() || "無異常";
+    copyText(`【QC 驗貨回報】完成檢核：${done}/${state.qcItems.length}\n備註：${note}`, "已複製驗貨報告");
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
