@@ -196,7 +196,58 @@
       <div class="card"><div class="kpi-label" data-i18n="kpi_orders">跟單中訂單</div><div class="kpi-val" id="kpiOrders">0</div></div>
       <div class="card"><div class="kpi-label" data-i18n="kpi_margin">警示低毛利</div><div class="kpi-val" style="color:var(--ok);" id="kpiMarginStatus">正常</div></div>
     </div>
+<div class="card" style="margin-top:14px;">
+  <h2>
+    <span>越南咖啡客源雷達（一鍵搜尋 &amp; Zalo 開發話術）</span>
+    <span class="badge ok">越南本地專用</span>
+  </h2>
 
+  <div class="form-row">
+    <div class="field">
+      <label>目標品類</label>
+      <select id="vnPresetCat" onchange="updateVnRadar()">
+        <option value="beans">咖啡熟豆批發 / OEM (500g / 1kg)</option>
+        <option value="drip">12g 掛耳式咖啡包 (Drip Bag)</option>
+        <option value="immersion">10g 浸泡式咖啡包 (Immersion Bag)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>鎖定區域</label>
+      <select id="vnPresetArea" onchange="updateVnRadar()">
+        <option value="Thủ Dầu Một Bình Dương">土龍木 / 平陽 (Thủ Dầu Một / Bình Dương)</option>
+        <option value="KCN VSIP Việt Hương Bình Dương">VSIP / 越香工業區 (B2B 企業茶水間)</option>
+        <option value="TP.HCM Quận 1 Quận 7">胡志明市核心區 (Quận 1 / Quận 7)</option>
+        <option value="Đồng Nai Biên Hòa">同奈 / 邊和 (Đồng Nai / Biên Hòa)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field" style="margin-bottom:10px;">
+    <label>自動組裝的越文搜尋關鍵字</label>
+    <input id="vnQueryPreview" readonly />
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+    <button class="primary" onclick="openVnGoogleMaps()">開 Google Maps 找店家</button>
+    <button class="ghost" onclick="openVnGoogleSearch()">開 Google 搜尋網頁 / 臉書</button>
+    <button class="ghost" onclick="copyVnQuery()">複製搜尋字串</button>
+  </div>
+
+  <div class="result-box" style="margin-top:0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:12px;">Zalo / Messenger 開發訊息預覽</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="ghost" style="padding:4px 8px;font-size:11px;" onclick="setPitchLang('vi')">Tiếng Việt</button>
+        <button class="ghost" style="padding:4px 8px;font-size:11px;" onclick="setPitchLang('zh')">繁體中文</button>
+      </div>
+    </div>
+    <textarea id="vnPitchBox" rows="4" style="width:100%;font-size:12px;"></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="primary" onclick="copyVnPitch()">一鍵複製開發話術</button>
+      <button class="ghost" onclick="copyFollowUpPitch()">複製第 3 天跟進話術</button>
+    </div>
+  </div>
+</div>
     <div class="grid grid-2">
       <div class="card" style="grid-column: 1 / -1;">
         <h2><span data-i18n="crm_title">客戶與商機漏斗</span>
