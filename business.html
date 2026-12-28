@@ -1096,6 +1096,173 @@
       return { ok: false, error: String(err) };
     }
   }
+  const COUNTRY_SEARCH_CONFIG = {
+  // === 東南亞 10 國 (Southeast Asia) ===
+  'Vietnam': {
+    region: 'SEA',
+    tld: 'site:.vn',
+    defaultLang: 'VI',
+    citySample: 'Ho Chi Minh City',
+    localKeywords: 'cà phê rang xay giá sỉ OR gia công cà phê phin giấy OR cà phê túi nhúng OEM'
+  },
+  'Thailand': {
+    region: 'SEA',
+    tld: 'site:.th',
+    defaultLang: 'EN',
+    citySample: 'Bangkok',
+    localKeywords: 'กาแฟดริป OEM OR รับผลิตกาแฟ OR ขายส่งเมล็ดกาแฟคั่ว OR coffee roaster wholesale'
+  },
+  'Singapore': {
+    region: 'SEA',
+    tld: 'site:.sg',
+    defaultLang: 'EN',
+    citySample: 'Singapore',
+    localKeywords: 'drip coffee bag OEM OR wholesale roasted coffee beans OR corporate gift coffee'
+  },
+  'Malaysia': {
+    region: 'SEA',
+    tld: 'site:.my',
+    defaultLang: 'EN',
+    citySample: 'Kuala Lumpur',
+    localKeywords: 'pembekal kopi OR OEM coffee drip bag Malaysia OR wholesale coffee roaster'
+  },
+  'Indonesia': {
+    region: 'SEA',
+    tld: 'site:.id',
+    defaultLang: 'EN',
+    citySample: 'Jakarta',
+    localKeywords: 'maklon kopi drip bag OR supplier kopi roasted OR corporate gift coffee Indonesia'
+  },
+  'Philippines': {
+    region: 'SEA',
+    tld: 'site:.ph',
+    defaultLang: 'EN',
+    citySample: 'Manila',
+    localKeywords: 'drip coffee supplier Philippines OR wholesale coffee beans OEM OR coffee roaster'
+  },
+  'Cambodia': {
+    region: 'SEA',
+    tld: 'site:.kh',
+    defaultLang: 'EN',
+    citySample: 'Phnom Penh',
+    localKeywords: 'coffee supplier Cambodia OR wholesale roasted coffee beans OR cafe chain'
+  },
+  'Laos': {
+    region: 'SEA',
+    tld: 'site:.la',
+    defaultLang: 'EN',
+    citySample: 'Vientiane',
+    localKeywords: 'coffee distributor Laos OR roasted coffee wholesale OR hotel coffee supplier'
+  },
+  'Myanmar': {
+    region: 'SEA',
+    tld: 'site:.mm',
+    defaultLang: 'EN',
+    citySample: 'Yangon',
+    localKeywords: 'coffee supplier Myanmar OR wholesale coffee beans OR drip coffee distributor'
+  },
+  'Brunei': {
+    region: 'SEA',
+    tld: 'site:.bn',
+    defaultLang: 'EN',
+    citySample: 'Bandar Seri Begawan',
+    localKeywords: 'coffee supplier Brunei OR specialty coffee roaster OR wholesale coffee'
+  },
+
+  // === 亞太與全球主要市場 ===
+  'Taiwan': {
+    region: 'APAC',
+    tld: 'site:.tw',
+    defaultLang: 'ZH-TW',
+    citySample: 'Taipei',
+    localKeywords: '濾掛式咖啡代工 OR 浸泡式咖啡包批發 OR 咖啡豆批發 OEM'
+  },
+  'Japan': {
+    region: 'APAC',
+    tld: 'site:.jp',
+    defaultLang: 'JA',
+    citySample: 'Tokyo',
+    localKeywords: 'ドリップバッグ OEM OR コーヒー豆 卸売り OR 浸漬式コーヒー'
+  },
+  'South Korea': {
+    region: 'APAC',
+    tld: 'site:.kr',
+    defaultLang: 'EN',
+    citySample: 'Seoul',
+    localKeywords: '드립백 OEM OR 원두 도매 OR coffee importer Korea'
+  },
+  'Hong Kong': {
+    region: 'APAC',
+    tld: 'site:.hk',
+    defaultLang: 'ZH-TW',
+    citySample: 'Hong Kong',
+    localKeywords: '掛耳咖啡代工 OR 企業禮品咖啡 OR wholesale coffee beans Hong Kong'
+  },
+  'Australia': {
+    region: 'APAC',
+    tld: 'site:.au',
+    defaultLang: 'EN',
+    citySample: 'Melbourne',
+    localKeywords: 'private label drip coffee bags OR wholesale coffee roaster Australia'
+  },
+  'USA': {
+    region: 'GLOBAL',
+    tld: 'site:.com',
+    defaultLang: 'EN',
+    citySample: 'Los Angeles',
+    localKeywords: 'private label drip coffee bags OR vietnamese coffee importer wholesale'
+  },
+  'UK': {
+    region: 'GLOBAL',
+    tld: 'site:.uk',
+    defaultLang: 'EN',
+    citySample: 'London',
+    localKeywords: 'drip coffee bags OEM UK OR wholesale roasted coffee importer'
+  },
+  'Germany': {
+    region: 'GLOBAL',
+    tld: 'site:.de',
+    defaultLang: 'EN',
+    citySample: 'Hamburg',
+    localKeywords: 'Kaffee Importeur Großhandel OR drip coffee OEM Germany'
+  },
+  'France': {
+    region: 'GLOBAL',
+    tld: 'site:.fr',
+    defaultLang: 'EN',
+    citySample: 'Paris',
+    localKeywords: 'importateur café grossiste OR drip coffee OEM France'
+  },
+  'Canada': {
+    region: 'GLOBAL',
+    tld: 'site:.ca',
+    defaultLang: 'EN',
+    citySample: 'Toronto',
+    localKeywords: 'wholesale coffee beans importer Canada OR private label drip coffee'
+  },
+  'UAE': {
+    region: 'GLOBAL',
+    tld: 'site:.ae',
+    defaultLang: 'EN',
+    citySample: 'Dubai',
+    localKeywords: 'coffee supplier Dubai hotel OR private label drip coffee UAE'
+  }
+};
+
+// 產生三種尋客連結的輔助函式
+function buildSearchUrls(countryKey, categoryText = '') {
+  const cfg = COUNTRY_SEARCH_CONFIG[countryKey] || COUNTRY_SEARCH_CONFIG['Singapore'];
+  const qGoogle = encodeURIComponent(`${cfg.tld} (${cfg.localKeywords}) ${categoryText} ("email" OR "contact" OR "@")`);
+  const qLinkedIn = encodeURIComponent(`site:linkedin.com/in ("coffee" OR "purchasing" OR "buyer") "${countryKey}"`);
+  const qMaps = encodeURIComponent(`coffee roaster distributor wholesale ${cfg.citySample} ${countryKey}`);
+
+  return {
+    googleDork: `https://www.google.com/search?q=${qGoogle}`,
+    linkedIn: `https://www.google.com/search?q=${qLinkedIn}`,
+    googleMaps: `https://www.google.com/maps/search/${qMaps}`,
+    defaultLang: cfg.defaultLang
+  };
+}
 </script>
 </body>
 </html>
