@@ -515,6 +515,9 @@
         }
 
         async function fetchAllFromGAS(silent = false) {
+            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                document.activeElement.blur();
+            }
             if (isSyncing) return;
             isSyncing = true;
             const refreshBtn = document.getElementById('refresh-gas-btn');
@@ -991,6 +994,8 @@
             if (idx < 0) return;
             const prev = { ...products[idx] };
             const nextVal = Math.max(0, Math.floor(Number(val) || 0));
+            if (prev[field] === nextVal) return;
+
             const updated = { ...prev, [field]: nextVal, updatedAt: new Date().toISOString() };
             if (inputEl) inputEl.disabled = true;
             const res = await postToGAS({ action: 'upsertProduct', product: updated });
@@ -1003,8 +1008,12 @@
             products[idx] = normalizeProduct(res.data.product || updated);
             saveLocal();
             setSyncBadge(`已同步 ${fmtTimeShort()}`, 'ok');
-            showToast(`已同步「${updated.zh}」${field === 'price' ? '單價' : '庫存'}`);
-            render();
+            showToast(`已同步「${updated.zh}」${field === 'price' ? '單價' : '庫存'}為 ${nextVal}`);
+            if (inputEl && field === 'stock') {
+                inputEl.classList.toggle('border-clay', nextVal <= 10);
+                inputEl.classList.toggle('text-clay', nextVal <= 10);
+                inputEl.classList.toggle('border-sand', nextVal > 10);
+            }
         }
 
         async function toggleProductActive(id) {
