@@ -3,51 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phoenix & Viebucks — 後台管理系統</title>
+  <title>Phoenix &amp; Viebucks — 帳房與庫存手札</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#f4f2ed; --surface:#fff; --ink:#1f1e1c; --muted:#6b675f; --line:#dfd9ce; --accent:#2c4c3b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background:var(--bg); color:var(--ink); }
-    header { background:var(--surface); border-bottom:1px solid var(--line); padding:12px 18px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; }
-    .container { max-width:1200px; margin:18px auto; padding:0 16px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
-    .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px; }
-    button, input, select { font:inherit; border-radius:8px; border:1px solid var(--line); padding:7px 11px; background:#fff; color:var(--ink); }
-    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; }
-    button.danger { background:#9e2a2b; color:#fff; border-color:#9e2a2b; cursor:pointer; }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:60; padding:16px; }
-    .modal-backdrop.open { display:flex; }
-    .modal { background:#fff; border-radius:12px; padding:18px; max-width:420px; width:100%; border:1px solid var(--line); }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    :root {
+      --paper: #f6f3ec;
+      --washi: #fbf9f5;
+      --ink: #1e1d1b;
+      --muted: #6e695f;
+      --hairline: #dfd8ca;
+      --moss: #375242;
+      --moss-soft: #e9efe9;
+      --stamp: #9d4635;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper); color: var(--ink); line-height: 1.6;
+    }
+    .serif { font-family: "Noto Serif TC", Georgia, serif; }
+    header {
+      background: var(--washi); border-bottom: 1px solid var(--hairline);
+      padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 18px; font-weight: 600; letter-spacing: 0.14em; }
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 20px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    button, input, select {
+      font: inherit; border-radius: 2px; border: 1px solid var(--hairline);
+      background: var(--washi); color: var(--ink); padding: 7px 12px;
+    }
+    button { cursor: pointer; }
+    button.tab.active { background: var(--ink); color: var(--washi); border-color: var(--ink); }
+    button.primary { background: var(--moss); color: #f8f6f1; border-color: var(--moss); }
+    button.danger { background: var(--stamp); color: #fff; border-color: var(--stamp); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--washi); border: 1px solid var(--hairline); padding: 16px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .kicker { font-size: 11px; color: var(--stamp); letter-spacing: 0.18em; }
+    .muted { font-size: 12.5px; color: var(--muted); }
+    .notice {
+      border-left: 3px solid var(--moss); background: var(--moss-soft);
+      color: var(--moss); padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(30,29,27,0.48);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--washi); border: 1px solid var(--hairline);
+      padding: 22px; max-width: 400px; width: 100%;
+    }
   </style>
 </head>
 <body>
   <header>
-    <strong>Admin Console — Phoenix &amp; Viebucks</strong>
+    <div>
+      <span class="brand serif">帳房手札 · Admin</span>
+      <span class="muted" style="margin-left:10px;">Phoenix &amp; Viebucks</span>
+    </div>
     <div class="row" style="margin:0;">
-      <input id="gasUrlInput" placeholder="GAS Web App URL" style="width:260px;" />
-      <input id="adminKeyInput" type="password" placeholder="ADMIN_KEY" style="width:150px;" />
-      <button class="primary" onclick="saveConfigAndLoad()">連線並載入</button>
+      <input id="gasUrlInput" placeholder="GAS Web App URL" style="width:270px;" />
+      <input id="adminKeyInput" type="password" placeholder="ADMIN_KEY" style="width:145px;" />
+      <button class="primary" onclick="saveConfigAndLoad()">連線同步</button>
     </div>
   </header>
 
   <main class="container">
-    <div id="msgBox" class="card" style="margin-bottom:12px; display:none;"></div>
-    <div class="row">
-      <button class="primary" onclick="switchSection('orders')">訂單與單據</button>
-      <button onclick="switchSection('products')">商品與庫存</button>
-      <button onclick="switchSection('accounts')">叫貨帳號</button>
+    <div id="msgBox" class="notice" style="display:none;"></div>
+    <div class="row" style="border-bottom:1px solid var(--hairline); padding-bottom:12px;">
+      <button id="tab-orders" class="tab active" onclick="switchSection('orders')">01 單據簿</button>
+      <button id="tab-products" class="tab" onclick="switchSection('products')">02 選物庫存</button>
+      <button id="tab-accounts" class="tab" onclick="switchSection('accounts')">03 夥伴帳密</button>
     </div>
 
     <section id="sec-orders"><div id="ordersGrid" class="grid"></div></section>
     <section id="sec-products" style="display:none;"><div id="productsGrid" class="grid"></div></section>
     <section id="sec-accounts" style="display:none;">
-      <div class="card" style="margin-bottom:12px;">
-        <div class="row" style="margin:0;">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="kicker">NEW PARTNER</div>
+        <div class="row" style="margin:6px 0 0;">
           <input id="newAccUser" placeholder="帳號" />
           <input id="newAccPass" type="password" placeholder="密碼" />
-          <input id="newAccLabel" placeholder="名稱/備註" />
-          <button class="primary" onclick="addAccount()">新增帳號</button>
+          <input id="newAccLabel" placeholder="商號 / 備註" />
+          <button class="primary" onclick="addAccount()">登錄帳號</button>
         </div>
       </div>
       <div id="accountsGrid" class="grid"></div>
@@ -56,10 +102,11 @@
 
   <div id="confirmModal" class="modal-backdrop">
     <div class="modal">
-      <p id="confirmText" style="margin-top:0;"></p>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <div class="kicker">CONFIRMATION</div>
+      <p id="confirmText" class="serif" style="font-size:16px;margin:8px 0 18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
         <button id="confirmCancelBtn">取消</button>
-        <button class="danger" id="confirmOkBtn">確定</button>
+        <button class="danger" id="confirmOkBtn">確認移除</button>
       </div>
     </div>
   </div>
@@ -68,9 +115,7 @@
     let state = {
       gasUrl: localStorage.getItem('vb_gas_url') || '',
       adminKey: sessionStorage.getItem('vb_admin_key') || '',
-      records: [],
-      products: [],
-      accounts: []
+      records: [], products: [], accounts: []
     };
 
     document.getElementById('gasUrlInput').value = state.gasUrl;
@@ -91,8 +136,7 @@
         const cancelBtn = document.getElementById('confirmCancelBtn');
         const cleanup = (val) => {
           backdrop.classList.remove('open');
-          okBtn.onclick = null;
-          cancelBtn.onclick = null;
+          okBtn.onclick = null; cancelBtn.onclick = null;
           resolve(val);
         };
         okBtn.onclick = () => cleanup(true);
@@ -103,6 +147,7 @@
     function switchSection(sec) {
       ['orders', 'products', 'accounts'].forEach(s => {
         document.getElementById('sec-' + s).style.display = s === sec ? 'block' : 'none';
+        document.getElementById('tab-' + s).classList.toggle('active', s === sec);
       });
     }
 
@@ -111,20 +156,18 @@
       state.adminKey = document.getElementById('adminKeyInput').value.trim();
       localStorage.setItem('vb_gas_url', state.gasUrl);
       sessionStorage.setItem('vb_admin_key', state.adminKey);
-      if (!state.gasUrl) return showMsg('請先輸入 GAS 部署網址');
+      if (!state.gasUrl) return showMsg('請先填入 GAS 部署網址');
       try {
         const url = `${state.gasUrl}?scope=admin&action=pingAdmin&adminKey=${encodeURIComponent(state.adminKey)}`;
         const res = await fetch(url);
         const data = await res.json();
-        if (!data.ok) return showMsg('後台驗證失敗，請檢查 ADMIN_KEY');
+        if (!data.ok) return showMsg('驗證未通過，請確認 ADMIN_KEY');
         state.records = data.records || [];
         state.products = data.products || [];
         state.accounts = data.accounts || [];
         renderAll();
-        showMsg('已同步後台資料');
-      } catch (e) {
-        showMsg('連線失敗：' + e.message);
-      }
+        showMsg('帳房資料已同步');
+      } catch (e) { showMsg('連線失敗：' + e.message); }
     }
 
     async function adminPost(payload) {
@@ -140,19 +183,15 @@
 
     async function updateRecordStatus(id, status) {
       const data = await adminPost({ action: 'updateRecord', id, status });
-      if (data.ok) {
-        showMsg(`單據 ${id} 已更新為 ${status}`);
-        saveConfigAndLoad();
-      }
+      if (data.ok) { showMsg(`單據 ${id} 狀態已改為 ${status}`); saveConfigAndLoad(); }
     }
 
     async function updateProductQty(id, qty) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      p.qty = Number(qty) || 0;
-      p.stock = p.qty;
+      p.qty = Number(qty) || 0; p.stock = p.qty;
       const data = await adminPost({ action: 'upsertProduct', product: p });
-      if (data.ok) showMsg(`已更新 ${id} 庫存為 ${p.qty}`);
+      if (data.ok) showMsg(`品項 ${id} 庫存已更新為 ${p.qty}`);
     }
 
     function addAccount() {
@@ -165,7 +204,7 @@
     }
 
     async function deleteAccount(username) {
-      const ok = await showConfirmModal(`確定要刪除帳號「${username}」嗎？`);
+      const ok = await showConfirmModal(`確定要移除夥伴帳號「${username}」嗎？`);
       if (!ok) return;
       state.accounts = state.accounts.filter(a => a.username !== username);
       await persistAccounts();
@@ -173,46 +212,44 @@
 
     async function persistAccounts() {
       const data = await adminPost({ action: 'saveRestockAccounts', accounts: state.accounts });
-      if (data.ok) {
-        showMsg('叫貨帳號已儲存');
-        saveConfigAndLoad();
-      }
+      if (data.ok) { showMsg('夥伴帳號已儲存'); saveConfigAndLoad(); }
     }
 
     function renderAll() {
       document.getElementById('ordersGrid').innerHTML = state.records.map(r => `
-        <div class="card">
-          <div><strong>${r.id}</strong> · ${r.type}</div>
-          <div style="color:#6b675f;font-size:13px;">${r.customer || ''} (${r.phone || ''})</div>
-          <div style="margin:6px 0;">${r.summary || ''}</div>
-          <div>金額：${(Number(r.amount) || 0).toLocaleString('vi-VN')} VND</div>
-          <div class="row" style="margin-top:8px;margin-bottom:0;">
+        <article class="card">
+          <div class="kicker">${r.type} · ${r.id}</div>
+          <div class="serif" style="font-size:16px;font-weight:600;">${r.customer || '未署名'}</div>
+          <div class="muted">${r.phone || ''}</div>
+          <div style="font-size:13.5px;">${r.summary || ''}</div>
+          <div style="font-weight:600;color:var(--moss);">${(Number(r.amount) || 0).toLocaleString('vi-VN')} VND</div>
+          <div class="row" style="margin:6px 0 0;">
             <select onchange="updateRecordStatus('${r.id}', this.value)">
               ${['pending','confirmed','completed','cancelled'].map(st => `<option value="${st}" ${r.status===st?'selected':''}>${st}</option>`).join('')}
             </select>
           </div>
-        </div>
+        </article>
       `).join('');
 
       document.getElementById('productsGrid').innerHTML = state.products.map(p => `
-        <div class="card">
-          <div><strong>${p.zh || p.id}</strong> (${p.cat})</div>
-          <div style="color:#6b675f;font-size:13px;">售價 ${(Number(p.price)||0).toLocaleString('vi-VN')} / 叫貨 ${(Number(p.restockPrice)||0).toLocaleString('vi-VN')}</div>
-          <div class="row" style="margin-top:8px;margin-bottom:0;">
-            <label>庫存：</label>
-            <input type="number" value="${p.qty ?? 0}" style="width:90px;" onchange="updateProductQty('${p.id}', this.value)" />
+        <article class="card">
+          <div class="kicker">${p.cat} · ${p.id}</div>
+          <div class="serif" style="font-size:16px;font-weight:600;">${p.zh || p.id}</div>
+          <div class="muted">零售 ${(Number(p.price)||0).toLocaleString('vi-VN')} · 叫貨 ${(Number(p.restockPrice)||0).toLocaleString('vi-VN')}</div>
+          <div class="row" style="margin:6px 0 0;">
+            <span class="muted">庫存</span>
+            <input type="number" value="${p.qty ?? 0}" style="width:92px;" onchange="updateProductQty('${p.id}', this.value)" />
           </div>
-        </div>
+        </article>
       `).join('');
 
       document.getElementById('accountsGrid').innerHTML = state.accounts.map(a => `
-        <div class="card">
-          <div><strong>${a.username}</strong> (${a.label || ''})</div>
-          <div style="color:#6b675f;font-size:13px;">狀態：${a.active ? '啟用' : '停用'}</div>
-          <div style="margin-top:8px;">
-            <button class="danger" onclick="deleteAccount('${a.username}')">刪除</button>
-          </div>
-        </div>
+        <article class="card">
+          <div class="kicker">${a.active ? 'ACTIVE' : 'DISABLED'}</div>
+          <div class="serif" style="font-size:16px;font-weight:600;">${a.username}</div>
+          <div class="muted">${a.label || ''}</div>
+          <div style="margin-top:8px;"><button class="danger" onclick="deleteAccount('${a.username}')">移除</button></div>
+        </article>
       `).join('');
     }
 
