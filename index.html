@@ -551,6 +551,20 @@
         <span class="font-display italic tracking-wider">Viebucks &amp; Phoenix</span> · <span id="footer-tagline">手作便當與精品咖啡烘焙</span> · Zalo 0839681380
     </footer>
 
+    <!-- Brew Guide Detail Modal -->
+    <div id="brew-modal" class="hidden fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeBrewModal()">
+        <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-[#fffdf9]/95 backdrop-blur border-b border-sand px-5 py-3.5 flex items-center justify-between gap-3 z-10">
+                <div class="min-w-0">
+                    <div id="brew-modal-sub" class="text-[10px] font-display italic tracking-[0.18em] text-clay uppercase">Brewing Guide</div>
+                    <h3 id="brew-modal-title" class="font-serif font-bold text-base sm:text-lg text-ink truncate"></h3>
+                </div>
+                <button type="button" onclick="closeBrewModal()" aria-label="Close" class="w-8 h-8 rounded-full border border-sand bg-oat/70 text-ink hover:bg-matcha hover:text-washi hover:border-matcha transition flex items-center justify-center text-sm shrink-0">✕</button>
+            </div>
+            <div id="brew-modal-body" class="p-5 space-y-5"></div>
+        </div>
+    </div>
+
     <div id="cart-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeCartModal()">
         <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-lg p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-sand pb-2">
@@ -682,7 +696,8 @@
                 },
                 retryTitle: '待補傳單據：', retrySend: '一鍵重送', retryView: '看摘要', retryClear: '忽略',
                 knowledgeTitle: '咖啡知識手冊', knowledgeSub: '快速理解越南 Robusta S16、Lâm Đồng Arabica S16、烘焙度與萃取邏輯。', toBrew: '前往沖煮器具教學 →',
-                brewTitle: '咖啡沖煮方式與器具教學', brewSub: '收錄目前所有沖煮器具參數、互動計時器與粉水比換算。', toCoffee: '前往咖啡選購',
+                brewTitle: '咖啡沖煮方式與器具教學', brewSub: '點擊卡片可開啟圖文並列的詳細步驟教學，並附互動計時器與粉水比換算。', toCoffee: '前往咖啡選購',
+                brewDetailBtn: '查看圖文教學 →', brewModalSub: '詳細圖文沖煮教學', brewStepsHeading: '分步操作圖解', brewTipHeading: '萃取小提醒',
                 secBento: '便當訂購（需提前 3 小時）', secBean: '精品熟豆（1kg）', secSteep: '浸泡式咖啡包（10g）', secDrip: '濾掛式咖啡包（12g）',
                 rsLoginTitle: '叫貨專區登入', rsLoginDesc: '統一 500g 計價；浸泡式 10g、濾掛式 12g。', rsLoginBtn: '驗證並進入',
                 rsUser: '帳號', rsPass: '密碼', rsPanelTitle: '叫貨專區（已登入：', rsClear: '清空已選', rsLogout: '登出',
@@ -730,7 +745,8 @@
                 },
                 retryTitle: 'Pending upload: ', retrySend: 'Resend', retryView: 'Summary', retryClear: 'Dismiss',
                 knowledgeTitle: 'Coffee Knowledge Guide', knowledgeSub: 'Understand Robusta S16, Lâm Đồng Arabica S16, roast levels, and extraction basics.', toBrew: 'Go to Brew Guide →',
-                brewTitle: 'Brewing Methods & Equipment', brewSub: 'Standard recipes, interactive countdown timers, and ratio calculator.', toCoffee: 'Shop Coffee',
+                brewTitle: 'Brewing Methods & Equipment', brewSub: 'Click any card to open a step-by-step illustrated guide with timer and ratio calculator.', toCoffee: 'Shop Coffee',
+                brewDetailBtn: 'View Illustrated Guide →', brewModalSub: 'Illustrated Step-by-Step Guide', brewStepsHeading: 'Visual Steps', brewTipHeading: 'Brewing Tip',
                 secBento: 'Bento Meals (3h Advance Notice)', secBean: 'Whole Beans (1kg)', secSteep: 'Steeping Coffee Bags (10g)', secDrip: 'Drip Coffee Bags (12g)',
                 rsLoginTitle: 'Restock Portal Login', rsLoginDesc: 'Standard 500g pricing; Steep 10g, Drip 12g.', rsLoginBtn: 'Sign In',
                 rsUser: 'Username', rsPass: 'Password', rsPanelTitle: 'Restock Portal (User: ', rsClear: 'Clear', rsLogout: 'Logout',
@@ -778,7 +794,8 @@
                 },
                 retryTitle: 'Chờ gửi lại: ', retrySend: 'Gửi lại', retryView: 'Tóm tắt', retryClear: 'Bỏ qua',
                 knowledgeTitle: 'Cẩm nang kiến thức cà phê', knowledgeSub: 'Hiểu nhanh Robusta S16, Arabica Lâm Đồng S16, mức độ rang và chiết xuất.', toBrew: 'Xem hướng dẫn pha chế →',
-                brewTitle: 'Hướng dẫn pha chế & dụng cụ', brewSub: 'Thông số chuẩn, đồng hồ đếm ngược và tính tỷ lệ nước.', toCoffee: 'Chọn mua cà phê',
+                brewTitle: 'Hướng dẫn pha chế & dụng cụ', brewSub: 'Nhấn vào thẻ để xem hướng dẫn minh họa từng bước, đồng hồ đếm ngược và tính tỷ lệ nước.', toCoffee: 'Chọn mua cà phê',
+                brewDetailBtn: 'Xem hướng dẫn chi tiết →', brewModalSub: 'Hướng dẫn pha chế minh họa', brewStepsHeading: 'Các bước thực hiện', brewTipHeading: 'Mẹo chiết xuất',
                 secBento: 'Cơm hộp (Đặt trước 3 giờ)', secBean: 'Cà phê hạt rang (1kg)', secSteep: 'Túi ngâm cà phê (10g)', secDrip: 'Cà phê phin giấy (12g)',
                 rsLoginTitle: 'Đăng nhập khu nhập hàng', rsLoginDesc: 'Quy cách 500g; Túi ngâm 10g, Phin giấy 12g.', rsLoginBtn: 'Xác thực & Vào',
                 rsUser: 'Tài khoản', rsPass: 'Mật khẩu', rsPanelTitle: 'Khu nhập hàng (User: ', rsClear: 'Xóa đã chọn', rsLogout: 'Đăng xuất',
@@ -906,7 +923,10 @@
                 img: 'https://escape.cafe/cdn/shop/articles/v60-pour-over-coffee-home_b7e9732c-0697-4706-a016-343d1826b50f.jpg?v=1790117660',
                 zhSteps: '溫杯濾紙 → 悶蒸 30–40 秒 → 中心畫圓分段注水至目標克數。',
                 enSteps: 'Rinse filter & warm cone → Bloom 30–40s → Pour in slow concentric pulses to target weight.',
-                viSteps: 'Tráng giấy lọc & làm ấm phễu → Ủ cà phê 30–40 giây → Rót nước xoắn ốc theo từng đợt.'
+                viSteps: 'Tráng giấy lọc & làm ấm phễu → Ủ cà phê 30–40 giây → Rót nước xoắn ốc theo từng đợt.',
+                zhTip: '水流保持穩定細柱、避免直接沖刷濾紙邊緣，即可萃取出乾淨明亮的層次。',
+                enTip: 'Keep a steady, gentle stream and avoid pouring directly onto the paper wall for a cleaner cup.',
+                viTip: 'Giữ dòng nước nhỏ, ổn định và tránh rót trực tiếp vào thành giấy lọc để ly cà phê sạch vị.'
             },
             {
                 id: 'french-press', recId: 'rb7', seconds: 240, ratioMult: 15, defaultDose: 18,
@@ -915,7 +935,10 @@
                 img: 'https://sevencoffeeroasters.com/cdn/shop/articles/JamesHoffmanFrenchPress-Hero_470cb31e-57f4-418d-91db-cb0882a11a79_2000x.jpg?v=1634855351',
                 zhSteps: '中粗研磨注水 → 浸泡 4 分鐘 → 輕攪並撇除表面浮沫 → 緩慢下壓或直接倒出。',
                 enSteps: 'Medium-coarse grind → Steep 4 min → Stir crust & skim foam → Press gently or decant.',
-                viSteps: 'Xay vừa-thô và rót nước → Ngâm 4 phút → Khuấy nhẹ và vớt bọt → Ép chậm hoặc rót trực tiếp.'
+                viSteps: 'Xay vừa-thô và rót nước → Ngâm 4 phút → Khuấy nhẹ và vớt bọt → Ép chậm hoặc rót trực tiếp.',
+                zhTip: '倒出前先靜置 1 分鐘讓細粉沉澱，且壓桿停在液面即可，口感會更乾淨柔順。',
+                enTip: 'Wait 1 minute before pouring so fines settle, and stop the plunger just below the surface.',
+                viTip: 'Chờ 1 phút để cặn lắng rồi rót nhẹ, giữ lưới lọc ngay dưới mặt nước sẽ giảm vị đắng.'
             },
             {
                 id: 'moka-pot', recId: 'rb4', seconds: 240, ratioMult: 8.5, defaultDose: 18,
@@ -924,7 +947,10 @@
                 img: 'https://i.ebayimg.com/images/g/y-YAAOSwIgNXtwxu/s-l1200.jpg',
                 zhSteps: '粉槽填平不死壓 → 下壺加溫水至洩壓閥下方 → 中弱火萃取，出液轉淡即離火。',
                 enSteps: 'Level basket without tamping → Fill hot water below valve → Brew on low heat, remove as stream lightens.',
-                viSteps: 'Gạt phẳng bột không nén chặt → Đổ nước nóng dưới van áp suất → Đun lửa nhỏ, tắt bếp khi dòng chảy nhạt màu.'
+                viSteps: 'Gạt phẳng bột không nén chặt → Đổ nước nóng dưới van áp suất → Đun lửa nhỏ, tắt bếp khi dòng chảy nhạt màu.',
+                zhTip: '下壺改用熱水可縮短加熱時間，避免咖啡粉在金屬壺內先被高溫「烤焦」產生苦味。',
+                enTip: 'Pre-heating water in the base prevents scorching the grounds before extraction begins.',
+                viTip: 'Dùng nước nóng ở bầu dưới giúp rút ngắn thời gian đun, hạn chế vị khét và đắng gắt.'
             },
             {
                 id: 'espresso', recId: 'rb5', seconds: 28, ratioMult: 2, defaultDose: 18,
@@ -933,7 +959,10 @@
                 img: 'https://www.merakitech.com/cdn/shop/articles/meraki-learn-14-20260920_5e44e46a-7fdf-48e7-8300-96c7e1cc340b.png?v=1789971629&width=1400',
                 zhSteps: '布粉壓平 → 鎖上手把立即萃取 → 觀察流速如鼠尾、油脂呈虎斑色。',
                 enSteps: 'Distribute & tamp evenly → Lock portafilter & pull shot → Aim for steady flow and tiger-striped crema.',
-                viSteps: 'Dàn đều & nén bột → Lắp tay pha và chiết xuất ngay → Quan sát dòng chảy đều và lớp crema.'
+                viSteps: 'Dàn đều & nén bột → Lắp tay pha và chiết xuất ngay → Quan sát dòng chảy đều và lớp crema.',
+                zhTip: '萃取時間小於 22 秒偏酸水感可調細研磨；超過 32 秒偏苦焦則調粗研磨。',
+                enTip: 'Shots under 22s taste sour—grind finer. Shots over 32s taste bitter—grind coarser.',
+                viTip: 'Dưới 22 giây dễ bị chua (xay mịn hơn); trên 32 giây dễ bị đắng (xay thô hơn).'
             },
             {
                 id: 'drip-bag', recId: 'dr7', seconds: 150, ratioMult: 15.8, defaultDose: 12,
@@ -942,7 +971,10 @@
                 img: 'https://brewingculture.com.au/cdn/shop/files/ZJ-DB_20_1.webp?v=1780199500&width=1445',
                 zhSteps: '展開掛耳卡於杯緣 → 潤濕悶蒸 20 秒 → 分 2–3 次注水，勿淹過掛耳邊。',
                 enSteps: 'Hook ears onto cup rim → Bloom 20s → Pour in 2–3 stages without submerging the rim.',
-                viSteps: 'Mở tai treo lên miệng ly → Làm ướt và ủ 20 giây → Rót 2–3 lần, không ngập mép túi.'
+                viSteps: 'Mở tai treo lên miệng ly → Làm ướt và ủ 20 giây → Rót 2–3 lần, không ngập mép túi.',
+                zhTip: '建議搭配較高窄的馬克杯，避免濾袋底部長時間浸泡在咖啡液裡造成尾段過萃。',
+                enTip: 'Use a taller mug so the filter bottom stays above the brewed coffee and avoids over-extraction.',
+                viTip: 'Nên dùng ly cao để đáy túi lọc không bị ngâm lâu trong cà phê, giữ hậu vị sạch.'
             },
             {
                 id: 'steep-bag', recId: 'st6', seconds: 240, ratioMult: 20, defaultDose: 10,
@@ -951,7 +983,10 @@
                 img: 'https://i.redd.it/q09taz0t518c1.png',
                 zhSteps: '放入杯中注入熱水 → 浸泡 3–5 分鐘依濃淡調整 → 取出或輕壓後飲用。',
                 enSteps: 'Place bag in cup & pour hot water → Steep 3–5 min to taste → Remove or press gently.',
-                viSteps: 'Cho túi vào ly và rót nước nóng → Ngâm 3–5 phút tùy độ đậm → Nhấc túi ra và thưởng thức.'
+                viSteps: 'Cho túi vào ly và rót nước nóng → Ngâm 3–5 phút tùy độ đậm → Nhấc túi ra và thưởng thức.',
+                zhTip: '喜歡冰拿鐵或濃郁口感，可在前 30 秒輕晃咖啡包並加入少量冰塊或鮮奶。',
+                enTip: 'For stronger iced milk coffee, gently agitate the bag in the first 30 seconds before serving over ice.',
+                viTip: 'Muốn uống đậm hoặc pha sữa đá, hãy lắc nhẹ túi trong 30 giây đầu và ngâm đủ 5 phút.'
             },
             {
                 id: 'cold-brew', recId: 'rb8', seconds: 60, ratioMult: 11, defaultDose: 40, isCold: true,
@@ -960,9 +995,156 @@
                 img: 'https://www.lardera.com/images5/products/cold_brew_pitcher.jpg',
                 zhSteps: '粗研磨放入濾網 → 注入冷水或冰水 → 冷藏 12–18 小時完成後取出濾網，可加冰或牛奶。',
                 enSteps: 'Coarse grind in filter → Add cold water → Chill 12–18 hours, remove filter & serve over ice or milk.',
-                viSteps: 'Xay thô cho vào lõi lọc → Đổ nước lạnh → Ủ tủ lạnh 12–18 tiếng rồi lấy lõi lọc ra.'
+                viSteps: 'Xay thô cho vào lõi lọc → Đổ nước lạnh → Ủ tủ lạnh 12–18 tiếng rồi lấy lõi lọc ra.',
+                zhTip: '取出濾網後請勿用力擠壓咖啡渣，避免把細粉與雜澀味擠入冷萃液中。',
+                enTip: 'Let the filter drain naturally instead of squeezing it, keeping the cold brew smooth and sweet.',
+                viTip: 'Sau khi lấy lõi lọc ra, để nước nhỏ tự nhiên và không bóp mạnh để tránh cặn đắng.'
             },
         ];
+
+        // 簡潔 SVG 向量示意圖（每個沖煮器具 3 個分步圖解）
+        const BREW_SVG_STEPS = {
+            'v60': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 34h72l-26 42H50L24 34z" fill="#ece4d4"/><path d="M30 34l30 40 30-40" stroke="#a86a4f" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M38 82h44" stroke-width="2.5"/><rect x="34" y="82" width="52" height="26" rx="4" fill="#fcf9f2"/><path d="M52 22c0-4 4-6 4-10M66 22c0-4 4-6 4-10" stroke="#556651" stroke-width="1.5"/><path d="M60 44v26" stroke="#556651" stroke-width="2" stroke-dasharray="2 3"/></svg>`,
+                    zhT: '1. 溫杯與濾紙', zhD: '摺好濾紙貼合 V60 濾杯，用熱水淋濕濾紙並溫熱下壺，隨後倒掉潤紙水。',
+                    enT: '1. Rinse & Warm', enD: 'Fold the paper filter to fit the cone, rinse with hot water to warm the server, then discard.',
+                    viT: '1. Tráng giấy & Làm ấm', viD: 'Gấp giấy lọc vừa phễu, tráng nước nóng để làm ấm bình rồi đổ bỏ nước tráng.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44h72l-26 40H50L24 44z" fill="#fcf9f2"/><path d="M38 60q22-14 44 0l-12 24H50L38 60z" fill="#a86a4f" fill-opacity="0.35"/><path d="M90 18c-8 0-16 6-24 14l-6 10" stroke="#556651" stroke-width="2.5"/><circle cx="60" cy="48" r="3" fill="#556651" stroke="none"/><text x="60" y="108" text-anchor="middle" font-size="11" fill="#72685b" stroke="none" font-family="sans-serif">30–40s Bloom</text></svg>`,
+                    zhT: '2. 悶蒸釋放氣體', zhD: '倒入中細研磨咖啡粉，從中心注入約粉量 2 倍熱水浸濕所有粉層，靜置悶蒸 30–40 秒。',
+                    enT: '2. Bloom (30–40s)', enD: 'Add medium-fine grounds and pour ~2× coffee weight in hot water from the center. Wait 30–40s.',
+                    viT: '2. Ủ cà phê (30–40s)', viD: 'Cho bột xay vừa-mịn, rót lượng nước gấp đôi bột từ tâm để làm ướt đều rồi ủ 30–40 giây.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 38h72l-26 36H50L24 38z" fill="#fcf9f2"/><ellipse cx="60" cy="48" rx="20" ry="6" stroke="#556651" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M56 14h8l-4 32" stroke="#556651" stroke-width="2"/><path d="M40 76h40l4 28a4 4 0 01-4 4H40a4 4 0 01-4-4l4-28z" fill="#a86a4f" fill-opacity="0.25"/><path d="M60 74v14" stroke="#a86a4f" stroke-width="2"/></svg>`,
+                    zhT: '3. 分段畫圓注水', zhD: '以中心畫同心圓方式分 2–3 次注水至目標水量，待咖啡液流盡即完成（總時間約 2:30–3:15）。',
+                    enT: '3. Concentric Pours', enD: 'Pour in 2–3 slow concentric circles to target weight. Finish around 2:30–3:15.',
+                    viT: '3. Rót xoắn ốc', viD: 'Rót nước theo vòng tròn đồng tâm 2–3 đợt đến đủ lượng nước, kết thúc khoảng 2:30–3:15.'
+                }
+            ],
+            'french-press': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="30" width="52" height="72" rx="4" fill="#fcf9f2"/><path d="M36 86h48v12a2 2 0 01-2 2H38a2 2 0 01-2-2V86z" fill="#a86a4f" fill-opacity="0.45"/><path d="M86 44h10a6 6 0 010 12H86"/><path d="M60 16v14" stroke="#556651" stroke-width="2.5"/><text x="60" y="64" text-anchor="middle" font-size="11" fill="#72685b" stroke="none" font-family="sans-serif">1:15</text></svg>`,
+                    zhT: '1. 粗研磨與注水', zhD: '加入中粗研磨咖啡粉，一次注入 92–96°C 熱水（比例 1:15），蓋上壺蓋但不下壓。',
+                    enT: '1. Grind & Pour', enD: 'Add medium-coarse grounds, pour 92–96°C water at 1:15 ratio, and place lid without pressing.',
+                    viT: '1. Xay thô & Rót nước', viD: 'Cho cà phê xay vừa-thô, rót nước 92–96°C theo tỷ lệ 1:15 rồi đậy nắp chưa ép.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="30" width="52" height="72" rx="4" fill="#a86a4f" fill-opacity="0.22"/><path d="M36 46h48" stroke="#a86a4f" stroke-width="4"/><circle cx="60" cy="70" r="14" fill="#fcf9f2" stroke="#556651" stroke-width="1.8"/><path d="M60 62v8l5 3" stroke="#556651" stroke-width="2"/><text x="60" y="114" text-anchor="middle" font-size="10" fill="#72685b" stroke="none" font-family="sans-serif">4:00 min</text></svg>`,
+                    zhT: '2. 浸泡與破渣', zhD: '靜置浸泡 4 分鐘後，用湯匙輕攪表面粉層並撇除浮沫與浮渣，使風味更乾淨。',
+                    enT: '2. Steep & Skim', enD: 'Steep 4 minutes, gently break the crust with a spoon, and skim off floating foam.',
+                    viT: '2. Ngâm & Vớt bọt', viD: 'Ngâm 4 phút, khuấy nhẹ lớp bột nổi trên mặt và vớt bọt để ly cà phê sạch hơn.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="34" width="52" height="68" rx="4" fill="#a86a4f" fill-opacity="0.28"/><line x1="60" y1="16" x2="60" y2="54" stroke="#556651" stroke-width="2.5"/><line x1="36" y1="54" x2="84" y2="54" stroke="#556651" stroke-width="2.5" stroke-dasharray="4 2"/><path d="M60 22v14M55 31l5 5 5-5" stroke="#556651" stroke-width="1.8"/></svg>`,
+                    zhT: '3. 緩慢下壓倒出', zhD: '壓桿緩慢壓至液面下方即可，靜置片刻後輕輕倒入杯中，避免攪起底部細粉。',
+                    enT: '3. Gentle Press', enD: 'Press plunger gently just below the surface and pour slowly to leave fines behind.',
+                    viT: '3. Ép chậm & Rót', viD: 'Ép pittông chậm vừa qua mặt nước rồi rót nhẹ tay để tránh cặn mịn ở đáy.'
+                }
+            ],
+            'moka-pot': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 62h48l8 38H28l8-38z" fill="#ece4d4"/><path d="M34 74h52" stroke="#556651" stroke-width="2"/><circle cx="72" cy="70" r="3.5" fill="#a86a4f" stroke="none"/><path d="M40 32h40v24H40z" fill="#a86a4f" fill-opacity="0.3"/><text x="60" y="48" text-anchor="middle" font-size="10" fill="#2f2a24" stroke="none" font-family="sans-serif">Fill</text></svg>`,
+                    zhT: '1. 熱水與填粉', zhD: '下壺注入熱水至洩壓閥下方；粉槽裝滿中細研磨粉並抹平，切勿用力填壓。',
+                    enT: '1. Hot Water & Basket', enD: 'Fill base with hot water below the safety valve. Level basket with grounds; do not tamp.',
+                    viT: '1. Nước nóng & Bột', viD: 'Đổ nước nóng dưới van an toàn ở bầu dưới; gạt phẳng bột cà phê, không nén chặt.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 22h44l-8 32H46L38 22z" fill="#fcf9f2"/><path d="M46 54h28l8 32H38l8-32z" fill="#ece4d4"/><path d="M42 98c4-6 8-6 12 0s8 6 12 0 8-6 12 0" stroke="#a86a4f" stroke-width="2.5"/></svg>`,
+                    zhT: '2. 鎖緊與中弱火加熱', zhD: '旋緊上下壺（留意熱氣防燙），開蓋以中弱火加熱，等待咖啡液緩緩湧出。',
+                    enT: '2. Low Heat Brew', enD: 'Screw tight carefully (use a towel). Heat on low with the lid open and watch the stream rise.',
+                    viT: '2. Đun lửa nhỏ', viD: 'Vặn chặt bình (cẩn thận nóng), mở nắp và đun lửa nhỏ chờ dòng cà phê chảy lên.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 26h44l-8 32H46L38 26z" fill="#a86a4f" fill-opacity="0.35"/><path d="M60 40v-10M56 34l4-4 4 4" stroke="#556651" stroke-width="2"/><path d="M46 58h28l8 32H38l8-32z" fill="#ece4d4"/><text x="60" y="108" text-anchor="middle" font-size="10" fill="#72685b" stroke="none" font-family="sans-serif">Remove Heat</text></svg>`,
+                    zhT: '3. 轉淡即離火', zhD: '當出液轉淡、開始冒出嘶嘶白泡時立即離火，可將下壺沖冷水快速降溫停止萃取。',
+                    enT: '3. Stop Early', enD: 'Remove from heat as soon as the stream turns pale and sputters. Cool the base to stop extraction.',
+                    viT: '3. Tắt bếp kịp lúc', viD: 'Khi dòng chảy nhạt màu và bắt đầu sủi bọt, nhấc khỏi bếp ngay để tránh vị khét.'
+                }
+            ],
+            'espresso': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="64" width="64" height="18" rx="4" fill="#ece4d4"/><rect x="34" y="60" width="52" height="10" fill="#a86a4f" fill-opacity="0.5"/><path d="M44 26h32v10H44z" fill="#556651"/><rect x="54" y="36" width="12" height="16" fill="#556651"/><path d="M60 54v6M55 56l5 4 5-4" stroke="#2f2a24" stroke-width="1.5"/></svg>`,
+                    zhT: '1. 布粉與填壓', zhD: '填入 18g 細研磨粉，拍平布粉後垂直均勻壓平（約 15kg 力度），擦淨粉碗邊緣。',
+                    enT: '1. Dose & Tamp', enD: 'Dose 18g finely ground coffee, level evenly, tamp firmly and wipe the rim clean.',
+                    viT: '1. Dàn & Nén bột', viD: 'Cho 18g bột mịn, dàn đều mặt bột, nén phẳng tay và lau sạch viền tay pha.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="24" width="68" height="20" rx="3" fill="#ece4d4"/><rect x="44" y="44" width="32" height="12" fill="#2f2a24"/><path d="M76 50h26" stroke="#2f2a24" stroke-width="5"/><path d="M56 56v18M64 56v18" stroke="#a86a4f" stroke-width="2.5"/><path d="M40 78h40v22a8 8 0 01-8 8H48a8 8 0 01-8-8V78z" fill="#fcf9f2"/></svg>`,
+                    zhT: '2. 鎖上並立即萃取', zhD: '鎖上手把後立即啟動萃取，避免粉餅預先受熱焦苦，目標粉液比約 1:2（18g → 36g）。',
+                    enT: '2. Lock & Pull (1:2)', enD: 'Lock portafilter and start immediately to avoid scorching. Target 36g out from 18g in.',
+                    viT: '2. Lắp & Chiết xuất', viD: 'Lắp tay pha và bấm chiết xuất ngay, hướng tới tỷ lệ 1:2 (18g bột ra 36g cà phê).'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 44h48v34a14 14 0 01-14 14H50a14 14 0 01-14-14V44z" fill="#a86a4f" fill-opacity="0.35"/><path d="M36 44h48v10H36z" fill="#a58b5b"/><path d="M84 54h8a6 6 0 010 12h-8"/><text x="60" y="110" text-anchor="middle" font-size="11" fill="#72685b" stroke="none" font-family="sans-serif">25–30s</text></svg>`,
+                    zhT: '3. 觀察油脂與時間', zhD: '理想流速如細鼠尾、油脂呈細緻虎斑色，總萃取時間落在 25–30 秒。',
+                    enT: '3. Check Crema', enD: 'Look for a steady mouse-tail flow and tiger-striped crema in 25–30 seconds.',
+                    viT: '3. Quan sát Crema', viD: 'Dòng chảy ổn định, lớp crema dày mịn vân hổ trong khoảng 25–30 giây.'
+                }
+            ],
+            'drip-bag': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="36" y="46" width="48" height="58" rx="4" fill="#fcf9f2"/><path d="M32 46l-10-10h16l4 10M88 46l10-10H82l-4 10" stroke="#a86a4f" stroke-width="2"/><rect x="44" y="46" width="32" height="24" fill="#ece4d4" stroke="#556651" stroke-width="1.5"/></svg>`,
+                    zhT: '1. 撕開並掛上杯緣', zhD: '沿虛線撕開濾掛包上緣，將兩側紙掛耳穩固拉開扣在馬克杯杯緣。',
+                    enT: '1. Hook onto Cup', enD: 'Tear along the dotted line and securely hook both paper ears onto your mug rim.',
+                    viT: '1. Mở & Treo tai lọc', viD: 'Xé theo đường nét đứt và móc chắc hai tai giấy lên miệng ly.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="36" y="46" width="48" height="58" rx="4" fill="#fcf9f2"/><rect x="44" y="46" width="32" height="24" fill="#a86a4f" fill-opacity="0.3"/><path d="M60 18v24" stroke="#556651" stroke-width="2" stroke-dasharray="2 3"/><text x="60" y="92" text-anchor="middle" font-size="10" fill="#72685b" stroke="none" font-family="sans-serif">20s Bloom</text></svg>`,
+                    zhT: '2. 少量熱水悶蒸', zhD: '先注入少量 90–93°C 熱水潤濕咖啡粉，靜置悶蒸約 20 秒喚醒香氣。',
+                    enT: '2. Bloom (20s)', enD: 'Pour a small splash of 90–93°C water to wet all grounds and bloom for 20 seconds.',
+                    viT: '2. Ủ 20 giây', viD: 'Rót một ít nước nóng 90–93°C làm ướt đều bột và ủ khoảng 20 giây.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="36" y="46" width="48" height="58" rx="4" fill="#a86a4f" fill-opacity="0.25"/><rect x="44" y="46" width="32" height="22" fill="#fcf9f2" stroke="#556651" stroke-width="1.5"/><path d="M60 22v18" stroke="#556651" stroke-width="2.5"/><text x="60" y="92" text-anchor="middle" font-size="10" fill="#2f2a24" stroke="none" font-family="sans-serif">180–200ml</text></svg>`,
+                    zhT: '3. 分 2–3 次注水', zhD: '分次緩慢注入熱水至 180–200ml，注意水位不要淹過掛耳邊緣，滴濾完畢後取出即可享用。',
+                    enT: '3. Pour in Stages', enD: 'Pour in 2–3 stages up to 180–200ml without submerging the rim. Lift out and enjoy.',
+                    viT: '3. Rót 2–3 lần', viD: 'Rót nước theo 2–3 đợt đến 180–200ml, tránh ngập mép túi rồi nhấc ra thưởng thức.'
+                }
+            ],
+            'steep-bag': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M34 42h52l-4 56a6 6 0 01-6 6H44a6 6 0 01-6-6l-4-56z" fill="#fcf9f2"/><rect x="48" y="62" width="24" height="28" rx="3" fill="#ece4d4" stroke="#a86a4f" stroke-width="1.8"/><path d="M60 62V30h24" stroke="#72685b" stroke-width="1.5"/></svg>`,
+                    zhT: '1. 放入浸泡包', zhD: '將 10g 浸泡式咖啡包直接放入杯中，將拉繩掛於杯緣。',
+                    enT: '1. Place Bag', enD: 'Drop the 10g steeping bag into your cup and let the string hang over the rim.',
+                    viT: '1. Cho túi vào ly', viD: 'Thả túi ngâm 10g vào ly và để dây kéo vắt qua miệng ly.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M34 42h52l-4 56a6 6 0 01-6 6H44a6 6 0 01-6-6l-4-56z" fill="#a86a4f" fill-opacity="0.28"/><rect x="48" y="62" width="24" height="28" rx="3" fill="#a86a4f" fill-opacity="0.35" stroke="#2f2a24" stroke-width="1.5"/><path d="M60 18v20" stroke="#556651" stroke-width="2.5"/><text x="60" y="54" text-anchor="middle" font-size="10" fill="#2f2a24" stroke="none" font-family="sans-serif">3–5 min</text></svg>`,
+                    zhT: '2. 注水並浸泡', zhD: '注入 180–220ml 的 90–95°C 熱水，依個人喜好的濃淡浸泡 3–5 分鐘。',
+                    enT: '2. Pour & Steep', enD: 'Pour 180–220ml of 90–95°C hot water and steep 3–5 minutes to your taste.',
+                    viT: '2. Rót & Ngâm', viD: 'Rót 180–220ml nước nóng 90–95°C và ngâm 3–5 phút tùy độ đậm mong muốn.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M34 48h52l-4 50a6 6 0 01-6 6H44a6 6 0 01-6-6l-4-50z" fill="#a86a4f" fill-opacity="0.32"/><rect x="48" y="18" width="24" height="24" rx="3" fill="#ece4d4" stroke="#a86a4f" stroke-width="1.5"/><path d="M60 44v6M56 46l4-4 4 4" stroke="#556651" stroke-width="1.8"/></svg>`,
+                    zhT: '3. 輕晃後取出', zhD: '取出前可輕微晃動提拉 2–3 下釋放醇厚感，取出咖啡包後即可飲用。',
+                    enT: '3. Swirl & Remove', enD: 'Gently bob the bag 2–3 times for body, then remove and serve.',
+                    viT: '3. Lắc nhẹ & Lấy ra', viD: 'Nhấc nhẹ túi 2–3 lần để tăng độ đậm rồi lấy túi ra thưởng thức.'
+                }
+            ],
+            'cold-brew': [
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="38" y="24" width="44" height="80" rx="6" fill="#fcf9f2"/><rect x="48" y="24" width="24" height="58" rx="2" fill="#a86a4f" fill-opacity="0.35" stroke="#556651" stroke-width="1.5"/><text x="60" y="96" text-anchor="middle" font-size="10" fill="#72685b" stroke="none" font-family="sans-serif">Coarse</text></svg>`,
+                    zhT: '1. 粗研磨裝入濾網', zhD: '使用粗研磨咖啡粉裝入冷萃壺中央濾網中（建議比例 1:10–1:12）。',
+                    enT: '1. Coarse Grind', enD: 'Fill the central filter basket with coarse-ground coffee at a 1:10–1:12 ratio.',
+                    viT: '1. Xay thô vào lõi', viD: 'Cho bột cà phê xay thô vào lõi lọc trung tâm theo tỷ lệ 1:10–1:12.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="38" y="24" width="44" height="80" rx="6" fill="#a86a4f" fill-opacity="0.22"/><rect x="48" y="24" width="24" height="58" rx="2" fill="#a86a4f" fill-opacity="0.35" stroke="#2f2a24" stroke-width="1.5"/><circle cx="60" cy="14" r="2.5" fill="#556651" stroke="none"/><text x="60" y="96" text-anchor="middle" font-size="10" fill="#2f2a24" stroke="none" font-family="sans-serif">12–18h</text></svg>`,
+                    zhT: '2. 冷水冷藏靜置', zhD: '緩慢注入常溫水或冰水完全浸潤咖啡粉，旋緊蓋子放入冰箱冷藏 12–18 小時。',
+                    enT: '2. Steep in Fridge', enD: 'Add cold water to soak the grounds, seal the pitcher, and refrigerate for 12–18 hours.',
+                    viT: '2. Ủ lạnh 12–18h', viD: 'Đổ nước lạnh ngập bột cà phê, đậy kín và cho vào tủ lạnh ủ 12–18 tiếng.'
+                },
+                {
+                    svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" stroke="#2f2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 42h48l-4 56a6 6 0 01-6 6H46a6 6 0 01-6-6l-4-56z" fill="#a86a4f" fill-opacity="0.28"/><rect x="46" y="54" width="12" height="12" rx="2" fill="#fcf9f2" stroke="#556651" stroke-width="1.5" transform="rotate(-12 52 60)"/><rect x="62" y="66" width="12" height="12" rx="2" fill="#fcf9f2" stroke="#556651" stroke-width="1.5" transform="rotate(10 68 72)"/></svg>`,
+                    zhT: '3. 取出濾網加冰享用', zhD: '完成後直接取出濾網（勿用力擠壓），倒入裝有冰塊的杯中，也可搭配鮮奶享用。',
+                    enT: '3. Serve Over Ice', enD: 'Remove the filter without squeezing and pour over ice or mix with fresh milk.',
+                    viT: '3. Dùng với đá', viD: 'Lấy lõi lọc ra nhẹ nhàng (không bóp), rót ra ly đá hoặc pha cùng sữa tươi.'
+                }
+            ]
+        };
 
         const DEFAULT_CATALOG = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, img: './images/IMG_5874.png' },
@@ -1094,7 +1276,6 @@
         }
 
         function buildRestockFromCatalog(list) {
-            // 僅將上架中的非便當品項放入叫貨專區；修正：只有熟豆 (bean) 套用 500g 公式與標註，浸泡(10g)/濾掛(12g)保留原規格與單價
             return list
                 .filter(p => p.active !== false && p.cat !== 'bento')
                 .map(p => {
@@ -1130,6 +1311,7 @@
         let restockFilter = 'all', restockBlend = 'all', restockRoast = 'all', restockSearch = '';
         let isSubmitting = false, pickupHintTimer = null, toastTimer = null, manualRadiusMode = 'auto';
         let lastProductSyncAt = 0, isProductSyncing = false;
+        let currentBrewModalId = null;
         const brewTimers = {};
         const brewDoses = {};
 
@@ -1280,7 +1462,6 @@
             if (refBtn) refBtn.title = x.refreshTitle;
             document.querySelectorAll('.lbl-blend').forEach(el => { el.textContent = x.lblBlend; });
             document.querySelectorAll('.lbl-roast').forEach(el => { el.textContent = x.lblRoast; });
-            // Filter buttons for blend/roast
             document.querySelectorAll('.cf-blend-btn, .cf-roast-btn, .rs-blend-btn, .rs-roast-btn').forEach(btn => {
                 const v = btn.dataset.val || btn.getAttribute('onclick') || '';
                 if (v.includes("'ALL'") || btn.dataset.filter === 'ALL') btn.textContent = x.roastAll;
@@ -1289,7 +1470,6 @@
                 else if (v.includes('中焙')) btn.textContent = x.roastMed;
                 else if (v.includes('深焙')) btn.textContent = x.roastDark;
             });
-            // Select options
             const b2bMode = document.getElementById('b2b-mode');
             if (b2bMode) Array.from(b2bMode.options).forEach((o, i) => { if (x.b2bModeOpts[i]) o.textContent = x.b2bModeOpts[i]; });
             const b2bArea = document.getElementById('b2b-area');
@@ -1369,6 +1549,9 @@
             if (!document.getElementById('cart-modal').classList.contains('hidden')) {
                 renderQuickSlots();
                 renderCartModalContent();
+            }
+            if (!document.getElementById('brew-modal').classList.contains('hidden') && currentBrewModalId) {
+                openBrewModal(currentBrewModalId);
             }
         }
         function getRetailPrice(item) { return item.cat === 'steep' ? Math.round(item.price * STEEP_RETAIL_MULT) : item.price; }
@@ -1549,10 +1732,16 @@
         function updateTimerDisplay(id) {
             const tr = brewTimers[id]; if (!tr) return;
             const d = t();
+            const text = fmtTimer(tr.remaining);
+            const btnText = tr.running ? d.timerPause : d.timerStart;
             const disp = document.getElementById(`timer-disp-${id}`);
             const btn = document.getElementById(`timer-btn-${id}`);
-            if (disp) disp.textContent = fmtTimer(tr.remaining);
-            if (btn) btn.textContent = tr.running ? d.timerPause : d.timerStart;
+            if (disp) disp.textContent = text;
+            if (btn) btn.textContent = btnText;
+            const mDisp = document.getElementById(`modal-timer-disp-${id}`);
+            const mBtn = document.getElementById(`modal-timer-btn-${id}`);
+            if (mDisp) mDisp.textContent = text;
+            if (mBtn) mBtn.textContent = btnText;
         }
         function toggleBrewTimer(id, defaultSec) {
             const tr = ensureBrewTimer(id, defaultSec);
@@ -1577,10 +1766,18 @@
         function updateBrewWater(id, ratioMult, rawDose) {
             const dose = Math.max(1, parseFloat(rawDose) || 1);
             brewDoses[id] = dose;
+            const waterText = `${Math.round(dose * ratioMult)} ml`;
             const out = document.getElementById(`brew-water-${id}`);
-            if (out) out.textContent = `${Math.round(dose * ratioMult)} ml`;
+            if (out) out.textContent = waterText;
+            const mOut = document.getElementById(`modal-brew-water-${id}`);
+            if (mOut) mOut.textContent = waterText;
+            const cIn = document.getElementById(`dose-input-${id}`);
+            if (cIn && Number(cIn.value) !== dose) cIn.value = dose;
+            const mIn = document.getElementById(`modal-dose-input-${id}`);
+            if (mIn && Number(mIn.value) !== dose) mIn.value = dose;
         }
         function jumpToRecommendedProduct(productId) {
+            closeBrewModal();
             resetCoffeeFilters();
             switchTab('coffee');
             setTimeout(() => {
@@ -1589,6 +1786,88 @@
                 card.classList.add('ring-2', 'ring-matcha');
                 setTimeout(() => card.classList.remove('ring-2', 'ring-matcha'), 2000);
             }, 80);
+        }
+        function openBrewModal(id) {
+            const g = BREW_GUIDES.find(x => x.id === id);
+            if (!g) return;
+            currentBrewModalId = id;
+            const d = t();
+            const tr = ensureBrewTimer(g.id, g.seconds);
+            const rec = CATALOG.find(x => x.id === g.recId && x.active !== false);
+            const name = currentLang === 'vi' ? g.viName : (currentLang === 'en' ? g.enName : g.zhName);
+            const tip = currentLang === 'vi' ? g.viTip : (currentLang === 'en' ? g.enTip : g.zhTip);
+            const stepsList = BREW_SVG_STEPS[g.id] || [];
+            const dose = brewDoses[g.id] || g.defaultDose;
+            const waterMl = Math.round(dose * g.ratioMult);
+            const startText = tr.running ? d.timerPause : d.timerStart;
+
+            document.getElementById('brew-modal-sub').textContent = d.brewModalSub;
+            document.getElementById('brew-modal-title').textContent = name;
+
+            const stepsHtml = stepsList.map(st => {
+                const stT = currentLang === 'vi' ? st.viT : (currentLang === 'en' ? st.enT : st.zhT);
+                const stD = currentLang === 'vi' ? st.viD : (currentLang === 'en' ? st.enD : st.zhD);
+                return `
+                <div class="flex items-start gap-3.5 bg-washi/80 border border-sand rounded-xl p-3.5">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-lg bg-[#fffdf9] border border-sand/80 p-1.5 flex items-center justify-center">
+                        ${st.svg}
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="font-serif font-bold text-sm text-matchaDark">${escapeHtml(stT)}</div>
+                        <p class="text-xs text-ink/85 leading-relaxed">${escapeHtml(stD)}</p>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('brew-modal-body').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-md bg-oat border border-sand text-matchaDark font-bold">${escapeHtml(g.ratio)}</span>
+                    <span class="px-2.5 py-1 rounded-md bg-washi border border-sand text-muted">${escapeHtml(g.temp)}</span>
+                    <span class="px-2.5 py-1 rounded-md bg-washi border border-sand text-muted">${escapeHtml(g.time)}</span>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-sand pb-1.5">
+                        <h4 class="font-serif font-bold text-sm text-ink">${escapeHtml(d.brewStepsHeading)}</h4>
+                        <span class="text-[10px] text-muted">SVG Illustrated</span>
+                    </div>
+                    <div class="space-y-2.5">${stepsHtml}</div>
+                </div>
+
+                <div class="bg-oat/60 border border-clay/30 rounded-xl p-3.5 space-y-1">
+                    <div class="text-[11px] font-bold text-clay">${escapeHtml(d.brewTipHeading)}</div>
+                    <p class="text-xs text-ink/85 leading-relaxed">${escapeHtml(tip || '')}</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-sand pt-3.5">
+                    <div class="flex items-center justify-between gap-2 text-xs bg-oat/60 border border-sand rounded-xl px-3 py-2">
+                        <label class="flex items-center gap-1.5 text-muted">
+                            <span>${escapeHtml(d.doseLabel)}</span>
+                            <input id="modal-dose-input-${escapeHtml(g.id)}" type="number" min="1" max="500" step="0.5" value="${dose}" oninput="updateBrewWater('${escapeHtml(g.id)}', ${g.ratioMult}, this.value)" class="w-16 bg-[#fffdf9] border border-sand rounded px-1.5 py-1 text-ink font-bold text-center">
+                        </label>
+                        <span class="text-matchaDark font-bold">${escapeHtml(d.waterLabel)}: <span id="modal-brew-water-${escapeHtml(g.id)}">${waterMl} ml</span></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-washi border border-sand rounded-xl px-3 py-2">
+                        <span class="font-mono font-bold text-sm text-matchaDark" id="modal-timer-disp-${escapeHtml(g.id)}">${fmtTimer(tr.remaining)}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="modal-timer-btn-${escapeHtml(g.id)}" onclick="toggleBrewTimer('${escapeHtml(g.id)}', ${g.seconds})" class="px-3 py-1.5 rounded-lg bg-matcha text-washi text-[11px] font-bold hover:bg-matchaDark transition">${escapeHtml(startText)}</button>
+                            <button type="button" onclick="resetBrewTimer('${escapeHtml(g.id)}', ${g.seconds})" class="px-3 py-1.5 rounded-lg bg-oat border border-sand text-[11px]">${escapeHtml(d.timerReset)}</button>
+                        </div>
+                    </div>
+                </div>
+
+                ${rec ? `<div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-washi border border-sand rounded-xl px-3.5 py-2.5">
+                    <span class="text-muted truncate">${escapeHtml(d.recPrefix)}<strong class="text-ink">${escapeHtml(getProdName(rec))}</strong></span>
+                    <button type="button" onclick="jumpToRecommendedProduct('${escapeHtml(rec.id)}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-clay text-washi text-[11px] font-bold hover:bg-clayDark transition">${escapeHtml(d.recBtn)}</button>
+                </div>` : ''}
+            `;
+
+            document.getElementById('brew-modal').classList.remove('hidden');
+        }
+        function closeBrewModal() {
+            currentBrewModalId = null;
+            const m = document.getElementById('brew-modal');
+            if (m) m.classList.add('hidden');
         }
         function renderBrewGuides() {
             const wrap = document.getElementById('list-brew-guides'); if (!wrap) return;
@@ -1603,13 +1882,14 @@
                 const dose = brewDoses[g.id] || g.defaultDose;
                 const waterMl = Math.round(dose * g.ratioMult);
                 return `
-                <article class="bg-[#fffdf9] border border-sand rounded-2xl overflow-hidden flex flex-col">
-                    <div class="aspect-[16/10] bg-oat overflow-hidden">
-                        <img src="${escapeHtml(g.img)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover">
+                <article onclick="openBrewModal('${escapeHtml(g.id)}')" class="bg-[#fffdf9] border border-sand rounded-2xl overflow-hidden flex flex-col cursor-pointer group">
+                    <div class="aspect-[16/10] bg-oat overflow-hidden relative">
+                        <img src="${escapeHtml(g.img)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                        <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-ink/75 text-washi text-[10px] font-medium backdrop-blur-sm">${escapeHtml(d.brewDetailBtn)}</span>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div class="space-y-1.5">
-                            <h3 class="font-serif font-bold text-sm text-ink">${escapeHtml(name)}</h3>
+                            <h3 class="font-serif font-bold text-sm text-ink group-hover:text-matchaDark transition">${escapeHtml(name)}</h3>
                             <div class="flex flex-wrap gap-1.5 text-[10px]">
                                 <span class="px-2 py-0.5 rounded bg-oat border border-sand text-matchaDark font-bold">${escapeHtml(g.ratio)}</span>
                                 <span class="px-2 py-0.5 rounded bg-washi border border-sand text-muted">${escapeHtml(g.temp)}</span>
@@ -1617,11 +1897,11 @@
                             </div>
                             <p class="text-xs text-muted leading-relaxed">${escapeHtml(steps)}</p>
                         </div>
-                        <div class="space-y-2 border-t border-sand pt-2.5">
+                        <div class="space-y-2 border-t border-sand pt-2.5" onclick="event.stopPropagation()">
                             <div class="flex items-center justify-between gap-2 text-[11px] bg-oat/60 border border-sand rounded-xl px-2.5 py-1.5">
                                 <label class="flex items-center gap-1 text-muted">
                                     <span>${escapeHtml(d.doseLabel)}</span>
-                                    <input type="number" min="1" max="500" step="0.5" value="${dose}" oninput="updateBrewWater('${escapeHtml(g.id)}', ${g.ratioMult}, this.value)" class="w-14 bg-[#fffdf9] border border-sand rounded px-1.5 py-0.5 text-ink font-bold text-center">
+                                    <input id="dose-input-${escapeHtml(g.id)}" type="number" min="1" max="500" step="0.5" value="${dose}" oninput="updateBrewWater('${escapeHtml(g.id)}', ${g.ratioMult}, this.value)" class="w-14 bg-[#fffdf9] border border-sand rounded px-1.5 py-0.5 text-ink font-bold text-center">
                                 </label>
                                 <span class="text-matchaDark font-bold">${escapeHtml(d.waterLabel)}: <span id="brew-water-${escapeHtml(g.id)}">${waterMl} ml</span></span>
                             </div>
@@ -2151,10 +2431,8 @@
                 });
                 const text = await res.text();
                 const data = JSON.parse(text);
-                // GAS 有正常回應時一律以伺服器驗證結果為準，不允許離線預設密碼繞過
                 ok = Boolean(res.ok && data && data.ok === true);
             } catch {
-                // 僅在完全斷網 / GAS 無法解析時才允許離線預設帳號（且僅當遠端未確認設定帳號時）
                 if (!hasRemoteAccountsConfigured && u === 'admin' && p === '54088') {
                     ok = true;
                     toast(t().syncOffline);
@@ -2199,79 +2477,110 @@
             const zoneName = currentLang === 'en' ? zoneInfo.labelEn : (currentLang === 'vi' ? zoneInfo.labelVi : zoneInfo.labelZh);
             const shippingZoneText = fulfillment.includes('Pickup') ? 'Pickup (0 đ)' : `${zoneName} (coffee:${freeCoffeeShip ? 'FREE' : fmt(coffeeShipFee)}, bento:${fmt(bentoShipFee)})`;
             const id = makeOrderId('ORD'), items = cart.map(x => ({ id: x.id, qty: x.qty }));
-            const detail = cart.map(x => `${getProdName(x)} (id:${x.id}) × ${x.qty}`).join('\n') + `\n${d.bentoSub}: ${fmt(bentoSum)} đ · ${d.coffeeSub}: ${fmt(coffeeSum)} đ · ${d.shipLbl}: ${fmt(shipFee)} đ`;
-            const payload = { action: 'order', id, type: 'order', status: 'pending', customer, phone, address, fulfillment, pickupTime: pickupVal, hasBento, shippingZone: zoneInfo.zone, radiusMode: manualRadiusMode, radiusConfirmed, freeCoffeeShip, coffeeShipFee, bentoShipFee, shippingFee: shipFee, note, amount, detail, items };
-            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.order, customer, phone, address, amount, detail, fulfillment, pickupTime: pickupVal, shippingZone: shippingZoneText, note });
-            try { await postGAS(payload); clearPendingPayload(); cart = []; manualRadiusMode = 'auto'; if (confirmEl) confirmEl.checked = false; saveCartDraft(); customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; if (pickupEl) pickupEl.value = ''; if (noteEl) noteEl.value = ''; applyRadiusSelectOptions(); onRadiusSelectChange(); updateCartBadge(); updatePickupHint(); renderCatalog(); closeCartModal(); openZaloModal(summaryText); toast(`${id}`); loadRemoteProducts(false); }
-            catch (err) { savePendingPayload(payload, summaryText); openZaloModal(summaryText); toast(`Saved for retry${err?.message ? ': ' + err.message : ''}`); }
-            finally { setBtnLoading(btn, false); isSubmitting = false; }
+            const detail = cart.map(x => `${getProdName(x)} (id:${x.id}) × ${x.qty}`).join('\n') + `\n${d.bentoSub}: ${fmt(bentoSum)} đ / ${d.coffeeSub}: ${fmt(coffeeSum)} đ / ${d.shipLbl}: ${fmt(shipFee)} đ [${shippingZoneText}]` + `\nFULFILLMENT: ${fulfillment}` + (pickupVal ? `\nPICKUP: ${pickupVal.replace('T', ' ')}` : '') + (note ? `\nNOTE: ${note}` : '');
+            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.order, customer, phone, address, amount, detail, fulfillment, pickupTime: pickupVal ? pickupVal.replace('T', ' ') : '', shippingZone: shippingZoneText, note });
+            const payload = { action: 'create', id, type: 'order', customer, phone, address, detail, amount, status: 'new', items, fulfillment, pickupTime: pickupVal ? pickupVal.replace('T', ' ') : '', shippingZone: shippingZoneText, note };
+            try {
+                const resData = await postGAS(payload);
+                const serverAmount = (resData && Number.isFinite(Number(resData.amount))) ? Number(resData.amount) : amount;
+                const finalSummary = serverAmount !== amount
+                    ? buildZaloOrderText({ id, typeLabel: d.types.order, customer, phone, address, amount: serverAmount, detail: detail + `\n[伺服器重算金額: ${fmt(serverAmount)} đ]`, fulfillment, pickupTime: pickupVal ? pickupVal.replace('T', ' ') : '', shippingZone: shippingZoneText, note })
+                    : summaryText;
+                cart = []; saveCartDraft(); updateCartBadge(); renderCatalog();
+                if (noteEl) noteEl.value = '';
+                if (confirmEl) confirmEl.checked = false;
+                closeCartModal(); openZaloModal(finalSummary);
+                loadRemoteProducts(false);
+                toast(`${id}`);
+            } catch (err) {
+                const msg = String(err && err.message || '');
+                if (/庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
+                    loadRemoteProducts(false);
+                    toast(msg);
+                } else {
+                    savePendingPayload(payload, summaryText);
+                    openZaloModal(summaryText);
+                    toast(`Offline saved: ${id}`);
+                }
+            } finally { setBtnLoading(btn, false); isSubmitting = false; }
         }
         async function submitRestockOrder(btn) {
             const d = t();
             if (isSubmitting) return;
-            const items = Object.entries(restockQty).filter(([, q]) => Number(q) > 0).map(([id, qty]) => ({ id, qty: Number(qty) }));
-            if (items.length === 0) return toast(d.rsEmpty);
+            const picked = Object.entries(restockQty).filter(([, q]) => Number(q) > 0).map(([id, q]) => { const item = RESTOCK_CATALOG.find(x => x.id === id); return item ? { item, qty: Number(q) } : null; }).filter(Boolean);
+            if (picked.length === 0) return toast(d.rsEmpty);
             const customerEl = document.getElementById('rs-customer'), phoneEl = document.getElementById('rs-phone'), addressEl = document.getElementById('rs-address');
             const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), address = addressEl.value.trim();
             setFieldError(customerEl, !customer); setFieldError(phoneEl, !isValidPhone(phone)); setFieldError(addressEl, !address);
-            if (!customer) { customerEl.focus(); return toast(d.rsCustomer); }
-            if (!isValidPhone(phone)) { phoneEl.focus(); return toast(d.errPhone); }
-            if (!address) { addressEl.focus(); return toast(d.rsAddress); }
+            if (!customer || !isValidPhone(phone) || !address) return toast(d.errName);
             isSubmitting = true; setBtnLoading(btn, true, '…');
-            const amount = items.reduce((sum, it) => sum + ((RESTOCK_CATALOG.find(x => x.id === it.id)?.price || 0) * it.qty), 0);
-            const detail = items.map(it => `${getProdName(RESTOCK_CATALOG.find(x => x.id === it.id)) || it.id} (id:${it.id}) × ${it.qty}`).join('\n');
-            const id = makeOrderId('RST'), customerTag = `${customer} [${loggedInRestockUser || 'guest'}]`;
-            const payload = { action: 'restock', id, type: 'restock', status: 'pending', customer: customerTag, phone, address, amount, detail, items };
-            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.restock, customer: customerTag, phone, address, amount, detail });
-            try { await postGAS(payload); clearPendingPayload(); restockQty = {}; saveRestockDraft(); customerEl.value = ''; phoneEl.value = ''; addressEl.value = ''; renderCatalog(); openZaloModal(summaryText); toast(`${id}`); loadRemoteProducts(false); }
-            catch (err) { savePendingPayload(payload, summaryText); openZaloModal(summaryText); toast(`Saved for retry${err?.message ? ': ' + err.message : ''}`); }
-            finally { setBtnLoading(btn, false); isSubmitting = false; }
-        }
-        async function submitInquiry(type, btn) {
-            const d = t();
-            if (isSubmitting) return;
-            const map = { b2b: ['b2b-company', 'b2b-phone', 'b2b-note', d.types.b2b], trade: ['tr-name', 'tr-phone', 'tr-note', d.types.trade], outsource: ['os-name', 'os-phone', 'os-note', d.types.outsource] };
-            const [cId, pId, nId, typeLabel] = map[type];
-            const customerEl = document.getElementById(cId), phoneEl = document.getElementById(pId), noteEl = document.getElementById(nId);
-            const customer = customerEl.value.trim(), phone = phoneEl.value.trim(), rawNote = noteEl.value.trim();
-            setFieldError(customerEl, !customer); setFieldError(phoneEl, !isValidPhone(phone));
-            if (!customer) { customerEl.focus(); return toast(d.namePh); }
-            if (!isValidPhone(phone)) { phoneEl.focus(); return toast(d.errPhone); }
-            let detail = rawNote, extra = {};
-            if (type === 'b2b') {
-                const mode = document.getElementById('b2b-mode')?.value || '', volume = document.getElementById('b2b-volume')?.value.trim() || '', area = document.getElementById('b2b-area')?.value || '';
-                extra = { mode, volume, area };
-                detail = [`Mode: ${mode}`, volume ? `Volume: ${volume}` : '', `Area: ${area}`, rawNote ? `Note: ${rawNote}` : ''].filter(Boolean).join('\n');
-            }
-            isSubmitting = true; setBtnLoading(btn, true, '…');
-            const id = makeOrderId(type.toUpperCase());
-            const payload = { action: type, id, type, status: 'pending', customer, phone, address: extra.area || '', amount: 0, detail, ...extra };
-            const summaryText = buildZaloOrderText({ id, typeLabel, customer, phone, address: extra.area || '', amount: 0, detail: detail || d.zaloNone, note: extra.mode || '' });
-            try { await postGAS(payload); clearPendingPayload(); customerEl.value = ''; phoneEl.value = ''; noteEl.value = ''; if (type === 'b2b') { const vEl = document.getElementById('b2b-volume'); if (vEl) vEl.value = ''; } openZaloModal(summaryText); toast(`${id}`); }
-            catch (err) { savePendingPayload(payload, summaryText); openZaloModal(summaryText); toast(`Saved for retry${err?.message ? ': ' + err.message : ''}`); }
-            finally { setBtnLoading(btn, false); isSubmitting = false; }
-        }
-        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.getElementById('zalo-modal').classList.contains('hidden')) closeZaloModal(); else if (!document.getElementById('cart-modal').classList.contains('hidden')) closeCartModal(); });
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && Date.now() - lastProductSyncAt > 5000) {
+            const amount = picked.reduce((s, x) => s + x.item.price * x.qty, 0), id = makeOrderId('RST'), items = picked.map(x => ({ id: x.item.id, sourceId: x.item.sourceId, qty: x.qty }));
+            const detail = picked.map(x => `${getProdName(x.item)} (id:${x.item.id}) × ${x.qty}`).join('\n') + `\nUser: ${loggedInRestockUser}`;
+            const summaryText = buildZaloOrderText({ id, typeLabel: d.types.restock, customer: `${customer} [${loggedInRestockUser}]`, phone, address, amount, detail });
+            const payload = { action: 'create', id, type: 'restock', customer: `${customer} [${loggedInRestockUser}]`, phone, address, detail, amount, status: 'new', items };
+            try {
+                const resData = await postGAS(payload);
+                const serverAmount = (resData && Number.isFinite(Number(resData.amount))) ? Number(resData.amount) : amount;
+                const finalSummary = serverAmount !== amount
+                    ? buildZaloOrderText({ id, typeLabel: d.types.restock, customer: `${customer} [${loggedInRestockUser}]`, phone, address, amount: serverAmount, detail })
+                    : summaryText;
+                restockQty = {}; saveRestockDraft(); renderRestockCatalog(); renderRestockSummary();
+                openZaloModal(finalSummary);
                 loadRemoteProducts(false);
+                toast(`${id}`);
+            } catch (err) {
+                const msg = String(err && err.message || '');
+                if (/庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
+                    loadRemoteProducts(false);
+                    toast(msg);
+                } else {
+                    savePendingPayload(payload, summaryText);
+                    openZaloModal(summaryText);
+                    toast(`Offline saved: ${id}`);
+                }
+            } finally { setBtnLoading(btn, false); isSubmitting = false; }
+        }
+        async function submitInquiry(kind, btn) {
+            const d = t(); if (isSubmitting) return;
+            const map = {
+                b2b: { idP: 'B2B', n: 'b2b-company', p: 'b2b-phone', t: 'b2b-note', mode: 'b2b-mode', vol: 'b2b-volume', area: 'b2b-area' },
+                trade: { idP: 'TRD', n: 'tr-name', p: 'tr-phone', t: 'tr-note' },
+                outsource: { idP: 'OUT', n: 'os-name', p: 'os-phone', t: 'os-note' }
+            }[kind];
+            const nEl = document.getElementById(map.n), pEl = document.getElementById(map.p), tEl = document.getElementById(map.t);
+            const customer = nEl.value.trim(), phone = pEl.value.trim(); let detail = tEl.value.trim() || d.zaloNone;
+            if (kind === 'b2b') {
+                const mode = document.getElementById(map.mode)?.value || '';
+                const vol = document.getElementById(map.vol)?.value.trim() || '';
+                const area = document.getElementById(map.area)?.value || '';
+                const extra = [mode, vol ? `Volume: ${vol}` : '', area].filter(Boolean).join(' · ');
+                if (extra) detail = `[${extra}]\n${detail}`;
+            }
+            setFieldError(nEl, !customer); setFieldError(pEl, !isValidPhone(phone));
+            if (!customer || !isValidPhone(phone)) return toast(d.errPhone);
+            isSubmitting = true; setBtnLoading(btn, true, '…');
+            const id = makeOrderId(map.idP);
+            const summaryText = buildZaloOrderText({ id, typeLabel: d.types[kind], customer, phone, address: '', amount: 0, detail });
+            const payload = { action: 'create', id, type: kind, customer, phone, address: '', detail, amount: 0, status: 'new' };
+            try { await postGAS(payload); nEl.value = ''; pEl.value = ''; tEl.value = ''; if (map.vol) document.getElementById(map.vol).value = ''; openZaloModal(summaryText); toast(`${id}`); }
+            catch { savePendingPayload(payload, summaryText); openZaloModal(summaryText); toast(`Offline saved: ${id}`); }
+            finally { setBtnLoading(btn, false); isSubmitting = false; }
+        }
+        try {
+            const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+            if (savedLang === 'en' || savedLang === 'vi' || savedLang === 'zh') currentLang = savedLang;
+        } catch {}
+        loadProductsCache();
+        loadCartDraft(); loadRestockDraft(); applyLanguage(); updateCartBadge(); renderRetryBanner(); switchTab('home'); loadRemoteProducts(false);
+        setInterval(() => { if (!document.hidden) loadRemoteProducts(false); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) loadRemoteProducts(false); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBrewModal();
+                closeCartModal();
+                closeZaloModal();
             }
         });
-        window.addEventListener('focus', () => {
-            if (Date.now() - lastProductSyncAt > 5000) loadRemoteProducts(false);
-        });
-        window.addEventListener('beforeunload', stopPickupHintTimer);
-        // 先載入本機快取的遠端商品，避免重整時購物車內「後台新增商品」被舊預設清單清掉
-        loadProductsCache();
-        loadCartDraft();
-        loadRestockDraft();
-        renderCatalog();
-        updateCartBadge();
-        renderRetryBanner();
-        switchTab('home');
-        try { const savedLang = localStorage.getItem(LANG_STORAGE_KEY); if (savedLang === 'en' || savedLang === 'vi' || savedLang === 'zh') currentLang = savedLang; } catch {}
-        applyLanguage();
-        loadRemoteProducts(false);
     </script>
 </body>
 </html>
