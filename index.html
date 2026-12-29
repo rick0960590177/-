@@ -250,15 +250,15 @@
                     <div class="flex items-center gap-2.5 text-[11px] font-display italic tracking-[0.2em] text-clay">
                         <span>Bình Dương · Thủ Dầu Một</span>
                     </div>
-                    <h2 class="font-serif text-2xl sm:text-[30px] font-medium tracking-editorial text-ink leading-snug">
+                    <h2 id="hero-title" class="font-serif text-2xl sm:text-[30px] font-medium tracking-editorial text-ink leading-snug">
                         一杯手沖的溫度，<br>一盒慢煮的日常。
                     </h2>
-                    <p class="text-xs sm:text-[13px] text-muted leading-loose">
+                    <p id="hero-sub" class="text-xs sm:text-[13px] text-muted leading-loose">
                         精選越南高原 Robusta S16 與大叻 Arabica S16 烘焙熟豆、濾掛與浸泡包，搭配每日現做手作便當。從容下單，細品風味。
                     </p>
                     <div class="pt-1 flex flex-wrap items-center gap-3">
-                        <button type="button" onclick="switchTab('coffee')" class="px-5 py-2 rounded bg-matcha text-washi text-xs font-medium tracking-editorial hover:bg-matchaDark transition">選購咖啡</button>
-                        <button type="button" onclick="switchTab('bento')" class="px-5 py-2 rounded border border-ink/20 bg-kinari text-ink text-xs font-medium tracking-editorial hover:border-matcha hover:text-matchaDark transition">預訂便當</button>
+                        <button type="button" id="hero-cta-coffee" onclick="switchTab('coffee')" class="px-5 py-2 rounded bg-matcha text-washi text-xs font-medium tracking-editorial hover:bg-matchaDark transition">選購咖啡</button>
+                        <button type="button" id="hero-cta-bento" onclick="switchTab('bento')" class="px-5 py-2 rounded border border-ink/20 bg-kinari text-ink text-xs font-medium tracking-editorial hover:border-matcha hover:text-matchaDark transition">預訂便當</button>
                     </div>
                 </div>
                 <div class="hidden sm:flex items-center gap-6 shrink-0 text-ink/75 pr-2">
@@ -274,7 +274,7 @@
                         <path d="M72 46c8-8 16-16 26-26" opacity="0.5"/>
                         <path d="M76 58c7-1 15-8 18-17-9 3-16 10-18 17" opacity="0.4"/>
                     </svg>
-                    <span class="vertical-caption font-serif text-[11px] text-muted border-l border-sand pl-4 py-1 h-28 flex items-center justify-center">
+                    <span id="hero-vertical" class="vertical-caption font-serif text-[11px] text-muted border-l border-sand pl-4 py-1 h-28 flex items-center justify-center">
                         手作便當・職人烘焙
                     </span>
                 </div>
@@ -282,7 +282,7 @@
 
             <div class="space-y-4">
                 <div class="editorial-rule pb-2 flex items-baseline justify-between">
-                    <h3 class="font-serif text-sm tracking-wide-serif text-ink">服務項目</h3>
+                    <h3 id="home-services-title" class="font-serif text-sm tracking-wide-serif text-ink">服務項目</h3>
                     <span class="font-display italic text-xs text-muted tracking-widest">Index 01 — 08</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
@@ -412,13 +412,13 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] border-t border-sand/70 pt-2">
-                    <span class="text-muted mr-0.5">配方：</span>
+                    <span class="lbl-blend text-muted mr-0.5">配方：</span>
                     <button type="button" data-cf-blend="all" onclick="setCoffeeBlend('all')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
                     <button type="button" data-cf-blend="100R" onclick="setCoffeeBlend('100R')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">100R</button>
                     <button type="button" data-cf-blend="80R:20A" onclick="setCoffeeBlend('80R:20A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">80R:20A</button>
                     <button type="button" data-cf-blend="50R:50A" onclick="setCoffeeBlend('50R:50A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">50R:50A</button>
                     <button type="button" data-cf-blend="Arabica" onclick="setCoffeeBlend('Arabica')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">Arabica</button>
-                    <span class="text-muted ml-2 mr-0.5">烘焙度：</span>
+                    <span class="lbl-roast text-muted ml-2 mr-0.5">烘焙度：</span>
                     <button type="button" data-cf-roast="all" onclick="setCoffeeRoast('all')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
                     <button type="button" data-cf-roast="light-med" onclick="setCoffeeRoast('light-med')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">淺中焙</button>
                     <button type="button" data-cf-roast="medium" onclick="setCoffeeRoast('medium')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中焙</button>
@@ -480,13 +480,13 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] border-t border-sand/70 pt-2">
-                        <span class="text-muted mr-0.5">配方：</span>
+                        <span class="lbl-blend text-muted mr-0.5">配方：</span>
                         <button type="button" data-rs-blend="all" onclick="setRestockBlend('all')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
                         <button type="button" data-rs-blend="100R" onclick="setRestockBlend('100R')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">100R</button>
                         <button type="button" data-rs-blend="80R:20A" onclick="setRestockBlend('80R:20A')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">80R:20A</button>
                         <button type="button" data-rs-blend="50R:50A" onclick="setRestockBlend('50R:50A')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">50R:50A</button>
                         <button type="button" data-rs-blend="Arabica" onclick="setRestockBlend('Arabica')" class="rs-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">Arabica</button>
-                        <span class="text-muted ml-2 mr-0.5">烘焙度：</span>
+                        <span class="lbl-roast text-muted ml-2 mr-0.5">烘焙度：</span>
                         <button type="button" data-rs-roast="all" onclick="setRestockRoast('all')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
                         <button type="button" data-rs-roast="light-med" onclick="setRestockRoast('light-med')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">淺中焙</button>
                         <button type="button" data-rs-roast="medium" onclick="setRestockRoast('medium')" class="rs-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中焙</button>
@@ -548,7 +548,7 @@
     </main>
 
     <footer class="border-t border-sand/80 px-5 py-6 pb-24 text-center text-[11px] text-muted tracking-editorial">
-        <span class="font-display italic tracking-wider">Viebucks &amp; Phoenix</span> · 手作便當與精品咖啡烘焙 · Zalo 0839681380
+        <span class="font-display italic tracking-wider">Viebucks &amp; Phoenix</span> · <span id="footer-tagline">手作便當與精品咖啡烘焙</span> · Zalo 0839681380
     </footer>
 
     <div id="cart-modal" class="hidden fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeCartModal()">
@@ -1185,7 +1185,121 @@
             if (!parts.includes(chip)) parts.push(chip);
             el.value = parts.join('、');
         }
+        
+        // === Extended i18n patch (zh / en / vi) ===
+        const I18N_EXT = {
+            zh: {
+                heroTitle: '一杯手沖的溫度，<br>一盒慢煮的日常。',
+                heroSub: '精選越南高原 Robusta S16 與大叻 Arabica S16 烘焙熟豆、濾掛與浸泡包，搭配每日現做手作便當。從容下單，細品風味。',
+                heroCtaCoffee: '選購咖啡',
+                heroCtaBento: '預訂便當',
+                heroVertical: '手作便當・職人烘焙',
+                homeServicesTitle: '服務項目',
+                footerTagline: '手作便當與精品咖啡烘焙',
+                refreshTitle: '更新商品',
+                syncingBadge: '同步中…',
+                lblBlend: '配方：',
+                lblRoast: '烘焙度：',
+                roastAll: '全部',
+                roastLightMed: '淺中焙',
+                roastMed: '中焙',
+                roastMedDark: '中深焙',
+                roastDark: '深焙',
+                b2bModeOpts: ['合作模式：批發', '合作模式：OEM 貼牌', '合作模式：ODM 配方'],
+                b2bAreaOpts: ['區域：土龍木／平陽', '區域：胡志明市', '區域：其他／出口'],
+                fulfillOpts: ['送餐 (Delivery)', '取餐 (Pickup)'],
+                freeCoffeeTag: ' · 咖啡免運',
+                unitBento: '便當',
+                unitPack: '叫貨',
+                todayLabel: '今',
+            },
+            en: {
+                heroTitle: 'The warmth of pour-over,<br>the comfort of slow-cooked bento.',
+                heroSub: 'Selected Vietnam highland Robusta S16 & Da Lat Arabica S16 roasted beans, drip & immersion bags, paired with freshly made bento.',
+                heroCtaCoffee: 'Shop Coffee',
+                heroCtaBento: 'Order Bento',
+                heroVertical: 'Handcrafted Bento · Artisan Roast',
+                homeServicesTitle: 'Services',
+                footerTagline: 'Handcrafted Bento & Specialty Coffee Roastery',
+                refreshTitle: 'Refresh products',
+                syncingBadge: 'Syncing…',
+                lblBlend: 'Blend: ',
+                lblRoast: 'Roast: ',
+                roastAll: 'All',
+                roastLightMed: 'Light-Med',
+                roastMed: 'Medium',
+                roastMedDark: 'Med-Dark',
+                roastDark: 'Dark',
+                b2bModeOpts: ['Mode: Wholesale', 'Mode: OEM Private Label', 'Mode: ODM Custom Blend'],
+                b2bAreaOpts: ['Area: Thu Dau Mot / Binh Duong', 'Area: Ho Chi Minh City', 'Area: Other / Export'],
+                fulfillOpts: ['Delivery', 'Pickup'],
+                freeCoffeeTag: ' · Free coffee shipping',
+                unitBento: 'Bento',
+                unitPack: 'Pack',
+                todayLabel: 'Today',
+            },
+            vi: {
+                heroTitle: 'Hơi ấm từ ly cà phê pha tay,<br>sự tròn vị từ hộp cơm nấu chậm.',
+                heroSub: 'Tuyển chọn hạt Robusta S16 Tây Nguyên & Arabica S16 Đà Lạt rang mộc, túi lọc & túi ngâm, cùng cơm hộp thủ công làm mới mỗi ngày.',
+                heroCtaCoffee: 'Mua Cà Phê',
+                heroCtaBento: 'Đặt Cơm Hộp',
+                heroVertical: 'Cơm hộp thủ công · Rang mộc',
+                homeServicesTitle: 'Dịch vụ',
+                footerTagline: 'Cơm hộp thủ công & Xưởng rang cà phê đặc sản',
+                refreshTitle: 'Cập nhật sản phẩm',
+                syncingBadge: 'Đang đồng bộ…',
+                lblBlend: 'Công thức: ',
+                lblRoast: 'Mức rang: ',
+                roastAll: 'Tất cả',
+                roastLightMed: 'Sáng-Vừa',
+                roastMed: 'Vừa',
+                roastMedDark: 'Vừa-Đậm',
+                roastDark: 'Đậm',
+                b2bModeOpts: ['Hình thức: Bán sỉ', 'Hình thức: Gia công OEM', 'Hình thức: Công thức ODM'],
+                b2bAreaOpts: ['Khu vực: Thủ Dầu Một / Bình Dương', 'Khu vực: TP. Hồ Chí Minh', 'Khu vực: Tỉnh khác / Xuất khẩu'],
+                fulfillOpts: ['Giao hàng (Delivery)', 'Tự đến lấy (Pickup)'],
+                freeCoffeeTag: ' · Miễn phí giao cà phê',
+                unitBento: 'Cơm hộp',
+                unitPack: 'Gói',
+                todayLabel: 'Hôm nay',
+            }
+        };
+
+        function applyExtendedI18n() {
+            const x = I18N_EXT[currentLang] || I18N_EXT.zh;
+            const setHtml = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setHtml('hero-title', x.heroTitle);
+            setText('hero-sub', x.heroSub);
+            setText('hero-cta-coffee', x.heroCtaCoffee);
+            setText('hero-cta-bento', x.heroCtaBento);
+            setText('hero-vertical', x.heroVertical);
+            setText('home-services-title', x.homeServicesTitle);
+            setText('footer-tagline', x.footerTagline);
+            const refBtn = document.getElementById('prod-refresh-btn');
+            if (refBtn) refBtn.title = x.refreshTitle;
+            document.querySelectorAll('.lbl-blend').forEach(el => { el.textContent = x.lblBlend; });
+            document.querySelectorAll('.lbl-roast').forEach(el => { el.textContent = x.lblRoast; });
+            // Filter buttons for blend/roast
+            document.querySelectorAll('.cf-blend-btn, .cf-roast-btn, .rs-blend-btn, .rs-roast-btn').forEach(btn => {
+                const v = btn.dataset.val || btn.getAttribute('onclick') || '';
+                if (v.includes("'ALL'") || btn.dataset.filter === 'ALL') btn.textContent = x.roastAll;
+                else if (v.includes('淺中焙')) btn.textContent = x.roastLightMed;
+                else if (v.includes('中深焙')) btn.textContent = x.roastMedDark;
+                else if (v.includes('中焙')) btn.textContent = x.roastMed;
+                else if (v.includes('深焙')) btn.textContent = x.roastDark;
+            });
+            // Select options
+            const b2bMode = document.getElementById('b2b-mode');
+            if (b2bMode) Array.from(b2bMode.options).forEach((o, i) => { if (x.b2bModeOpts[i]) o.textContent = x.b2bModeOpts[i]; });
+            const b2bArea = document.getElementById('b2b-area');
+            if (b2bArea) Array.from(b2bArea.options).forEach((o, i) => { if (x.b2bAreaOpts[i]) o.textContent = x.b2bAreaOpts[i]; });
+            const ful = document.getElementById('ord-fulfillment');
+            if (ful) Array.from(ful.options).forEach((o, i) => { if (x.fulfillOpts[i]) o.textContent = x.fulfillOpts[i]; });
+        }
+
         function applyLanguage() {
+            setTimeout(() => { if (typeof applyExtendedI18n === 'function') applyExtendedI18n(); }, 0);
             const d = t();
             document.documentElement.lang = d.htmlLang;
             document.title = d.docTitle;
@@ -1313,7 +1427,7 @@
             if (!address.trim() && manualRadiusMode === 'auto') { hint.textContent = d.ordShipHintBase; return; }
             const { zoneInfo, shipFee, freeCoffeeShip, coffeeSum, bentoSum } = getCartBreakdown();
             const zoneName = currentLang === 'en' ? zoneInfo.labelEn : (currentLang === 'vi' ? zoneInfo.labelVi : zoneInfo.labelZh);
-            const freeTag = (freeCoffeeShip && coffeeSum > 0 && bentoSum === 0) ? ' · 咖啡免運' : '';
+            const freeTag = (freeCoffeeShip && coffeeSum > 0 && bentoSum === 0) ? ((typeof I18N_EXT !== 'undefined' && I18N_EXT[currentLang]) ? I18N_EXT[currentLang].freeCoffeeTag : ' · 咖啡免運') : '';
             hint.textContent = `${zoneName}${freeTag} · ${fmt(shipFee)} đ`;
         }
         async function copyAddressForVerify() {
@@ -1717,8 +1831,8 @@
         }
         function stepRestockQty(id, delta) { setRestockQty(id, (restockQty[id] || 0) + delta); }
         function getUnitBadge(cat, isRetail) {
-            if (cat === 'bento') return currentLang === 'zh' ? '便當' : 'Bento';
-            if (cat === 'restock') return currentLang === 'zh' ? '叫貨' : 'Pack';
+            if (cat === 'bento') return currentLang === 'zh' ? '便當' : (currentLang === 'vi' ? 'Cơm hộp' : 'Bento');
+            if (cat === 'restock') return currentLang === 'zh' ? '叫貨' : (currentLang === 'vi' ? 'Gói' : 'Pack');
             if (cat === 'steep') return '10g';
             if (cat === 'drip') return '12g';
             if (!isRetail) return '500g';
