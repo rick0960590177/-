@@ -149,7 +149,6 @@
         }
         .tracking-editorial { letter-spacing: 0.1em; }
         .tracking-wide-serif { letter-spacing: 0.16em; }
-        /* Soften Tailwind border-radius subtly for stationery feel */
         .rounded-2xl { border-radius: 0.75rem; }
         .rounded-xl { border-radius: 0.5rem; }
         .bg-\[\#fffdf9\] { background-color: var(--kinari); }
@@ -368,7 +367,6 @@
         };
         const CAT_LABELS = { bento: '便當', bean: '熟豆 1kg', steep: '浸泡 10g', drip: '濾掛 12g', restock: '叫貨獨立' };
 
-        // 預設產品已與前台 index.html 對齊（含 en、img、blend、roast、active，濾掛 dr1-dr9 統一為 12,200–15,200 đ）
         const defaultProducts = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, restockPrice: '', stock: 30, img: './images/IMG_5874.png', blend: '', roast: '', active: true },
             { id: 'b8', cat: 'bento', zh: '紅燒牛腩', en: 'Braised Beef Brisket', vi: 'Nạm bò kho tàu', price: 80000, restockPrice: '', stock: 25, img: './images/IMG_5876.png', blend: '', roast: '', active: true },
@@ -427,7 +425,78 @@
             };
         }
 
+        function calcRestockPrice(basePrice) {
+            return Math.round(Number(basePrice || 0) / 2) + 6000;
+        }
+
+        function buildStandaloneRestockProducts(list) {
+            const sourceList = Array.isArray(list) ? list : [];
+            const seen = new Set();
+            const out = [];
+            sourceList.forEach(p => {
+                if (!p || !p.id) return;
+                const rawId = String(p.id).trim();
+                const cat = String(p.cat || 'bean').trim().toLowerCase();
+                if (cat === 'bento' || cat === 'restock') return;
+                const baseId = rawId.startsWith('r_') ? rawId.slice(2) : rawId;
+                const restockId = 'r_' + baseId;
+                if (seen.has(restockId)) return;
+                seen.add(restockId);
+
+                const hasCustom = p.restockPrice !== '' && p.restockPrice !== undefined && Number.isFinite(Number(p.restockPrice));
+                const isBean = cat === 'bean';
+                const restockPrice = hasCustom ? Number(p.restockPrice) : (isBean ? calcRestockPrice(p.price) : Number(p.price || 0));
+                const add500g = isBean && !/\(500g\)|500g/i.test(String(p.zh || ''));
+                const zh = String(p.zh || '').trim();
+                const en = String(p.en || '').trim();
+                const vi = String(p.vi || '').trim();
+
+                out.push({
+                    id: restockId,
+                    sourceId: baseId,
+                    cat: 'restock',
+                    zh: add500g ? `${zh} (500g)` : zh,
+                    en: add500g && en && !/\(500g\)|500g/i.test(en) ? `${en} (500g)` : en,
+                    vi: add500g && vi && !/\(500g\)|500g/i.test(vi) ? `${vi} 500g` : vi,
+                    price: restockPrice,
+                    restockPrice: restockPrice,
+                    stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
+                    img: String(p.img || '').trim(),
+                    blend: String(p.blend || '').trim(),
+                    roast: String(p.roast || '').trim(),
+                    active: p.active !== false
+                });
+            });
+            return out;
+        }
+
+        function syncStandaloneRestockFromCatalog(showNotice = true) {
+            const existingRestockMap = new Map(
+                products
+                    .filter(p => String(p.cat || '').toLowerCase() === 'restock' || String(p.id || '').startsWith('r_'))
+                    .map(p => [String(p.id).startsWith('r_') ? String(p.id) : ('r_' + String(p.id)), p])
+            );
+            const generated = buildStandaloneRestockProducts(products).map(item => {
+                const prev = existingRestockMap.get(item.id);
+                if (!prev) return item;
+                return {
+                    ...item,
+                    stock: prev.stock !== undefined ? prev.stock : item.stock,
+                    active: prev.active !== undefined ? prev.active : item.active
+                };
+            });
+
+            const nonRestock = products.filter(p => String(p.cat || '').toLowerCase() !== 'restock' && !String(p.id || '').startsWith('r_'));
+            products = [...nonRestock, ...generated].map(normalizeProduct);
+            saveLocal();
+            if (showNotice) {
+                showToast(`已同步 ${generated.length} 項叫貨獨立品項（與前端叫貨專區對齊）`);
+            }
+            render();
+        }
+
         let products = loadJSON(STORAGE_KEYS.products, defaultProducts).map(normalizeProduct).filter(p => p.id);
+        if (!products.some(p => p.cat === 'restock')) { products = [...products, ...buildStandaloneRestockProducts(products)].map(normalizeProduct); }
         let restockAccounts = loadJSON(STORAGE_KEYS.accounts, defaultAccounts);
         let records = loadJSON(STORAGE_KEYS.records, []);
 
@@ -469,7 +538,6 @@
             else badge.classList.add('bg-oat', 'text-muted', 'border-sand');
         }
 
-        // 移除 mode: 'no-cors'，直接讀取 GAS JSON 回應並回報真實成功或失敗原因
         async function postToGAS(payload) {
             try {
                 const res = await fetch(GAS_API_URL, {
@@ -531,7 +599,6 @@
                 }
                 if (Array.isArray(data.records)) records = data.records;
 
-                // 若 Google Sheets 尚未初始化任何產品（全新空表），保留預設清單並提示管理員推送一次
                 const prodInitialized = data.productsInitialized !== undefined
                     ? Boolean(data.productsInitialized)
                     : (Array.isArray(data.products) && data.products.length > 0);
@@ -668,7 +735,6 @@
             const noteEl = document.getElementById(`note-${id}`);
             const nextStatus = statusEl ? statusEl.value : prevStatus;
             const nextHandlingMethod = methodEl ? methodEl.value : (prev.handlingMethod || 'zalo');
-            // 修正：允許將備註清空，不再用 || 退回舊備註
             const nextNote = noteEl ? noteEl.value.trim() : (prev.note || '');
             const isOrderLike = isOrderLikeType(prev.type);
             const alreadyRestocked = isRestockedFlag(prev);
@@ -845,7 +911,6 @@
             }
             return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${filtered.map(renderRecordGridTile).join('')}</div>${selectedRecord ? renderRecordDetailPanel(selectedRecord) : `<div class="text-[11px] text-muted text-center pt-1">點選上方任一訂單宮格，即可展開詳情、編輯、刪除與進度</div>`}`;
         }
-        // 修正：搜尋輸入時僅更新 #record-list-results，不再重繪輸入框（解決中文輸入法中斷問題）
         function onRecordSearchInput(val) {
             recordSearch = val;
             const wrap = document.getElementById('record-list-results');
@@ -875,7 +940,6 @@
         function renderRecordDetailPanel(r) {
             const stKey = STATUS_META[r.status] ? r.status : 'pending', st = STATUS_META[stKey], methodKey = r.handlingMethod || (r.type === 'b2b' ? 'b2b_quote' : 'zalo');
             const progressPct = stKey === 'cancelled' ? 0 : (st.step / 4) * 100, recId = String(r.id || '');
-            // 修正：不再使用 Array.isArray(r.items) 判斷，避免詢價單被誤判成訂單
             const isOrderLike = isOrderLikeType(r.type), alreadyRestocked = isRestockedFlag(r);
             return `<div id="record-detail-panel" class="bg-[#fffdf9] border-2 border-matcha/50 rounded-2xl p-5 space-y-3.5 shadow-sm fade-in">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
@@ -968,6 +1032,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="search" value="${escapeAttr(prodSearch)}" oninput="onProdSearchInput(this.value)" placeholder="搜尋 ID / 名稱 / 配方…" class="w-44 sm:w-52 bg-[#fffdf9] border border-sand rounded-xl px-3 py-1.5 text-xs">
                         <button onclick="openSyncAllModal()" class="px-3 py-2 rounded-xl bg-oat border border-sand text-ink text-xs font-bold hover:border-matcha">整表推送至 Sheets</button>
+                        <button onclick="syncStandaloneRestockFromCatalog(true)" class="px-3.5 py-2 rounded-xl bg-oat border border-sand text-ink text-xs font-bold">同步前端叫貨品項</button>
                         <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-clay text-washi text-xs font-bold">＋ 新增產品</button>
                     </div>
                 </div>
