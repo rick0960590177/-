@@ -3,129 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phoenix & Viebucks — 訂購與叫貨系統</title>
+  <title>Phoenix &amp; Viebucks — 珈琲與食事選物</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f7f5f0;
-      --surface: #ffffff;
-      --ink: #1f1e1c;
-      --muted: #6b675f;
-      --line: #e4dfd5;
-      --accent: #2c4c3b;
-      --accent-ink: #ffffff;
-      --danger: #9e2a2b;
+      --paper: #f6f3ec;
+      --washi: #fbf9f5;
+      --ink: #1e1d1b;
+      --muted: #6e695f;
+      --hairline: #dfd8ca;
+      --moss: #375242;
+      --moss-soft: #e9efe9;
+      --stamp: #9d4635;
+      --shadow: 0 10px 30px rgba(30, 29, 27, 0.05);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: var(--bg);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
       color: var(--ink);
-      padding-bottom: 92px;
+      line-height: 1.65;
+      padding-bottom: 96px;
+      -webkit-font-smoothing: antialiased;
     }
+    .serif { font-family: "Noto Serif TC", Georgia, serif; }
+
+    /* 日系刊頭 */
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(247, 245, 240, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(246, 243, 236, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
     }
-    .brand { font-weight: 700; letter-spacing: 0.04em; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    }
+    .brand-lockup { display: flex; align-items: baseline; gap: 10px; }
+    .brand-title { font-size: 19px; font-weight: 600; letter-spacing: 0.14em; }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; }
+
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, input, select, textarea {
       font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      padding: 8px 12px;
-      background: var(--surface);
+      border-radius: 2px;
+      border: 1px solid var(--hairline);
+      background: var(--washi);
       color: var(--ink);
+      padding: 8px 12px;
+      transition: all 0.18s ease;
     }
-    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); cursor: pointer; }
-    button.ghost { background: transparent; cursor: pointer; }
-    .container { max-width: 1080px; margin: 18px auto; padding: 0 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    button { cursor: pointer; }
+    button.nav-btn {
+      background: transparent; border-color: transparent;
+      color: var(--muted); letter-spacing: 0.06em; padding: 7px 11px;
+    }
+    button.nav-btn.active, button.nav-btn:hover {
+      color: var(--ink); border-bottom: 1px solid var(--moss);
+    }
+    button.primary {
+      background: var(--moss); color: #f8f6f1; border-color: var(--moss);
+      letter-spacing: 0.08em;
+    }
+    button.primary:hover { background: #2c4335; }
+    button.outline { background: transparent; border-color: var(--hairline); color: var(--ink); }
+
+    /* 卷首題記 */
+    .editorial-hero {
+      max-width: 1120px; margin: 28px auto 12px; padding: 0 20px;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: end;
+    }
+    @media (max-width: 780px) { .editorial-hero { grid-template-columns: 1fr; } }
+    .kicker { font-size: 11px; letter-spacing: 0.22em; color: var(--stamp); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: clamp(26px, 3.6vw, 38px); font-weight: 600; letter-spacing: 0.08em; line-height: 1.3; }
+    .lead { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 56ch; }
+    .colophon {
+      border-left: 1px solid var(--hairline); padding-left: 18px;
+      font-size: 12px; color: var(--muted); letter-spacing: 0.05em;
+    }
+
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 20px; }
+
+    /* 分類橫條 */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 14px 0 18px; border-top: 1px solid var(--hairline); margin-top: 12px;
+    }
+    .chip {
+      background: transparent; border: 1px solid var(--hairline); color: var(--muted);
+      padding: 5px 14px; font-size: 13px; letter-spacing: 0.06em;
+    }
+    .chip.active { background: var(--ink); color: var(--washi); border-color: var(--ink); }
+
+    /* 商品卡片 */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
+      background: var(--washi); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; box-shadow: var(--shadow);
     }
-    .card img { width: 100%; height: 150px; object-fit: cover; background: #ece8df; }
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .price { font-weight: 700; color: var(--accent); }
+    .card-media { position: relative; aspect-ratio: 4 / 3; background: #ebe5d8; overflow: hidden; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stamp {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(251, 249, 245, 0.92); border: 1px solid var(--hairline);
+      color: var(--muted); font-size: 11px; letter-spacing: 0.12em; padding: 2px 8px;
+    }
+    .card-body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-title { font-size: 16px; font-weight: 600; letter-spacing: 0.04em; margin: 0; }
+    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-price { font-size: 15px; font-weight: 600; color: var(--moss); margin-top: auto; padding-top: 6px; }
+
+    /* 面板與表單 */
+    .panel {
+      background: var(--washi); border: 1px solid var(--hairline);
+      padding: 24px; max-width: 560px; box-shadow: var(--shadow);
+    }
+    .panel-num { font-size: 12px; color: var(--stamp); letter-spacing: 0.2em; }
+    .form-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    .form-row label { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+
+    .banner {
+      border-left: 3px solid var(--moss); background: var(--moss-soft);
+      color: var(--moss); padding: 11px 15px; margin-bottom: 16px; font-size: 13.5px;
+    }
+    .banner.err { border-left-color: var(--stamp); background: #f8ece9; color: var(--stamp); }
+
+    /* 底部結帳列 */
     .checkout-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: var(--surface); border-top: 1px solid var(--line);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: rgba(251, 249, 245, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--hairline);
     }
+    .checkout-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    }
+
+    /* 彈窗 */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(30, 29, 27, 0.5);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border-radius: 14px; width: 100%; max-width: 560px;
-      max-height: 90vh; overflow: auto; padding: 18px; border: 1px solid var(--line);
+      background: var(--washi); border: 1px solid var(--hairline);
+      width: 100%; max-width: 540px; max-height: 90vh; overflow: auto; padding: 24px;
     }
-    .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .banner { padding: 10px 12px; border-radius: 8px; background: #eef4f0; color: var(--accent); margin-bottom: 12px; font-size: 14px; }
-    .banner.err { background: #fdecec; color: var(--danger); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Phoenix &amp; Viebucks</div>
-    <div class="controls">
-      <select id="langSelect" aria-label="Language">
-        <option value="zh">繁體中文</option>
-        <option value="vi">Tiếng Việt</option>
-        <option value="en">English</option>
-      </select>
-      <button class="ghost" onclick="switchTab('retail')">零售訂購</button>
-      <button class="ghost" onclick="switchTab('restock')">叫貨專區</button>
-      <button class="ghost" onclick="switchTab('b2b')">B2B 合作</button>
-      <button class="primary" onclick="openCheckout()">購物車 (<span id="cartCount">0</span>)</button>
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <span class="brand-title serif">Phoenix &amp; Viebucks</span>
+        <span class="brand-sub">Bình Dương · Sài Gòn</span>
+      </div>
+      <div class="nav-group">
+        <select id="langSelect" aria-label="Language">
+          <option value="zh">繁體中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+        </select>
+        <button id="nav-retail" class="nav-btn active" onclick="switchTab('retail')">選物訂購</button>
+        <button id="nav-restock" class="nav-btn" onclick="switchTab('restock')">經銷叫貨</button>
+        <button id="nav-b2b" class="nav-btn" onclick="switchTab('b2b')">B2B 洽詢</button>
+        <button class="primary" onclick="openCheckout()">提籃 (<span id="cartCount">0</span>)</button>
+      </div>
     </div>
   </header>
 
+  <section class="editorial-hero">
+    <div>
+      <div class="kicker">ROASTERY &amp; DAILY BENTO</div>
+      <h1 class="serif">以火候與時間凝練的日常餐桌</h1>
+      <p class="lead">手沖熟豆、浸泡與濾掛包，搭配現做台式家常便當。支援零售訂購、經銷商叫貨與企業合作。</p>
+    </div>
+    <div class="colophon">
+      <div>出貨據點：Thủ Dầu Một / TP.HCM</div>
+      <div>聯繫窗口：Zalo 0839681380 · 0348246669</div>
+      <div>同步機制：Google Sheets × Apps Script</div>
+    </div>
+  </section>
+
   <main class="container">
     <div id="statusBanner" class="banner" style="display:none;"></div>
-    <div id="pendingQueueBox" style="display:none; margin-bottom:12px;">
-      <button class="primary" onclick="retryPendingPayload()">重試待補傳單據 (<span id="pendingCount">0</span>)</button>
+    <div id="pendingQueueBox" style="display:none; margin-bottom:14px;">
+      <button class="primary" onclick="retryPendingPayload()">補傳離線單據 (<span id="pendingCount">0</span>)</button>
     </div>
 
     <section id="tab-retail">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <button class="ghost" onclick="setCatFilter('all')">全部</button>
-        <button class="ghost" onclick="setCatFilter('bento')">便當</button>
-        <button class="ghost" onclick="setCatFilter('bean')">熟豆</button>
-        <button class="ghost" onclick="setCatFilter('steep')">浸泡包</button>
-        <button class="ghost" onclick="setCatFilter('drip')">濾掛包</button>
+      <div class="filter-bar" id="catChips">
+        <button class="chip active" data-cat="all" onclick="setCatFilter('all')">全部選物</button>
+        <button class="chip" data-cat="bento" onclick="setCatFilter('bento')">食事便當</button>
+        <button class="chip" data-cat="bean" onclick="setCatFilter('bean')">烘焙熟豆</button>
+        <button class="chip" data-cat="steep" onclick="setCatFilter('steep')">浸泡式</button>
+        <button class="chip" data-cat="drip" onclick="setCatFilter('drip')">濾掛式</button>
       </div>
       <div id="productGrid" class="grid"></div>
     </section>
 
     <section id="tab-restock" style="display:none;">
-      <div id="restockLoginBox" class="card" style="padding:16px; max-width:420px; margin-bottom:16px;">
-        <h3>經銷商叫貨登入</h3>
+      <div id="restockLoginBox" class="panel">
+        <div class="panel-num">01 / PARTNER ACCESS</div>
+        <h3 class="serif" style="margin:4px 0 14px;">經銷商叫貨登入</h3>
         <div class="form-row"><label>帳號</label><input id="rsUser" autocomplete="username" /></div>
         <div class="form-row"><label>密碼</label><input id="rsPass" type="password" autocomplete="current-password" /></div>
-        <button class="primary" onclick="loginRestock()">登入</button>
+        <button class="primary" onclick="loginRestock()">進入叫貨簿</button>
       </div>
       <div id="restockCatalogBox" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div id="rsSessionLabel" class="meta"></div>
-          <button class="ghost" onclick="logoutRestock()">登出</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0 16px; border-top:1px solid var(--hairline);">
+          <div id="rsSessionLabel" class="card-meta"></div>
+          <button class="outline" onclick="logoutRestock()">登出</button>
         </div>
         <div id="restockGrid" class="grid"></div>
       </div>
     </section>
 
     <section id="tab-b2b" style="display:none;">
-      <div class="card" style="padding:16px; max-width:560px;">
-        <h3>B2B / 貿易 / 外包洽詢</h3>
+      <div class="panel">
+        <div class="panel-num">02 / INQUIRY</div>
+        <h3 class="serif" style="margin:4px 0 14px;">B2B 批發、貿易與代工洽詢</h3>
         <div class="form-row">
-          <label>類別</label>
+          <label>合作類別</label>
           <select id="b2bType">
             <option value="b2b">B2B 批發 / OEM</option>
             <option value="trade">進出口貿易諮詢</option>
@@ -136,20 +238,26 @@
         <div class="form-row"><label>電話 / Zalo</label><input id="b2bPhone" /></div>
         <div class="form-row"><label>地址</label><input id="b2bAddress" /></div>
         <div class="form-row"><label>需求說明</label><textarea id="b2bNote" rows="3"></textarea></div>
-        <button class="primary" onclick="submitInquiry()">送出洽詢</button>
+        <button class="primary" onclick="submitInquiry()">送出洽詢書</button>
       </div>
     </section>
   </main>
 
   <div class="checkout-bar">
-    <div>合計：<strong id="cartTotal">0 VND</strong></div>
-    <button class="primary" onclick="openCheckout()">填寫訂單並送出</button>
+    <div class="checkout-inner">
+      <div>
+        <span style="font-size:12px;color:var(--muted);letter-spacing:0.1em;">小計</span>
+        <strong id="cartTotal" class="serif" style="font-size:18px;margin-left:8px;">0 VND</strong>
+      </div>
+      <button class="primary" onclick="openCheckout()">確認提籃並送出</button>
+    </div>
   </div>
 
   <div id="checkoutModal" class="modal-backdrop">
     <div class="modal">
-      <h3>確認訂單</h3>
-      <div id="cartItemsList" style="margin-bottom:12px;"></div>
+      <div class="panel-num">ORDER SHEET</div>
+      <h3 class="serif" style="margin:4px 0 14px;">確認訂單明細</h3>
+      <div id="cartItemsList" style="border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:10px 0;margin-bottom:14px;"></div>
       <div class="form-row"><label>姓名 / 店名</label><input id="ordCustomer" /></div>
       <div class="form-row"><label>電話 / Zalo</label><input id="ordPhone" /></div>
       <div class="form-row">
@@ -161,8 +269,8 @@
       </div>
       <div class="form-row"><label>地址</label><input id="ordAddress" /></div>
       <div class="form-row"><label>備註</label><textarea id="ordNote" rows="2"></textarea></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="ghost" onclick="closeCheckout()">取消</button>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="outline" onclick="closeCheckout()">返回</button>
         <button class="primary" id="btnSubmitOrder" onclick="submitOrder()">送出訂單</button>
       </div>
     </div>
@@ -170,7 +278,7 @@
 
   <script>
     const GAS_URL = localStorage.getItem('vb_gas_url') || 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec';
-    const FALLBACK_IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="%23eae5db"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%236b675f" font-size="16">Phoenix & Viebucks</text></svg>';
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="%23ebe5d8"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%236e695f" font-size="15">Phoenix & Viebucks</text></svg>';
 
     const DEFAULT_PRODUCTS = [
       { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', vi: 'Thịt heo xào hành', en: 'Stir-fried Pork with Scallions', price: 80000, restockPrice: 55000, qty: 20, img: './images/IMG_5874.png', active: true },
@@ -179,6 +287,8 @@
       { id: 'st1', cat: 'steep', zh: '浸泡 100% Robusta 日曬', vi: 'Ngâm Robusta Natural', en: 'Steep Robusta 10g', price: 11000, restockPrice: 3800, qty: 1000, img: FALLBACK_IMG, active: true },
       { id: 'dr1', cat: 'drip', zh: '濾掛 100% Robusta 日曬', vi: 'Phin giấy Robusta Natural', en: 'Drip Robusta 12g', price: 12200, restockPrice: 7100, qty: 1000, img: FALLBACK_IMG, active: true }
     ];
+
+    const CAT_LABEL = { bento: '食事', bean: '熟豆', steep: '浸泡', drip: '濾掛' };
 
     let state = {
       lang: localStorage.getItem('vb_lang') || 'zh',
@@ -196,9 +306,7 @@
       el.className = isErr ? 'banner err' : 'banner';
       el.style.display = 'block';
     }
-
     function fmtVND(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' VND'; }
-
     function pName(p) { return p[state.lang] || p.zh || p.en || p.id; }
 
     function saveDraft() {
@@ -207,7 +315,6 @@
       updatePendingUI();
       updateCartBar();
     }
-
     function updatePendingUI() {
       const box = document.getElementById('pendingQueueBox');
       document.getElementById('pendingCount').textContent = state.pendingQueue.length;
@@ -229,27 +336,37 @@
 
     function switchTab(tab) {
       state.mode = tab === 'restock' ? 'restock' : 'retail';
-      document.getElementById('tab-retail').style.display = tab === 'retail' ? 'block' : 'none';
-      document.getElementById('tab-restock').style.display = tab === 'restock' ? 'block' : 'none';
-      document.getElementById('tab-b2b').style.display = tab === 'b2b' ? 'block' : 'none';
+      ['retail', 'restock', 'b2b'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
       if (tab === 'restock') syncRestockUI();
     }
 
-    function setCatFilter(cat) { state.cat = cat; renderProducts(); }
+    function setCatFilter(cat) {
+      state.cat = cat;
+      document.querySelectorAll('#catChips .chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.cat === cat);
+      });
+      renderProducts();
+    }
 
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const list = state.products.filter(p => state.cat === 'all' || p.cat === state.cat);
       grid.innerHTML = list.map(p => `
-        <div class="card">
-          <img src="${p.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${pName(p)}" />
-          <div class="card-body">
-            <div class="meta">${p.cat} · 庫存 ${p.qty ?? 0}</div>
-            <strong>${pName(p)}</strong>
-            <div class="price">${fmtVND(p.price)}</div>
-            <button class="primary" ${Number(p.qty) <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}', 'retail')">加入購物車</button>
+        <article class="card">
+          <div class="card-media">
+            <span class="stamp">${CAT_LABEL[p.cat] || p.cat}</span>
+            <img src="${p.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${pName(p)}" />
           </div>
-        </div>
+          <div class="card-body">
+            <h3 class="card-title serif">${pName(p)}</h3>
+            <div class="card-meta"><span>餘量 ${p.qty ?? 0}</span><span>${p.id}</span></div>
+            <div class="card-price">${fmtVND(p.price)}</div>
+            <button class="primary" ${Number(p.qty) <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}', 'retail')">放入提籃</button>
+          </div>
+        </article>
       `).join('');
     }
 
@@ -261,7 +378,7 @@
       if (existing) existing.qty += 1;
       else state.cart.push({ id: p.id, name: pName(p), price: unitPrice, qty: 1, cat: p.cat, mode });
       saveDraft();
-      showBanner(`已加入：${pName(p)}`);
+      showBanner(`已加入提籃：${pName(p)}`);
     }
 
     function updateCartBar() {
@@ -274,11 +391,10 @@
     function openCheckout() {
       const list = document.getElementById('cartItemsList');
       list.innerHTML = state.cart.length
-        ? state.cart.map(x => `<div style="display:flex;justify-content:space-between;padding:4px 0;"><span>${x.name} × ${x.qty}</span><span>${fmtVND(x.qty * x.price)}</span></div>`).join('')
-        : '<div class="meta">購物車目前為空</div>';
+        ? state.cart.map(x => `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;"><span>${x.name} × ${x.qty}</span><span>${fmtVND(x.qty * x.price)}</span></div>`).join('')
+        : '<div class="card-meta">提籃目前為空</div>';
       document.getElementById('checkoutModal').classList.add('open');
     }
-
     function closeCheckout() { document.getElementById('checkoutModal').classList.remove('open'); }
 
     async function postToGAS(payload) {
@@ -291,7 +407,7 @@
     }
 
     async function submitOrder() {
-      if (!state.cart.length) return showBanner('購物車為空', true);
+      if (!state.cart.length) return showBanner('提籃目前為空', true);
       const customer = document.getElementById('ordCustomer').value.trim();
       const phone = document.getElementById('ordPhone').value.trim();
       if (!customer || !phone) return showBanner('請填寫姓名與電話', true);
@@ -299,20 +415,16 @@
       const isRestock = state.cart.some(x => x.mode === 'restock');
       const total = state.cart.reduce((s, x) => s + x.qty * x.price, 0);
       const bentoAmount = state.cart.filter(x => x.cat === 'bento').reduce((s, x) => s + x.qty * x.price, 0);
-      const coffeeAmount = total - bentoAmount;
       const payload = {
         action: 'create',
         type: isRestock ? 'restock' : 'order',
         id: (isRestock ? 'RS-' : 'ORD-') + Date.now(),
-        customer,
-        phone,
+        customer, phone,
         address: document.getElementById('ordAddress').value.trim(),
         handlingMethod: document.getElementById('ordFulfillment').value,
         note: document.getElementById('ordNote').value.trim(),
         summary: state.cart.map(x => `${x.name} x${x.qty}`).join(', '),
-        amount: total,
-        bentoAmount,
-        coffeeAmount,
+        amount: total, bentoAmount, coffeeAmount: total - bentoAmount,
         items: state.cart
       };
 
@@ -320,21 +432,17 @@
       btn.disabled = true;
       try {
         const data = await postToGAS(payload);
-        if (!data || !data.ok) {
-          // 庫存不足等業務錯誤不塞入離線佇列
-          showBanner((data && data.error) || '送出失敗', true);
-          return;
-        }
+        if (!data || !data.ok) return showBanner((data && data.error) || '送出失敗', true);
         state.cart = [];
         saveDraft();
         closeCheckout();
-        showBanner('訂單已送出並同步至後台：' + payload.id);
+        showBanner('訂單已送出並同步：' + payload.id);
         fetchProductsFromGAS();
       } catch (_) {
         state.pendingQueue.push({ payload, createdAt: new Date().toISOString() });
         saveDraft();
         closeCheckout();
-        showBanner('網路異常，單據已暫存至待補傳佇列', true);
+        showBanner('連線逾時，單據已暫存於離線佇列', true);
       } finally {
         btn.disabled = false;
       }
@@ -347,13 +455,11 @@
         try {
           const data = await postToGAS(payload);
           if (!data || !data.ok) remaining.push(entry);
-        } catch (_) {
-          remaining.push(entry);
-        }
+        } catch (_) { remaining.push(entry); }
       }
       state.pendingQueue = remaining;
       saveDraft();
-      showBanner(remaining.length ? `仍有 ${remaining.length} 筆待補傳` : '所有待補傳單據已同步完成');
+      showBanner(remaining.length ? `仍有 ${remaining.length} 筆待補傳` : '離線單據已全數補傳');
     }
 
     async function submitInquiry() {
@@ -365,16 +471,16 @@
         phone: document.getElementById('b2bPhone').value.trim(),
         address: document.getElementById('b2bAddress').value.trim(),
         note: document.getElementById('b2bNote').value.trim(),
-        summary: 'B2B / 洽詢單'
+        summary: 'B2B / 洽詢書'
       };
       try {
         const data = await postToGAS(payload);
         if (!data || !data.ok) return showBanner((data && data.error) || '送出失敗', true);
-        showBanner('洽詢單已送出：' + payload.id);
+        showBanner('洽詢書已送出：' + payload.id);
       } catch (_) {
         state.pendingQueue.push({ payload, createdAt: new Date().toISOString() });
         saveDraft();
-        showBanner('網路異常，洽詢單已暫存', true);
+        showBanner('連線逾時，洽詢書已暫存', true);
       }
     }
 
@@ -383,7 +489,7 @@
       document.getElementById('restockLoginBox').style.display = authed ? 'none' : 'block';
       document.getElementById('restockCatalogBox').style.display = authed ? 'block' : 'none';
       if (authed) {
-        document.getElementById('rsSessionLabel').textContent = '已登入：' + state.restockAuth.username;
+        document.getElementById('rsSessionLabel').textContent = '已登入夥伴：' + state.restockAuth.username;
         renderRestockProducts();
       }
     }
@@ -393,13 +499,11 @@
       const password = document.getElementById('rsPass').value;
       try {
         const data = await postToGAS({ action: 'verifyRestockLogin', username, password });
-        if (!data || !data.ok) return showBanner((data && data.error) || '登入失敗', true);
+        if (!data || !data.ok) return showBanner('帳號或密碼有誤', true);
         state.restockAuth = { username };
         sessionStorage.setItem('vb_rs_auth', JSON.stringify(state.restockAuth));
         syncRestockUI();
-      } catch (_) {
-        showBanner('無法連線至驗證伺服器', true);
-      }
+      } catch (_) { showBanner('無法連線至驗證服務', true); }
     }
 
     function logoutRestock() {
@@ -412,15 +516,18 @@
       const grid = document.getElementById('restockGrid');
       if (!grid) return;
       grid.innerHTML = state.products.map(p => `
-        <div class="card">
-          <img src="${p.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${pName(p)}" />
-          <div class="card-body">
-            <div class="meta">${p.cat} · 庫存 ${p.qty ?? 0}</div>
-            <strong>${pName(p)}</strong>
-            <div class="price">叫貨價 ${fmtVND(p.restockPrice || p.price)}</div>
-            <button class="primary" onclick="addToCart('${p.id}', 'restock')">加入叫貨單</button>
+        <article class="card">
+          <div class="card-media">
+            <span class="stamp">${CAT_LABEL[p.cat] || p.cat}</span>
+            <img src="${p.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${pName(p)}" />
           </div>
-        </div>
+          <div class="card-body">
+            <h3 class="card-title serif">${pName(p)}</h3>
+            <div class="card-meta"><span>餘量 ${p.qty ?? 0}</span><span>${p.id}</span></div>
+            <div class="card-price">叫貨價 ${fmtVND(p.restockPrice || p.price)}</div>
+            <button class="primary" onclick="addToCart('${p.id}', 'restock')">加入叫貨提籃</button>
+          </div>
+        </article>
       `).join('');
     }
 
