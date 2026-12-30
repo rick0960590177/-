@@ -405,7 +405,6 @@
                         <button type="button" data-cf-filter="bean" onclick="setCoffeeFilter('bean')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">熟豆 1kg</button>
                         <button type="button" data-cf-filter="steep" onclick="setCoffeeFilter('steep')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">浸泡 10g</button>
                         <button type="button" data-cf-filter="drip" onclick="setCoffeeFilter('drip')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">濾掛 12g</button>
-                        <button type="button" data-cf-filter="3in1" onclick="setCoffeeFilter('3in1')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">3合1 咖啡</button>
                     </div>
                     <div class="flex items-center gap-1.5 flex-1 min-w-[220px] max-w-sm">
                         <input id="cf-search" type="search" oninput="setCoffeeSearch(this.value)" placeholder="搜尋配方 / 90R / Arabica…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1.5 text-xs focus:outline-none focus:border-matcha">
@@ -431,7 +430,6 @@
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-bean')" class="hover:text-matchaDark underline-offset-2 hover:underline">精品熟豆 (<span id="cf-cnt-bean">0</span>)</button>
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-steep')" class="hover:text-matchaDark underline-offset-2 hover:underline">浸泡式 (<span id="cf-cnt-steep">0</span>)</button>
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-drip')" class="hover:text-matchaDark underline-offset-2 hover:underline">濾掛式 (<span id="cf-cnt-drip">0</span>)</button>
-                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-3in1')" class="hover:text-matchaDark underline-offset-2 hover:underline">3合1 咖啡 (<span id="cf-cnt-3in1">0</span>)</button>
                     </div>
                     <span id="cf-result-count">共 27 款</span>
                 </div>
@@ -448,10 +446,6 @@
             <div id="sec-coffee-drip" class="space-y-2">
                 <h2 id="sec-drip-title" class="font-serif font-bold text-lg">濾掛式咖啡包（12g）</h2>
                 <div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-            </div>
-            <div id="sec-coffee-3in1" class="space-y-2">
-                <h2 id="sec-3in1-title" class="font-serif font-bold text-lg">3合1 咖啡</h2>
-                <div id="list-3in1" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
             </div>
             <div id="cf-empty" class="hidden text-xs text-muted py-8 text-center bg-[#fffdf9] border border-sand rounded-2xl">找不到符合條件的咖啡品項</div>
         </section>
@@ -479,7 +473,6 @@
                         <button type="button" data-rs-filter="bean" onclick="setRestockFilter('bean')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">熟豆 500g</button>
                         <button type="button" data-rs-filter="steep" onclick="setRestockFilter('steep')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">浸泡 10g</button>
                         <button type="button" data-rs-filter="drip" onclick="setRestockFilter('drip')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">濾掛 12g</button>
-                        <button type="button" data-rs-filter="3in1" onclick="setRestockFilter('3in1')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">3合1</button>
                         <button type="button" data-rs-filter="restock" onclick="setRestockFilter('restock')" class="rs-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9]">其他叫貨</button>
                         <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
                             <input id="rs-search" type="search" oninput="setRestockSearch(this.value)" placeholder="搜尋配方 / 90R / Đà Lạt…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1 text-xs focus:outline-none focus:border-matcha">
@@ -705,10 +698,10 @@
                 knowledgeTitle: '咖啡知識手冊', knowledgeSub: '快速理解越南 Robusta S16、Lâm Đồng Arabica S16、烘焙度與萃取邏輯。', toBrew: '前往沖煮器具教學 →',
                 brewTitle: '咖啡沖煮方式與器具教學', brewSub: '點擊卡片可開啟圖文並列的詳細步驟教學，並附互動計時器與粉水比換算。', toCoffee: '前往咖啡選購',
                 brewDetailBtn: '查看圖文教學 →', brewModalSub: '詳細圖文沖煮教學', brewStepsHeading: '分步操作圖解', brewTipHeading: '萃取小提醒',
-                secBento: '便當訂購（需提前 3 小時）', secBean: '精品熟豆（1kg）', secSteep: '浸泡式咖啡包（10g）', secDrip: '濾掛式咖啡包（12g）', sec3in1: '3合1 咖啡',
+                secBento: '便當訂購（需提前 3 小時）', secBean: '精品熟豆（1kg）', secSteep: '浸泡式咖啡包（10g）', secDrip: '濾掛式咖啡包（12g）',
                 rsLoginTitle: '叫貨專區登入', rsLoginDesc: '統一 500g 計價；浸泡式 10g、濾掛式 12g。', rsLoginBtn: '驗證並進入',
                 rsUser: '帳號', rsPass: '密碼', rsPanelTitle: '叫貨專區（已登入：', rsClear: '清空已選', rsLogout: '登出',
-                rsFilterAll: '全部', rsFilterBean: '熟豆 500g', rsFilterSteep: '浸泡 10g', rsFilterDrip: '濾掛 12g', rsFilter3in1: '3合1', rsFilterRestock: '其他叫貨', rsSearch: '搜尋配方 / 90R / Đà Lạt…',
+                rsFilterAll: '全部', rsFilterBean: '熟豆 500g', rsFilterSteep: '浸泡 10g', rsFilterDrip: '濾掛 12g', rsFilterRestock: '其他叫貨', rsSearch: '搜尋配方 / 90R / Đà Lạt…',
                 stockLabel: (n) => `庫存 ${n}`, soldOut: '暫時缺貨', syncOk: '商品已同步', syncOffline: '離線模式',
                 rsSubmitTitle: '送出叫貨單', rsCustomer: '客戶／門市名稱 *', rsPhone: '聯絡電話 *', rsAddress: '配送地址 *', rsSubmitBtn: '送出叫貨單', rsEmpty: '尚未選擇任何叫貨品項',
                 b2bTitle: 'B2B 批發與 OEM/ODM 詢價', b2bCompany: '公司／咖啡廳名稱 *', b2bPhone: '聯絡電話 / Zalo *', b2bVolume: '預估月用量（例：30kg / 500包）', b2bNote: '需求品項（熟豆／10g 浸泡／12g 濾掛）、包裝規格…', b2bSubmit: '送出 B2B 詢價',
@@ -754,10 +747,10 @@
                 knowledgeTitle: 'Coffee Knowledge Guide', knowledgeSub: 'Understand Robusta S16, Lâm Đồng Arabica S16, roast levels, and extraction basics.', toBrew: 'Go to Brew Guide →',
                 brewTitle: 'Brewing Methods & Equipment', brewSub: 'Click any card to open a step-by-step illustrated guide with timer and ratio calculator.', toCoffee: 'Shop Coffee',
                 brewDetailBtn: 'View Illustrated Guide →', brewModalSub: 'Illustrated Step-by-Step Guide', brewStepsHeading: 'Visual Steps', brewTipHeading: 'Brewing Tip',
-                secBento: 'Bento Meals (3h Advance Notice)', secBean: 'Whole Beans (1kg)', secSteep: 'Steeping Coffee Bags (10g)', secDrip: 'Drip Coffee Bags (12g)', sec3in1: '3-in-1 Coffee',
+                secBento: 'Bento Meals (3h Advance Notice)', secBean: 'Whole Beans (1kg)', secSteep: 'Steeping Coffee Bags (10g)', secDrip: 'Drip Coffee Bags (12g)',
                 rsLoginTitle: 'Restock Portal Login', rsLoginDesc: 'Standard 500g pricing; Steep 10g, Drip 12g.', rsLoginBtn: 'Sign In',
                 rsUser: 'Username', rsPass: 'Password', rsPanelTitle: 'Restock Portal (User: ', rsClear: 'Clear', rsLogout: 'Logout',
-                rsFilterAll: 'All', rsFilterBean: 'Beans 500g', rsFilterSteep: 'Steep 10g', rsFilterDrip: 'Drip 12g', rsFilter3in1: '3-in-1', rsFilterRestock: 'Other Restock', rsSearch: 'Search blend / 90R / Đà Lạt…',
+                rsFilterAll: 'All', rsFilterBean: 'Beans 500g', rsFilterSteep: 'Steep 10g', rsFilterDrip: 'Drip 12g', rsFilterRestock: 'Other Restock', rsSearch: 'Search blend / 90R / Đà Lạt…',
                 stockLabel: (n) => `Stock: ${n}`, soldOut: 'Sold out', syncOk: 'Synced', syncOffline: 'Offline',
                 rsSubmitTitle: 'Submit Restock Order', rsCustomer: 'Store / Client Name *', rsPhone: 'Phone *', rsAddress: 'Delivery Address *', rsSubmitBtn: 'Submit Restock Order', rsEmpty: 'No restock items selected',
                 b2bTitle: 'B2B Wholesale & OEM/ODM Inquiry', b2bCompany: 'Company / Café Name *', b2bPhone: 'Phone / Zalo *', b2bVolume: 'Est. Monthly Volume (e.g., 30kg)', b2bNote: 'Products needed, packaging specs…', b2bSubmit: 'Submit B2B Inquiry',
@@ -803,10 +796,10 @@
                 knowledgeTitle: 'Cẩm nang kiến thức cà phê', knowledgeSub: 'Hiểu nhanh Robusta S16, Arabica Lâm Đồng S16, mức độ rang và chiết xuất.', toBrew: 'Xem hướng dẫn pha chế →',
                 brewTitle: 'Hướng dẫn pha chế & dụng cụ', brewSub: 'Nhấn vào thẻ để xem hướng dẫn minh họa từng bước, đồng hồ đếm ngược và tính tỷ lệ nước.', toCoffee: 'Chọn mua cà phê',
                 brewDetailBtn: 'Xem hướng dẫn chi tiết →', brewModalSub: 'Hướng dẫn pha chế minh họa', brewStepsHeading: 'Các bước thực hiện', brewTipHeading: 'Mẹo chiết xuất',
-                secBento: 'Cơm hộp (Đặt trước 3 giờ)', secBean: 'Cà phê hạt rang (1kg)', secSteep: 'Túi ngâm cà phê (10g)', secDrip: 'Cà phê phin giấy (12g)', sec3in1: 'Cà phê 3 trong 1',
+                secBento: 'Cơm hộp (Đặt trước 3 giờ)', secBean: 'Cà phê hạt rang (1kg)', secSteep: 'Túi ngâm cà phê (10g)', secDrip: 'Cà phê phin giấy (12g)',
                 rsLoginTitle: 'Đăng nhập khu nhập hàng', rsLoginDesc: 'Quy cách 500g; Túi ngâm 10g, Phin giấy 12g.', rsLoginBtn: 'Xác thực & Vào',
                 rsUser: 'Tài khoản', rsPass: 'Mật khẩu', rsPanelTitle: 'Khu nhập hàng (User: ', rsClear: 'Xóa đã chọn', rsLogout: 'Đăng xuất',
-                rsFilterAll: 'Tất cả', rsFilterBean: 'Hạt 500g', rsFilterSteep: 'Ngâm 10g', rsFilterDrip: 'Phin 12g', rsFilter3in1: '3in1', rsFilterRestock: 'Nhập khác', rsSearch: 'Tìm công thức / 90R / Đà Lạt…',
+                rsFilterAll: 'Tất cả', rsFilterBean: 'Hạt 500g', rsFilterSteep: 'Ngâm 10g', rsFilterDrip: 'Phin 12g', rsFilterRestock: 'Nhập khác', rsSearch: 'Tìm công thức / 90R / Đà Lạt…',
                 stockLabel: (n) => `Kho: ${n}`, soldOut: 'Tạm hết', syncOk: 'Đã đồng bộ', syncOffline: 'Ngoại tuyến',
                 rsSubmitTitle: 'Gửi đơn nhập hàng', rsCustomer: 'Tên khách / Quán *', rsPhone: 'Số điện thoại *', rsAddress: 'Địa chỉ giao hàng *', rsSubmitBtn: 'Gửi đơn nhập hàng', rsEmpty: 'Chưa chọn sản phẩm nhập hàng',
                 b2bTitle: 'Báo giá sỉ B2B & OEM/ODM', b2bCompany: 'Tên công ty / Quán cà phê *', b2bPhone: 'SĐT / Zalo *', b2bVolume: 'Sản lượng dự kiến/tháng (vd: 30kg)', b2bNote: 'Sản phẩm, quy cách đóng gói…', b2bSubmit: 'Gửi yêu cầu B2B',
@@ -1187,16 +1180,6 @@
             { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 13700 },
             { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 14200 },
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 15200 },
-            { id: '3in1_01', cat: '3in1', zh: '越式海鹽椰香拿鐵', en: 'Vietnamese Sea Salt Coconut Latte', vi: 'Cà Phê Sữa Dừa Muối Biển Kiểu Việt', price: 8000 },
-            { id: '3in1_02', cat: '3in1', zh: '茶胺酸深焙焦糖厚拿鐵', en: 'L-Theanine Dark Caramel Latte', vi: 'Cà Phê Latte Caramel Rang Đậm L-Theanine', price: 8000 },
-            { id: '3in1_03', cat: '3in1', zh: '桂花烏龍微糖鴛鴦', en: 'Osmanthus Oolong Coffee Latte', vi: 'Cà Phê Ô Long Hoa Mộc Ít Ngọt', price: 8000 },
-            { id: '3in1_04', cat: '3in1', zh: '經典越式煉乳冰咖啡', en: 'Classic Vietnamese Condensed Milk Coffee', vi: 'Cà Phê Sữa Đặc Truyền Thống', price: 8000 },
-            { id: '3in1_05', cat: '3in1', zh: '法式榛果黑可可摩卡', en: 'French Hazelnut Dark Cocoa Mocha', vi: 'Mocha Socola Đen Hạt Phỉ Kiểu Pháp', price: 8000 },
-            { id: '3in1_06', cat: '3in1', zh: '宇治抹茶濃縮拿鐵', en: 'Uji Matcha Espresso Latte', vi: 'Latte Cà Phê Matcha Uji', price: 8000 },
-            { id: '3in1_07', cat: '3in1', zh: '沖繩黑糖黃豆粉拿鐵', en: 'Okinawa Brown Sugar Soybean Latte', vi: 'Latte Đường Đen Okinawa & Bột Đậu Nành', price: 8000 },
-            { id: '3in1_08', cat: '3in1', zh: '義式提拉米蘇風味拿鐵', en: 'Italian Tiramisu Style Latte', vi: 'Latte Vị Tiramisu Kiểu Ý', price: 8000 },
-            { id: '3in1_09', cat: '3in1', zh: '燕麥奶堅果生酮拿鐵', en: 'Oat Milk Nut Keto Latte', vi: 'Latte Keto Hạt & Sữa Yến Mạch', price: 8000 },
-            { id: '3in1_10', cat: '3in1', zh: '白咖啡炭焙核桃拿鐵', en: 'Charcoal Roasted Walnut White Coffee', vi: 'Cà Phê Trắng Óc Chó Rang Than', price: 8000 },
         ];
 
         const DEFAULT_COFFEE_META = {
@@ -1527,10 +1510,10 @@
 
             setTxt('knowledge-title', d.knowledgeTitle); setTxt('knowledge-subtitle', d.knowledgeSub); setTxt('knowledge-to-brew-btn', d.toBrew);
             setTxt('brew-title', d.brewTitle); setTxt('brew-subtitle', d.brewSub); setTxt('brew-to-coffee-btn', d.toCoffee);
-            setTxt('sec-bento-title', d.secBento); setTxt('sec-bean-title', d.secBean); setTxt('sec-steep-title', d.secSteep); setTxt('sec-drip-title', d.secDrip); setTxt('sec-3in1-title', d.sec3in1);
+            setTxt('sec-bento-title', d.secBento); setTxt('sec-bean-title', d.secBean); setTxt('sec-steep-title', d.secSteep); setTxt('sec-drip-title', d.secDrip);
 
             document.querySelectorAll('.cf-filter-btn').forEach(b => {
-                const map = { all: d.rsFilterAll, bean: d.secBean.replace(/（.*）|\s*\(.*\)/, ''), steep: d.rsFilterSteep, drip: d.rsFilterDrip, '3in1': d.sec3in1 };
+                const map = { all: d.rsFilterAll, bean: d.secBean.replace(/（.*）|\s*\(.*\)/, ''), steep: d.rsFilterSteep, drip: d.rsFilterDrip };
                 if (map[b.dataset.cfFilter]) b.textContent = map[b.dataset.cfFilter];
             });
             setPh('cf-search', d.rsSearch);
@@ -1540,7 +1523,7 @@
             setPh('login-user', d.rsUser); setPh('login-pass', d.rsPass);
             setTxt('rs-panel-title', d.rsPanelTitle); setTxt('rs-clear-btn', d.rsClear); setTxt('rs-logout-btn', d.rsLogout);
             document.querySelectorAll('.rs-filter-btn').forEach(b => {
-                const map = { all: d.rsFilterAll, bean: d.rsFilterBean, steep: d.rsFilterSteep, drip: d.rsFilterDrip, '3in1': d.rsFilter3in1, restock: d.rsFilterRestock };
+                const map = { all: d.rsFilterAll, bean: d.rsFilterBean, steep: d.rsFilterSteep, drip: d.rsFilterDrip, restock: d.rsFilterRestock };
                 if (map[b.dataset.rsFilter]) b.textContent = map[b.dataset.rsFilter];
             });
             setPh('rs-search', d.rsSearch); setTxt('rs-reset-btn', resetTxt);
@@ -2042,34 +2025,27 @@
             const beans = CATALOG.filter(p => p.cat === 'bean' && matchCoffeeItem(p));
             const steeps = CATALOG.filter(p => p.cat === 'steep' && matchCoffeeItem(p));
             const drips = CATALOG.filter(p => p.cat === 'drip' && matchCoffeeItem(p));
-            const threeInOnes = CATALOG.filter(p => p.cat === '3in1' && matchCoffeeItem(p));
 
             const secBean = document.getElementById('sec-coffee-bean');
             const secSteep = document.getElementById('sec-coffee-steep');
             const secDrip = document.getElementById('sec-coffee-drip');
-            const sec3in1 = document.getElementById('sec-coffee-3in1');
             const emptyEl = document.getElementById('cf-empty');
 
             if (secBean) secBean.classList.toggle('hidden', beans.length === 0);
             if (secSteep) secSteep.classList.toggle('hidden', steeps.length === 0);
             if (secDrip) secDrip.classList.toggle('hidden', drips.length === 0);
-            if (sec3in1) sec3in1.classList.toggle('hidden', threeInOnes.length === 0);
 
             document.getElementById('list-bean').innerHTML = beans.map(p => makeCard(p, true)).join('');
             document.getElementById('list-steep').innerHTML = steeps.map(p => makeCard(p, true)).join('');
             document.getElementById('list-drip').innerHTML = drips.map(p => makeCard(p, true)).join('');
-            const list3in1 = document.getElementById('list-3in1');
-            if (list3in1) list3in1.innerHTML = threeInOnes.map(p => makeCard(p, true)).join('');
 
             const cntBean = document.getElementById('cf-cnt-bean');
             const cntSteep = document.getElementById('cf-cnt-steep');
             const cntDrip = document.getElementById('cf-cnt-drip');
-            const cnt3in1 = document.getElementById('cf-cnt-3in1');
-            const totalCnt = beans.length + steeps.length + drips.length + threeInOnes.length;
+            const totalCnt = beans.length + steeps.length + drips.length;
             if (cntBean) cntBean.textContent = beans.length;
             if (cntSteep) cntSteep.textContent = steeps.length;
             if (cntDrip) cntDrip.textContent = drips.length;
-            if (cnt3in1) cnt3in1.textContent = threeInOnes.length;
 
             const resEl = document.getElementById('cf-result-count');
             if (resEl) {
@@ -2139,7 +2115,6 @@
             if (cat === 'restock') return currentLang === 'zh' ? '叫貨' : (currentLang === 'vi' ? 'Gói' : 'Pack');
             if (cat === 'steep') return '10g';
             if (cat === 'drip') return '12g';
-            if (cat === '3in1') return currentLang === 'zh' ? '3合1' : (currentLang === 'vi' ? '3in1' : '3-in-1');
             if (!isRetail) return '500g';
             return '1kg';
         }
