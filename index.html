@@ -1479,7 +1479,7 @@
         }
 
         function applyLanguage() {
-            setTimeout(() => { if (typeof applyExtendedI18n === 'function') applyExtendedI18n(); }, 0);
+            
             const d = t();
             document.documentElement.lang = d.htmlLang;
             document.title = d.docTitle;
@@ -2284,7 +2284,9 @@
                 throw new Error(`GAS response error (HTTP ${res.status})`);
             }
             if (!res.ok || !data || data.ok === false) {
-                throw new Error((data && data.error) || `HTTP ${res.status}`);
+                const err = new Error((data && data.error) || `HTTP ${res.status}`);
+                err.isBusinessError = Boolean(data && data.error);
+                throw err;
             }
             return data;
         }
@@ -2494,7 +2496,7 @@
                 toast(`${id}`);
             } catch (err) {
                 const msg = String(err && err.message || '');
-                if (/庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
+                if ((err && err.isBusinessError) || /庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
                     loadRemoteProducts(false);
                     toast(msg);
                 } else {
@@ -2530,7 +2532,7 @@
                 toast(`${id}`);
             } catch (err) {
                 const msg = String(err && err.message || '');
-                if (/庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
+                if ((err && err.isBusinessError) || /庫存|stock|下架|inactive|找不到|not found/i.test(msg)) {
                     loadRemoteProducts(false);
                     toast(msg);
                 } else {
