@@ -203,6 +203,7 @@
                             <option value="bean">精品熟豆 1kg (bean)</option>
                             <option value="steep">浸泡式 10g (steep)</option>
                             <option value="drip">濾掛耳 12g (drip)</option>
+                            <option value="3in1">3合1即溶 (3in1)</option>
                             <option value="restock">叫貨專區獨立品項 (restock)</option>
                         </select>
                     </div>
@@ -287,7 +288,7 @@
                 <button onclick="closeSyncAllModal()" class="text-muted">✕</button>
             </div>
             <div class="text-xs bg-clay/10 text-clay border border-clay/30 rounded-xl px-3 py-2 leading-relaxed">
-                此操作會以目前後台畫面上的 <strong id="sync-all-count">0</strong> 項產品<strong>整表覆蓋</strong> Google Sheets 的 <code>products</code> 工作表（適合首次初始化）。若只是新增或修改單一商品，直接按儲存即會即時同步。
+                此操作會以目前後台畫面上的 <strong id="sync-all-count">0</strong> 項主產品<strong>整表覆蓋</strong> Google Sheets 的 <code>products</code> 工作表（適合首次初始化）。若只是新增或修改單一商品，直接按儲存即會即時同步。
             </div>
             <div class="flex gap-2 pt-1">
                 <button id="sync-all-confirm-btn" onclick="confirmSyncAllProductsToGAS(this)" class="flex-1 py-2.5 rounded-xl bg-matcha text-washi text-xs font-bold">確認整表推送</button>
@@ -350,7 +351,7 @@
     <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs px-4 py-2 rounded-full shadow-lg z-50 max-w-[90vw] text-center">訊息</div>
 
     <script>
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyV3UlnAG0-57mm1APSmDpl6IzHIVaKMTsauHAJ2wUNVIsoXrzBh_SJIWi6wxofqud8NQ/exec';
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyHcgQ4vAE-zP-B3GUq0NZKweCneFQpqRToi05Eao8p7LPq5TbSfZuvQ8RxlLm38M7u/exec';
         const STORAGE_KEYS = { products: 'vb_admin_products_v2', accounts: 'vb_admin_restock_accounts_v1', records: 'vb_admin_records_v1' };
 
         let currentView = 'grid', activeProdCat = 'all', prodSearch = '', recordStatusFilter = 'all', recordSearch = '', selectedRecordId = '';
@@ -365,7 +366,7 @@
             completed: { label: '已完成', step: 4, badge: 'bg-matcha text-washi border-matcha' },
             cancelled: { label: '已取消', step: 0, badge: 'bg-sand text-muted border-sand' },
         };
-        const CAT_LABELS = { bento: '便當', bean: '熟豆 1kg', steep: '浸泡 10g', drip: '濾掛 12g', restock: '叫貨獨立' };
+        const CAT_LABELS = { bento: '便當', bean: '熟豆 1kg', steep: '浸泡 10g', drip: '濾掛 12g', '3in1': '3合1即溶', restock: '叫貨獨立' };
 
         const defaultProducts = [
             { id: 'b7', cat: 'bento', zh: '蔥爆豬肉', en: 'Stir-Fried Pork with Scallions', vi: 'Thịt heo xào hành', price: 80000, restockPrice: '', stock: 30, img: './images/IMG_5874.png', blend: '', roast: '', active: true },
@@ -571,20 +572,24 @@
         }
 
         function openSyncAllModal() {
-            document.getElementById('sync-all-count').textContent = products.length;
+            const masterCount = products.filter(p => String(p.cat || '').toLowerCase() !== 'restock' && !String(p.id || '').startsWith('r_')).length;
+            document.getElementById('sync-all-count').textContent = masterCount;
             document.getElementById('sync-all-confirm-modal').classList.remove('hidden');
         }
         function closeSyncAllModal() { document.getElementById('sync-all-confirm-modal').classList.add('hidden'); }
         async function confirmSyncAllProductsToGAS(btn) {
             setBtnLoading(btn, true, '推送中…');
-            const res = await postToGAS({ action: 'syncAllProducts', products });
+            const masterProducts = products.filter(p => String(p.cat || '').toLowerCase() !== 'restock' && !String(p.id || '').startsWith('r_'));
+            const res = await postToGAS({ action: 'syncAllProducts', products: masterProducts });
             setBtnLoading(btn, false);
             closeSyncAllModal();
             if (res.ok) {
-                if (Array.isArray(res.data.products)) products = res.data.products.map(normalizeProduct);
+                const restockDerived = products.filter(p => String(p.cat || '').toLowerCase() === 'restock' || String(p.id || '').startsWith('r_'));
+                const synced = Array.isArray(res.data.products) ? res.data.products.map(normalizeProduct) : masterProducts;
+                products = [...synced, ...restockDerived];
                 saveLocal();
                 setSyncBadge(`已推送 ${fmtTimeShort()}`, 'ok');
-                showToast(`已成功同步 ${products.length} 項產品至 Google Sheets`);
+                showToast(`已成功同步 ${synced.length} 項主產品至 Google Sheets`);
                 render();
             } else {
                 setSyncBadge('推送失敗', 'err');
@@ -1034,6 +1039,7 @@
                 { id: 'bean', label: '熟豆 1kg' },
                 { id: 'steep', label: '浸泡式' },
                 { id: 'drip', label: '濾掛耳' },
+                { id: '3in1', label: '3合1即溶' },
                 { id: 'restock', label: '叫貨獨立' }
             ];
             return `<div class="fade-in space-y-3.5">
@@ -1278,6 +1284,8 @@
             const username = document.getElementById('acc-user').value.trim();
             const password = document.getElementById('acc-pass').value.trim();
             if (!username || !password) return showToast('請填寫帳號與密碼', true);
+            const isDuplicate = restockAccounts.some((a, i) => i !== idx && String(a.username || '').trim().toLowerCase() === username.toLowerCase());
+            if (isDuplicate) return showToast(`帳號「${username}」已存在`, true);
             const acc = { username, password, label: document.getElementById('acc-label').value.trim(), active: document.getElementById('acc-active').checked };
             const nextAccounts = restockAccounts.slice();
             if (idx >= 0) nextAccounts[idx] = acc; else nextAccounts.push(acc);
