@@ -405,6 +405,7 @@
                         <button type="button" data-cf-filter="bean" onclick="setCoffeeFilter('bean')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">熟豆 1kg</button>
                         <button type="button" data-cf-filter="steep" onclick="setCoffeeFilter('steep')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">浸泡 10g</button>
                         <button type="button" data-cf-filter="drip" onclick="setCoffeeFilter('drip')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">濾掛 12g</button>
+                        <button type="button" data-cf-filter="3in1" onclick="setCoffeeFilter('3in1')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-[#fffdf9] text-ink transition">3合1即溶</button>
                     </div>
                     <div class="flex items-center gap-1.5 flex-1 min-w-[220px] max-w-sm">
                         <input id="cf-search" type="search" oninput="setCoffeeSearch(this.value)" placeholder="搜尋配方 / 90R / Arabica…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1.5 text-xs focus:outline-none focus:border-matcha">
@@ -430,6 +431,7 @@
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-bean')" class="hover:text-matchaDark underline-offset-2 hover:underline">精品熟豆 (<span id="cf-cnt-bean">0</span>)</button>
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-steep')" class="hover:text-matchaDark underline-offset-2 hover:underline">浸泡式 (<span id="cf-cnt-steep">0</span>)</button>
                         <button type="button" onclick="jumpCoffeeSection('sec-coffee-drip')" class="hover:text-matchaDark underline-offset-2 hover:underline">濾掛式 (<span id="cf-cnt-drip">0</span>)</button>
+                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-3in1')" class="hover:text-matchaDark underline-offset-2 hover:underline">3合1即溶 (<span id="cf-cnt-3in1">0</span>)</button>
                     </div>
                     <span id="cf-result-count">共 27 款</span>
                 </div>
@@ -446,6 +448,10 @@
             <div id="sec-coffee-drip" class="space-y-2">
                 <h2 id="sec-drip-title" class="font-serif font-bold text-lg">濾掛式咖啡包（12g）</h2>
                 <div id="list-drip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </div>
+            <div id="sec-coffee-3in1" class="space-y-2">
+                <h2 id="sec-3in1-title" class="font-serif font-bold text-lg">3合1 即溶咖啡</h2>
+                <div id="list-3in1" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
             </div>
             <div id="cf-empty" class="hidden text-xs text-muted py-8 text-center bg-[#fffdf9] border border-sand rounded-2xl">找不到符合條件的咖啡品項</div>
         </section>
@@ -1180,6 +1186,16 @@
             { id: 'dr7', cat: 'drip', zh: '濾掛 精品 50R : 50A', en: 'Drip Bag Premium 50R : 50A', vi: 'Phin giấy 50R : 50A', price: 13700 },
             { id: 'dr8', cat: 'drip', zh: '濾掛 香氣 30R : 70A', en: 'Drip Bag Floral 30R : 70A', vi: 'Phin giấy 30R : 70A', price: 14200 },
             { id: 'dr9', cat: 'drip', zh: '濾掛 100% Arabica 大叻', en: 'Drip Bag 100% Arabica', vi: 'Phin giấy 100% Arabica', price: 15200 },
+            { id: '3in1_01', cat: '3in1', zh: '越式海鹽椰香拿鐵', en: 'Vietnamese Sea Salt Coconut Latte', vi: 'Cà Phê Sữa Dừa Muối Biển Kiểu Việt', price: 8000, stock: 10000, active: true },
+            { id: '3in1_02', cat: '3in1', zh: '茶胺酸深焙焦糖厚拿鐵', en: 'L-Theanine Dark Caramel Latte', vi: 'Cà Phê Latte Caramel Rang Đậm L-Theanine', price: 8000, stock: 10000, active: true },
+            { id: '3in1_03', cat: '3in1', zh: '桂花烏龍微糖鴛鴦', en: 'Osmanthus Oolong Coffee Latte', vi: 'Cà Phê Ô Long Hoa Mộc Ít Ngọt', price: 8000, stock: 10000, active: true },
+            { id: '3in1_04', cat: '3in1', zh: '經典越式煉乳冰咖啡', en: 'Classic Vietnamese Condensed Milk Coffee', vi: 'Cà Phê Sữa Đặc Truyền Thống', price: 8000, stock: 10000, active: true },
+            { id: '3in1_05', cat: '3in1', zh: '法式榛果黑可可摩卡', en: 'French Hazelnut Dark Cocoa Mocha', vi: 'Mocha Socola Đen Hạt Phỉ Kiểu Pháp', price: 8000, stock: 10000, active: true },
+            { id: '3in1_06', cat: '3in1', zh: '宇治抹茶濃縮拿鐵', en: 'Uji Matcha Espresso Latte', vi: 'Latte Cà Phê Matcha Uji', price: 8000, stock: 10000, active: true },
+            { id: '3in1_07', cat: '3in1', zh: '沖繩黑糖黃豆粉拿鐵', en: 'Okinawa Brown Sugar Soybean Latte', vi: 'Latte Đường Đen Okinawa & Bột Đậu Nành', price: 8000, stock: 10000, active: true },
+            { id: '3in1_08', cat: '3in1', zh: '義式提拉米蘇風味拿鐵', en: 'Italian Tiramisu Style Latte', vi: 'Latte Vị Tiramisu Kiểu Ý', price: 8000, stock: 10000, active: true },
+            { id: '3in1_09', cat: '3in1', zh: '燕麥奶堅果生酮拿鐵', en: 'Oat Milk Nut Keto Latte', vi: 'Latte Keto Hạt & Sữa Yến Mạch', price: 8000, stock: 10000, active: true },
+            { id: '3in1_10', cat: '3in1', zh: '白咖啡炭焙核桃拿鐵', en: 'Charcoal Roasted Walnut White Coffee', vi: 'Cà Phê Trắng Óc Chó Rang Than', price: 8000, stock: 10000, active: true },
         ];
 
         const DEFAULT_COFFEE_META = {
@@ -1479,7 +1495,7 @@
         }
 
         function applyLanguage() {
-            
+            if (typeof applyExtendedI18n === 'function') applyExtendedI18n();
             const d = t();
             document.documentElement.lang = d.htmlLang;
             document.title = d.docTitle;
@@ -2025,27 +2041,34 @@
             const beans = CATALOG.filter(p => p.cat === 'bean' && matchCoffeeItem(p));
             const steeps = CATALOG.filter(p => p.cat === 'steep' && matchCoffeeItem(p));
             const drips = CATALOG.filter(p => p.cat === 'drip' && matchCoffeeItem(p));
+            const instant3in1 = CATALOG.filter(p => p.cat === '3in1' && matchCoffeeItem(p));
 
             const secBean = document.getElementById('sec-coffee-bean');
             const secSteep = document.getElementById('sec-coffee-steep');
             const secDrip = document.getElementById('sec-coffee-drip');
+            const sec3in1 = document.getElementById('sec-coffee-3in1');
             const emptyEl = document.getElementById('cf-empty');
 
             if (secBean) secBean.classList.toggle('hidden', beans.length === 0);
             if (secSteep) secSteep.classList.toggle('hidden', steeps.length === 0);
             if (secDrip) secDrip.classList.toggle('hidden', drips.length === 0);
+            if (sec3in1) sec3in1.classList.toggle('hidden', instant3in1.length === 0);
 
             document.getElementById('list-bean').innerHTML = beans.map(p => makeCard(p, true)).join('');
             document.getElementById('list-steep').innerHTML = steeps.map(p => makeCard(p, true)).join('');
             document.getElementById('list-drip').innerHTML = drips.map(p => makeCard(p, true)).join('');
+            const list3in1El = document.getElementById('list-3in1');
+            if (list3in1El) list3in1El.innerHTML = instant3in1.map(p => makeCard(p, true)).join('');
 
             const cntBean = document.getElementById('cf-cnt-bean');
             const cntSteep = document.getElementById('cf-cnt-steep');
             const cntDrip = document.getElementById('cf-cnt-drip');
-            const totalCnt = beans.length + steeps.length + drips.length;
+            const cnt3in1 = document.getElementById('cf-cnt-3in1');
+            const totalCnt = beans.length + steeps.length + drips.length + instant3in1.length;
             if (cntBean) cntBean.textContent = beans.length;
             if (cntSteep) cntSteep.textContent = steeps.length;
             if (cntDrip) cntDrip.textContent = drips.length;
+            if (cnt3in1) cnt3in1.textContent = instant3in1.length;
 
             const resEl = document.getElementById('cf-result-count');
             if (resEl) {
