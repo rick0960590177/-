@@ -398,7 +398,7 @@
         </section>
 
         <section id="view-coffee" class="hidden space-y-5">
-            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5 space-y-2.5">
+            <div class="bg-[#fffdf9] border border-sand rounded-2xl p-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
                         <button type="button" data-cf-filter="all" onclick="setCoffeeFilter('all')" class="cf-filter-btn px-3 py-1 rounded-full border border-sand bg-matcha text-washi font-bold transition">全部</button>
@@ -411,29 +411,6 @@
                         <input id="cf-search" type="search" oninput="setCoffeeSearch(this.value)" placeholder="搜尋配方 / 90R / Arabica…" class="flex-1 min-w-0 bg-washi border border-sand rounded-full px-3 py-1.5 text-xs focus:outline-none focus:border-matcha">
                         <button type="button" id="cf-reset-btn" onclick="resetCoffeeFilters()" class="shrink-0 px-3 py-1.5 rounded-full border border-sand bg-oat text-ink text-xs font-medium hover:border-matcha transition">重設</button>
                     </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] border-t border-sand/70 pt-2">
-                    <span class="lbl-blend text-muted mr-0.5">配方：</span>
-                    <button type="button" data-cf-blend="all" onclick="setCoffeeBlend('all')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
-                    <button type="button" data-cf-blend="100R" onclick="setCoffeeBlend('100R')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">100R</button>
-                    <button type="button" data-cf-blend="80R:20A" onclick="setCoffeeBlend('80R:20A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">80R:20A</button>
-                    <button type="button" data-cf-blend="50R:50A" onclick="setCoffeeBlend('50R:50A')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">50R:50A</button>
-                    <button type="button" data-cf-blend="Arabica" onclick="setCoffeeBlend('Arabica')" class="cf-blend-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">Arabica</button>
-                    <span class="lbl-roast text-muted ml-2 mr-0.5">烘焙度：</span>
-                    <button type="button" data-cf-roast="all" onclick="setCoffeeRoast('all')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-oat font-bold">全部</button>
-                    <button type="button" data-cf-roast="light-med" onclick="setCoffeeRoast('light-med')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">淺中焙</button>
-                    <button type="button" data-cf-roast="medium" onclick="setCoffeeRoast('medium')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中焙</button>
-                    <button type="button" data-cf-roast="med-dark" onclick="setCoffeeRoast('med-dark')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">中深焙</button>
-                    <button type="button" data-cf-roast="dark" onclick="setCoffeeRoast('dark')" class="cf-roast-btn px-2.5 py-0.5 rounded-full border border-sand bg-[#fffdf9]">深焙</button>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted border-t border-sand/70 pt-2">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-bean')" class="hover:text-matchaDark underline-offset-2 hover:underline">精品熟豆 (<span id="cf-cnt-bean">0</span>)</button>
-                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-steep')" class="hover:text-matchaDark underline-offset-2 hover:underline">浸泡式 (<span id="cf-cnt-steep">0</span>)</button>
-                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-drip')" class="hover:text-matchaDark underline-offset-2 hover:underline">濾掛式 (<span id="cf-cnt-drip">0</span>)</button>
-                        <button type="button" onclick="jumpCoffeeSection('sec-coffee-3in1')" class="hover:text-matchaDark underline-offset-2 hover:underline">3合1即溶 (<span id="cf-cnt-3in1">0</span>)</button>
-                    </div>
-                    <span id="cf-result-count">共 27 款</span>
                 </div>
             </div>
 
