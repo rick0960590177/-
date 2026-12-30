@@ -2115,8 +2115,9 @@
             if (cat === 'restock') return currentLang === 'zh' ? '叫貨' : (currentLang === 'vi' ? 'Gói' : 'Pack');
             if (cat === 'steep') return '10g';
             if (cat === 'drip') return '12g';
+            if (cat === '3in1') return '18g';
             if (!isRetail) return '500g';
-            return '18g';
+            return '1kg';
         }
         function makeCard(p, isRetail) {
             const price = isRetail ? getRetailPrice(p) : p.price;
