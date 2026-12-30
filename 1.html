@@ -1,4 +1,4 @@
-html_content = '''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
@@ -464,7 +464,7 @@ html_content = '''<!DOCTYPE html>
                 const hasCustom = p.restockPrice !== '' && p.restockPrice !== undefined && Number.isFinite(Number(p.restockPrice));
                 const isBean = cat === 'bean';
                 const restockPrice = hasCustom ? Number(p.restockPrice) : (isBean ? calcRestockPrice(p.price) : Number(p.price || 0));
-                const add500g = isBean && !/\\(500g\\)|500g/i.test(String(p.zh || ''));
+                const add500g = isBean && !/\(500g\)|500g/i.test(String(p.zh || ''));
                 const zh = String(p.zh || '').trim();
                 const en = String(p.en || '').trim();
                 const vi = String(p.vi || '').trim();
@@ -474,8 +474,8 @@ html_content = '''<!DOCTYPE html>
                     sourceId: baseId,
                     cat: 'restock',
                     zh: add500g ? `${zh} (500g)` : zh,
-                    en: add500g && en && !/\\(500g\\)|500g/i.test(en) ? `${en} (500g)` : en,
-                    vi: add500g && vi && !/\\(500g\\)|500g/i.test(vi) ? `${vi} 500g` : vi,
+                    en: add500g && en && !/\(500g\)|500g/i.test(en) ? `${en} (500g)` : en,
+                    vi: add500g && vi && !/\(500g\)|500g/i.test(vi) ? `${vi} 500g` : vi,
                     price: restockPrice,
                     restockPrice: restockPrice,
                     stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
@@ -567,7 +567,7 @@ html_content = '''<!DOCTYPE html>
                 const text = await res.text();
                 let data = null;
                 try { data = JSON.parse(text); } catch {
-                    const preview = text.slice(0, 160).replace(/\\s+/g, ' ');
+                    const preview = text.slice(0, 160).replace(/\s+/g, ' ');
                     return { ok: false, error: `GAS 回傳非 JSON（HTTP ${res.status}）：${preview || '請確認部署權限為「所有人」'}` };
                 }
                 if (!res.ok || !data || data.ok === false) {
@@ -595,7 +595,7 @@ html_content = '''<!DOCTYPE html>
             if (!res.ok) {
                 setSyncBadge('推送失敗', 'err');
                 showToast(`推送失敗：${res.error}`, true);
-                alert(`整表推送失敗：\\n${res.error}`);
+                alert(`整表推送失敗：\n${res.error}`);
                 return;
             }
             closeSyncAllModal();
@@ -842,14 +842,14 @@ html_content = '''<!DOCTYPE html>
             const text = String(record.detail || record.summary || '');
             if (!text) return [];
             const items = [];
-            const idQtyRegex = /\\[([^\\]]+)\\][^\\n×x*]*[×x*]\\s*(\\d+)/gi;
+            const idQtyRegex = /\[([^\]]+)\][^\n×x*]*[×x*]\s*(\d+)/gi;
             let m;
             while ((m = idQtyRegex.exec(text)) !== null) {
                 items.push({ id: String(m[1]).trim(), qty: Math.max(0, parseInt(m[2], 10) || 0) });
             }
             if (items.length > 0) return items;
 
-            const lineRegex = /(?:^|\\n)\\s*[-•*]?\\s*([^:\\n：]+?)\\s*[×x*]\\s*(\\d+)/gi;
+            const lineRegex = /(?:^|\n)\s*[-•*]?\s*([^:\n：]+?)\s*[×x*]\s*(\d+)/gi;
             while ((m = lineRegex.exec(text)) !== null) {
                 const name = String(m[1]).trim();
                 const qty = Math.max(0, parseInt(m[2], 10) || 0);
@@ -1426,9 +1426,4 @@ html_content = '''<!DOCTYPE html>
         fetchAllFromGAS(false);
     </script>
 </body>
-</html>'''
-
-with open('1.html', 'w', encoding='utf-8') as f:
-    f.write(html_content)
-
-print(f"Saved 1.html successfully, size: {len(html_content)} bytes")
+</html>
