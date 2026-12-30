@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = '''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
@@ -342,7 +342,7 @@
     <div id="delete-confirm-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeDeleteConfirmModal()">
         <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-md p-5 shadow-xl space-y-3.5 fade-in">
             <div class="flex items-start justify-between gap-2 border-b border-sand pb-2.5"><div><h3 class="font-serif font-bold text-base text-ink">確認刪除訂單／紀錄</h3><p id="delete-modal-sub" class="text-[11px] text-muted mt-0.5">單號 -</p></div><button onclick="closeDeleteConfirmModal()" class="text-muted">✕</button></div>
-            <div class="text-xs bg-clay/10 text-clay border border-clay/30 rounded-xl px-3 py-2 leading-relaxed">此操作會同步自本機與 Google Sheets 移除該筆紀錄，<strong>不會</strong>自動回補庫存，刪除後無法復原。</div>
+            <div class="text-xs bg-clay/10 text-clay border border-clay/30 rounded-xl px-3 py-2 leading-relaxed">此操作會同步自本機與 Google Sheets 移除該筆紀錄，若為訂單／叫貨單將<strong>同步回補庫存</strong>，刪除後無法復原。</div>
             <div class="space-y-2 text-xs"><div class="flex items-center justify-between text-muted"><span>訂單金額</span><span id="delete-modal-amount" class="font-bold text-ink">0 đ</span></div><div id="delete-modal-detail" class="bg-washi border border-sand rounded-xl p-3 max-h-48 overflow-y-auto whitespace-pre-wrap text-ink"></div></div>
             <div class="flex gap-2 pt-2"><button id="delete-confirm-btn" onclick="confirmDeleteRecord(this)" class="flex-1 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">確認刪除</button><button onclick="closeDeleteConfirmModal()" class="px-4 py-2.5 rounded-xl bg-oat border border-sand text-xs">保留紀錄</button></div>
         </div>
@@ -464,7 +464,7 @@
                 const hasCustom = p.restockPrice !== '' && p.restockPrice !== undefined && Number.isFinite(Number(p.restockPrice));
                 const isBean = cat === 'bean';
                 const restockPrice = hasCustom ? Number(p.restockPrice) : (isBean ? calcRestockPrice(p.price) : Number(p.price || 0));
-                const add500g = isBean && !/\(500g\)|500g/i.test(String(p.zh || ''));
+                const add500g = isBean && !/\\(500g\\)|500g/i.test(String(p.zh || ''));
                 const zh = String(p.zh || '').trim();
                 const en = String(p.en || '').trim();
                 const vi = String(p.vi || '').trim();
@@ -474,8 +474,8 @@
                     sourceId: baseId,
                     cat: 'restock',
                     zh: add500g ? `${zh} (500g)` : zh,
-                    en: add500g && en && !/\(500g\)|500g/i.test(en) ? `${en} (500g)` : en,
-                    vi: add500g && vi && !/\(500g\)|500g/i.test(vi) ? `${vi} 500g` : vi,
+                    en: add500g && en && !/\\(500g\\)|500g/i.test(en) ? `${en} (500g)` : en,
+                    vi: add500g && vi && !/\\(500g\\)|500g/i.test(vi) ? `${vi} 500g` : vi,
                     price: restockPrice,
                     restockPrice: restockPrice,
                     stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
@@ -567,7 +567,7 @@
                 const text = await res.text();
                 let data = null;
                 try { data = JSON.parse(text); } catch {
-                    const preview = text.slice(0, 160).replace(/\s+/g, ' ');
+                    const preview = text.slice(0, 160).replace(/\\s+/g, ' ');
                     return { ok: false, error: `GAS 回傳非 JSON（HTTP ${res.status}）：${preview || '請確認部署權限為「所有人」'}` };
                 }
                 if (!res.ok || !data || data.ok === false) {
@@ -595,7 +595,7 @@
             if (!res.ok) {
                 setSyncBadge('推送失敗', 'err');
                 showToast(`推送失敗：${res.error}`, true);
-                alert(`整表推送失敗：\n${res.error}`);
+                alert(`整表推送失敗：\\n${res.error}`);
                 return;
             }
             closeSyncAllModal();
@@ -836,19 +836,79 @@
             document.getElementById('delete-confirm-modal').classList.remove('hidden');
         }
         function closeDeleteConfirmModal() { pendingDeleteRecordId = ''; document.getElementById('delete-confirm-modal').classList.add('hidden'); }
+
+        function parseRestockItemsFromRecord(record) {
+            if (!record || !isOrderLikeType(record.type)) return [];
+            const text = String(record.detail || record.summary || '');
+            if (!text) return [];
+            const items = [];
+            const idQtyRegex = /\\[([^\\]]+)\\][^\\n×x*]*[×x*]\\s*(\\d+)/gi;
+            let m;
+            while ((m = idQtyRegex.exec(text)) !== null) {
+                items.push({ id: String(m[1]).trim(), qty: Math.max(0, parseInt(m[2], 10) || 0) });
+            }
+            if (items.length > 0) return items;
+
+            const lineRegex = /(?:^|\\n)\\s*[-•*]?\\s*([^:\\n：]+?)\\s*[×x*]\\s*(\\d+)/gi;
+            while ((m = lineRegex.exec(text)) !== null) {
+                const name = String(m[1]).trim();
+                const qty = Math.max(0, parseInt(m[2], 10) || 0);
+                const found = products.find(p => p.zh === name || p.en === name || p.vi === name || p.id === name);
+                if (found && qty > 0) items.push({ id: found.id, qty });
+            }
+            return items;
+        }
+
+        function applyLocalRestock(items) {
+            if (!Array.isArray(items) || items.length === 0) return false;
+            let changed = false;
+            items.forEach(({ id, qty }) => {
+                if (!id || !qty) return;
+                const cleanId = String(id).startsWith('r_') ? String(id).slice(2) : String(id);
+                const targets = products.filter(p => p.id === id || p.id === cleanId || p.id === 'r_' + cleanId);
+                targets.forEach(p => {
+                    p.stock = Math.max(0, Math.floor(Number(p.stock) || 0)) + qty;
+                    changed = true;
+                });
+            });
+            return changed;
+        }
+
         async function confirmDeleteRecord(btn) {
             const id = pendingDeleteRecordId;
             if (!id) return;
+            const targetRecord = records.find(x => String(x.id || '') === String(id));
+            const shouldRestock = Boolean(targetRecord && isOrderLikeType(targetRecord.type) && !isRestockedFlag(targetRecord));
+            const parsedItems = shouldRestock ? parseRestockItemsFromRecord(targetRecord) : [];
+
             setBtnLoading(btn, true, '刪除中…');
-            const res = await postToGAS({ action: 'deleteRecord', id });
+            const res = await postToGAS({
+                action: 'deleteRecord',
+                id,
+                restock: shouldRestock,
+                record: targetRecord || null,
+                items: parsedItems
+            });
             setBtnLoading(btn, false);
             if (!res.ok) return showToast(`刪除失敗：${res.error}`, true);
+
             closeDeleteConfirmModal();
             records = records.filter(x => String(x.id || '') !== String(id));
             if (String(selectedRecordId) === String(id)) selectedRecordId = '';
-            saveLocal();
-            showToast(`已刪除單號 ${id}`);
-            render();
+
+            if (res.data && res.data.restocked) {
+                await fetchAllFromGAS(true);
+                showToast(`已刪除單號 ${id} 並回補庫存`);
+            } else {
+                if (shouldRestock && applyLocalRestock(parsedItems)) {
+                    saveLocal();
+                    showToast(`已刪除單號 ${id}（本機已回補庫存，請確認 GAS 同步）`);
+                } else {
+                    saveLocal();
+                    showToast(`已刪除單號 ${id}`);
+                }
+                render();
+            }
         }
         function deleteRecord(id) { openDeleteConfirmModal(id); }
 
@@ -1366,4 +1426,9 @@
         fetchAllFromGAS(false);
     </script>
 </body>
-</html>
+</html>'''
+
+with open('1.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print(f"Saved 1.html successfully, size: {len(html_content)} bytes")
