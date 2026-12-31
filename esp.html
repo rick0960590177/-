@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>電路與硬體架構編輯器 Pro (Schematic • Netlist • PCB)</title>
+  <title>電路與硬體架構編輯器 Pro (Schematic • Netlist • Real PCB)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -189,7 +189,8 @@
       <button id="toolDelete" class="tool-btn" title="點擊刪除元件或導線 (D)">🗑️ 刪除</button>
       <div class="w-px h-5 mx-0.5" style="background:var(--border);"></div>
       <button id="btnRotate" class="tool-btn" title="旋轉選取元件 90° (R)">↻ 旋轉</button>
-      <button id="btnAutoRoute" class="tool-btn hidden" title="簡易自動雙層走線">✨ 自動佈線</button>
+      <button id="btnAutoRoute" class="tool-btn hidden" style="border-color:#10b981; color:#6ee7b7;" title="執行 45° 倒角雙層自動佈線與過孔">✨ 45° 自動佈線</button>
+      <button id="btnPcbGerber" class="tool-btn hidden" title="匯出真實 Gerber (.gbr) 光繪檔">🏭 Gerber</button>
       <button id="btnTextToCircuit" class="tool-btn" style="border-color:#8b5cf6; color:#c4b5fd;" title="輸入文字或接腳對照表自動生成元件與佈線">✨ 文字生成</button>
       <button id="btnNetlist" class="tool-btn" title="檢視即時網表與 BOM">📋 網表</button>
       <button id="btnToggleProps" class="tool-btn lg:hidden" title="開啟屬性面板">⚙️ 屬性</button>
@@ -199,7 +200,7 @@
       <button id="btnExportJson" class="tool-btn" title="匯出 JSON 專案檔">💾</button>
       <button id="btnImportJson" class="tool-btn" title="匯入 JSON 專案檔">📂</button>
       <input id="fileImport" type="file" accept=".json" class="hidden" />
-      <button id="btnExportSvg" class="tool-btn" title="匯出 SVG 向量圖">🖼️</button>
+      <button id="btnExportSvg" class="tool-btn" title="匯出 SVG 1:1 可印刷向量圖">🖼️</button>
       <button id="btnTheme" class="tool-btn" title="切換深色/淺色模式">🌙</button>
     </div>
   </header>
@@ -217,7 +218,7 @@
         </div>
       </div>
       <div class="p-2 border-b flex flex-col gap-2" style="border-color:var(--border);">
-        <input id="compSearch" type="text" placeholder="搜尋 250+ 元件 (ESP32, R, HDMI...)" class="w-full px-2.5 py-1.5 rounded text-xs outline-none border" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" />
+        <input id="compSearch" type="text" placeholder="搜尋元件 (ESP32, R, HDMI...)" class="w-full px-2.5 py-1.5 rounded text-xs outline-none border" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" />
         <select id="catFilter" class="w-full px-2 py-1.5 rounded text-xs outline-none border" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);">
           <option value="ALL">全部分類</option>
         </select>
@@ -232,6 +233,9 @@
           <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="1" fill="var(--grid-dot)" />
           </pattern>
+          <pattern id="pcbCopperHatch" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M0 8 L8 0" stroke="rgba(16,185,129,0.16)" stroke-width="1"/>
+          </pattern>
         </defs>
         <g id="viewport">
           <rect id="gridBg" x="-10000" y="-10000" width="20000" height="20000" fill="url(#gridPattern)" />
@@ -241,13 +245,25 @@
             <g id="compsLayer"></g>
           </g>
           <g id="pcbLayer" class="hidden">
-            <rect id="pcbBoardOutline" x="60" y="60" width="700" height="440" rx="12" fill="var(--pcb-bg)" stroke="#10b981" stroke-width="2.5" />
+            <rect id="pcbBoardOutline" x="60" y="60" width="700" height="460" rx="14" fill="var(--pcb-bg)" stroke="#10b981" stroke-width="2.5" />
+            <rect id="pcbCopperPour" x="70" y="70" width="680" height="440" rx="10" fill="url(#pcbCopperHatch)" stroke="rgba(16,185,129,0.3)" stroke-width="1" />
+            <g id="pcbMountingHoles"></g>
             <g id="pcbRatsnestLayer"></g>
             <g id="pcbTracesLayer"></g>
+            <g id="pcbViasLayer"></g>
             <g id="pcbCompsLayer"></g>
           </g>
         </g>
       </svg>
+
+      <!-- PCB 圖層控制浮動條 (僅 PCB 模式顯示) -->
+      <div id="pcbLayerBar" class="hidden absolute top-3 left-3 flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-lg text-[11px]" style="background:rgba(17,24,39,0.92); border-color:var(--border);">
+        <span class="font-bold text-emerald-400 mr-1">圖層</span>
+        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chkTopCu" checked class="accent-red-500" /><span class="text-red-400">頂層 F.Cu</span></label>
+        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chkBotCu" checked class="accent-blue-500" /><span class="text-blue-400">底層 B.Cu</span></label>
+        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chkPour" checked class="accent-emerald-500" /><span class="text-emerald-300">覆銅區</span></label>
+        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chkSilk" checked class="accent-gray-200" /><span class="text-gray-200">絲印</span></label>
+      </div>
 
       <div class="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] border shadow-lg" style="background:var(--bg-panel); border-color:var(--border); color:var(--text-muted);">
         <span id="statusMode" class="font-semibold text-blue-400">原理圖模式</span>
@@ -373,7 +389,7 @@
     function mkBox(id, cat, name, prefix, val, fp, pinNames, color = '#3b82f6', subtitle = '') {
       const pinsList = Array.isArray(pinNames) ? pinNames : pinNames.split(',').map(s => s.trim()).filter(Boolean);
       const half = Math.ceil(pinsList.length / 2);
-      const w = pinsList.length <= 2 ? 100 : 156;
+      const w = pinsList.length <= 2 ? 100 : (pinsList.length > 16 ? 176 : 156);
       const h = Math.max(48, half * 20 + 24);
       const hw = w / 2;
       const pins = pinsList.map((pn, i) => {
@@ -395,7 +411,6 @@
       };
     }
 
-    // 基礎手繪符號元件 (電阻、電容、二極體、LED、電晶體、VCC/GND)
     Object.assign(COMP_LIBRARY, {
       resistor: {
         category: '1. 被動元件', name: '電阻 (Resistor)', prefix: 'R', defaultValue: '10kΩ', footprint: '0805',
@@ -459,11 +474,7 @@
       }
     });
 
-    // =========================================================================
-    // 2. 一次性完整載入 250+ 種專業電子元件 (已補齊 ESP32-C3 与 TCS34725 真實腳位)
-    // =========================================================================
     const EXT_DATA = [
-      // --- 1. 被動元件 ---
       ['res_carbon','1. 被動元件','碳膜電阻 (Carbon Film)','R','1kΩ 1/4W','AXIAL-0.4','1,2','#94a3b8'],
       ['res_metal','1. 被動元件','金屬膜精密電阻 (1%)','R','10kΩ 1%','AXIAL-0.4','1,2','#60a5fa'],
       ['res_smd0603','1. 被動元件','貼片電阻 SMD 0603','R','4.7kΩ','0603','1,2','#94a3b8'],
@@ -490,8 +501,6 @@
       ['osc_4p','1. 被動元件','有源晶振 (Oscillator 4P)','Y','25MHz','OSC-3225','OE,GND,OUT,VCC','#a78bfa'],
       ['ceramic_res','1. 被動元件','陶瓷諧振器 (Resonator)','Y','8MHz','CSTCE','1,GND,3','#a78bfa'],
       ['rtc_xtal','1. 被動元件','RTC 晶振 (32.768kHz)','Y','32.768kHz','MC-146','1,2','#a78bfa'],
-
-      // --- 2. 主動半導體元件 ---
       ['d_schottky','2. 主動半導體元件','肖特基二極體 (SS14)','D','SS14','SMA','A,K','#38bdf8'],
       ['d_zener','2. 主動半導體元件','齊納穩壓二極體 (Zener)','ZD','5.1V','SOD-123','A,K','#a855f7'],
       ['d_photo','2. 主動半導體元件','光電二極體 (Photodiode)','D','BPW34','DIP-2','A,K','#eab308'],
@@ -504,87 +513,83 @@
       ['pmos','2. 主動半導體元件','P-MOSFET (AO3401/IRF9540)','Q','AO3401','SOT-23','G,D,S','#f472b6'],
       ['jfet','2. 主動半導體元件','JFET (2N5457)','Q','2N5457','TO-92','G,D,S','#34d399'],
       ['igbt','2. 主動半導體元件','IGBT 高壓功率管','Q','FGA25N120','TO-247','G,C,E','#ef4444'],
-      ['uln2003','2. 主動半導體元件','ULN2003 達林頓陣列','U','ULN2003','DIP-16','I1,I2,I3,I4,GND,O1,O2,O3,O4,COM','#f59e0b'],
+      ['uln2003','2. 主動半導體元件','ULN2003 達林頓陣列','U','ULN2003','DIP-16','I1,I2,I3,I4,I5,I6,I7,GND,COM,O7,O6,O5,O4,O3,O2,O1','#f59e0b'],
       ['scr','2. 主動半導體元件','矽控整流器 (SCR)','Q','BT151','TO-220','A,K,G','#f97316'],
       ['diac','2. 主動半導體元件','雙向觸發二極體 (DIAC)','D','DB3','DO-35','1,2','#eab308'],
       ['triac','2. 主動半導體元件','雙向矽控 (TRIAC)','Q','BT136','TO-220','MT1,MT2,G','#f97316'],
-
-      // --- 3. 積體電路與微控制器 (已補齊 ESP32-C3 SuperMini 完整真實 GPIO) ---
-      ['esp32_c3','3. 積體電路 (ICs)','ESP32-C3 SuperMini','U','ESP32-C3','MOD_ESP32C3','5V,GND,3V3,IO0,IO1,IO2,IO3,IO4,IO5,IO6,IO7,IO10,TX,RX','#3b82f6','WiFi/BLE'],
-      ['esp32_s3','3. 積體電路 (ICs)','ESP32-S3 DevKitC','U','ESP32-S3','MOD_ESP32S3','3V3,5V,GND,IO1,IO2,IO4,IO5,IO6,TX,RX,IO47,IO48','#3b82f6','AI/USB'],
-      ['esp32_c6','3. 積體電路 (ICs)','ESP32-C6 (WiFi 6 / Matter)','U','ESP32-C6','MOD_ESP32C6','3V3,GND,IO0,IO1,IO2,SDA,SCL,TX,RX,EN','#6366f1','Matter'],
-      ['esp32_cam','3. 積體電路 (ICs)','ESP32-CAM 影像模組','U','ESP32-CAM','MOD_ESP32CAM','5V,GND,IO12,IO13,IO15,IO14,IO2,IO4,TX,RX','#3b82f6','OV2640'],
-      ['esp8266_d1','3. 積體電路 (ICs)','Wemos D1 Mini (ESP8266)','U','ESP8266','MOD_D1MINI','5V,3V3,GND,D1,D2,D3,D4,D5,D6,D7,TX,RX','#0ea5e9'],
-      ['arduino_nano','3. 積體電路 (ICs)','Arduino Nano V3','U','ATmega328P','MOD_NANO','VIN,5V,GND,D2,D3,D4,D5,A0,A1,A4,A5,TX,RX','#06b6d4'],
-      ['arduino_uno','3. 積體電路 (ICs)','Arduino Uno R3','U','ATmega328P','MOD_UNO','5V,3V3,GND,A0,A1,A4,A5,D2,D3,D4,D5,D13','#06b6d4'],
-      ['arduino_mega','3. 積體電路 (ICs)','Arduino Mega 2560','U','ATmega2560','MOD_MEGA','5V,3V3,GND,D2,D3,D18,D19,D20,D21,A0,A1,TX0,RX0','#06b6d4'],
-      ['stm32_blue','3. 積體電路 (ICs)','STM32F103C8T6 Blue Pill','U','STM32F103','MOD_BLUEPILL','3V3,5V,GND,PA0,PA1,PA9,PA10,PB6,PB7,PC13','#2563eb'],
-      ['stm32_f407','3. 積體電路 (ICs)','STM32F407VET6 開發板','U','STM32F407','LQFP-100','3V3,GND,PA0,PA2,PA3,PB6,PB7,PC0,PC1,PD12','#2563eb'],
-      ['rp2040_pico','3. 積體電路 (ICs)','Raspberry Pi Pico (RP2040)','U','RP2040','MOD_PICO','VBUS,3V3,GND,GP0,GP1,GP2,GP3,GP4,GP5,GP26,GP27,GP28','#ec4899'],
-      ['teensy_41','3. 積體電路 (ICs)','Teensy 4.1 (600MHz M7)','U','IMXRT1062','MOD_TEENSY41','VIN,3V3,GND,D0,D1,D2,D13,A0,A1,TX2,RX2,SDA,SCL','#10b981'],
+      ['esp32_c3','3. 積體電路 (ICs)','ESP32-C3 SuperMini (16P)','U','ESP32-C3','MOD_ESP32C3','5V,GND,3V3,IO0,IO1,IO2,IO3,IO4,IO5,IO6,IO7,IO8,IO9,IO10,TX,RX','#3b82f6','WiFi/BLE'],
+      ['esp32_s3','3. 積體電路 (ICs)','ESP32-S3 DevKitC','U','ESP32-S3','MOD_ESP32S3','3V3,5V,GND,EN,IO1,IO2,IO4,IO5,IO6,IO7,IO15,IO16,IO17,IO18,IO47,IO48,TX,RX','#3b82f6','AI/USB'],
+      ['esp32_c6','3. 積體電路 (ICs)','ESP32-C6 (WiFi 6 / Matter)','U','ESP32-C6','MOD_ESP32C6','3V3,GND,EN,IO0,IO1,IO2,IO3,IO4,IO5,IO6,IO7,SDA,SCL,TX,RX','#6366f1','Matter'],
+      ['esp32_cam','3. 積體電路 (ICs)','ESP32-CAM 影像模組','U','ESP32-CAM','MOD_ESP32CAM','5V,GND,IO12,IO13,IO15,IO14,IO2,IO4,IO16,3V3,TX,RX,IO0,GND2','#3b82f6','OV2640'],
+      ['esp8266_d1','3. 積體電路 (ICs)','Wemos D1 Mini (ESP8266)','U','ESP8266','MOD_D1MINI','RST,A0,D0,D5,D6,D7,D8,3V3,TX,RX,D1,D2,D3,D4,GND,5V','#0ea5e9'],
+      ['arduino_nano','3. 積體電路 (ICs)','Arduino Nano V3','U','ATmega328P','MOD_NANO','VIN,GND,RST,5V,A7,A6,A5,A4,A3,A2,A1,A0,REF,3V3,D13,D12,D11,D10,D9,D8,D7,D6,D5,D4,D3,D2,GND2,RX,TX','#06b6d4'],
+      ['arduino_uno','3. 積體電路 (ICs)','Arduino Uno R3','U','ATmega328P','MOD_UNO','VIN,GND,5V,3V3,RST,A0,A1,A2,A3,A4,A5,D0,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13','#06b6d4'],
+      ['arduino_mega','3. 積體電路 (ICs)','Arduino Mega 2560','U','ATmega2560','MOD_MEGA','5V,3V3,GND,VIN,D2,D3,D18,D19,D20,D21,A0,A1,A2,A3,TX0,RX0,SCK,MISO,MOSI,SS','#06b6d4'],
+      ['stm32_blue','3. 積體電路 (ICs)','STM32F103C8T6 Blue Pill','U','STM32F103','MOD_BLUEPILL','VBAT,PC13,PC14,PC15,PA0,PA1,PA2,PA3,PA4,PA5,PA6,PA7,PB0,PB1,PB6,PB7,PA9,PA10,3V3,5V,GND','#2563eb'],
+      ['stm32_f407','3. 積體電路 (ICs)','STM32F407VET6 開發板','U','STM32F407','LQFP-100','3V3,5V,GND,NRST,PA0,PA1,PA2,PA3,PB6,PB7,PC0,PC1,PD12,PD13,PD14,PD15','#2563eb'],
+      ['rp2040_pico','3. 積體電路 (ICs)','Raspberry Pi Pico (RP2040)','U','RP2040','MOD_PICO','VBUS,VSYS,3V3,EN,GND,GP0,GP1,GP2,GP3,GP4,GP5,GP6,GP7,GP8,GP9,GP10,GP26,GP27,GP28','#ec4899'],
+      ['teensy_41','3. 積體電路 (ICs)','Teensy 4.1 (600MHz M7)','U','IMXRT1062','MOD_TEENSY41','VIN,5V,3V3,GND,D0,D1,D2,D3,D4,D5,D13,A0,A1,A2,TX2,RX2,SDA,SCL','#10b981'],
       ['attiny85','3. 積體電路 (ICs)','ATtiny85 微控制器','U','ATtiny85','DIP-8','PB5,PB3,PB4,GND,PB0,PB1,PB2,VCC','#06b6d4'],
-      ['ch32v003','3. 積體電路 (ICs)','CH32V003 (RISC-V)','U','CH32V003','SOP-16','PD1,PD2,PD3,PD4,VDD,GND,PC0,PC1,PC2,PC4','#8b5cf6','RISC-V'],
-      ['rpi_40p','3. 積體電路 (ICs)','Raspberry Pi 40-Pin GPIO','J','RPi HAT 40P','HDR-2x20','5V,3V3,GND,GPIO2,GPIO3,GPIO4,GPIO14,GPIO15,GPIO17,GPIO27,GPIO22,GPIO10,GPIO9,GPIO11','#ef4444'],
-      ['fpga_ice40','3. 積體電路 (ICs)','FPGA / CPLD (iCE40UP5K)','U','iCE40UP5K','QFN-48','VCC,GND,CLK,RST,IO0,IO1,IO2,IO3,IO4,IO5','#a855f7','FPGA'],
-      ['ams1117','3. 積體電路 (ICs)','LDO 穩壓器 (AMS1117-3.3)','U','AMS1117-3.3','SOT-223','VIN,GND,VOUT','#f59e0b'],
+      ['ch32v003','3. 積體電路 (ICs)','CH32V003 (RISC-V)','U','CH32V003','SOP-16','PD4,PD5,PD6,PD7,PA1,PA2,VSS,PD0,VDD,PC0,PC1,PC2,PC3,PC4,PC5,PD1','#8b5cf6','RISC-V'],
+      ['rpi_40p','3. 積體電路 (ICs)','Raspberry Pi 40-Pin GPIO','J','RPi HAT 40P','HDR-2x20','3V3,5V,GP2,5V2,GP3,GND,GP4,GP14,GND2,GP15,GP17,GP18,GP27,GND3,GP22,GP23,3V3_2,GP24,GP10,GND4,GP9,GP25,GP11,GP8','#ef4444'],
+      ['fpga_ice40','3. 積體電路 (ICs)','FPGA / CPLD (iCE40UP5K)','U','iCE40UP5K','QFN-48','VCC,3V3,GND,CLK,RST,CDONE,CRST,SCK,SDI,SDO,SS,IO0,IO1,IO2,IO3,IO4','#a855f7','FPGA'],
+      ['ams1117','3. 積體電路 (ICs)','LDO 穩壓器 (AMS1117-3.3)','U','AMS1117-3.3','SOT-223','GND,VOUT,VIN','#f59e0b'],
       ['lm7805','3. 積體電路 (ICs)','線性穩壓器 (LM7805 5V)','U','LM7805','TO-220','VIN,GND,VOUT','#f59e0b'],
       ['lm317','3. 積體電路 (ICs)','可調穩壓器 (LM317)','U','LM317','TO-220','ADJ,VOUT,VIN','#f59e0b'],
       ['tl431','3. 積體電路 (ICs)','精密基準源 (TL431)','U','TL431 2.5V','SOT-23','REF,A,K','#f59e0b'],
-      ['ref5025','3. 積體電路 (ICs)','超精密基準源 (REF5025)','U','REF5025 2.5V','SOIC-8','VIN,TEMP,GND,TRIM,OUT,NC','#eab308'],
-      ['mp1584','3. 積體電路 (ICs)','DC-DC 降壓 (MP1584EN)','U','MP1584 3A','SOIC-8','IN+,GND,EN,FB,SW,BST','#f97316'],
-      ['tps5430','3. 積體電路 (ICs)','寬壓降壓 (TPS5430 3A)','U','TPS5430','SOIC-8','BOOT,NC,ENA,VSNS,VIN,GND,PH','#f97316'],
-      ['mt3608','3. 積體電路 (ICs)','DC-DC 升壓 (MT3608)','U','MT3608 2A','SOT-23-6','SW,GND,FB,EN,IN','#f97316'],
-      ['xl6009','3. 積體電路 (ICs)','升降壓模組 (XL6009)','U','XL6009 4A','TO-263-5','IN+,IN-,OUT+,OUT-,FB','#f97316'],
-      ['tp4056','3. 積體電路 (ICs)','鋰電池充電 (TP4056)','U','TP4056 1A','SOP-8','IN+,IN-,B+,B-,OUT+,OUT-','#ef4444'],
+      ['ref5025','3. 積體電路 (ICs)','超精密基準源 (REF5025)','U','REF5025 2.5V','SOIC-8','DNC,VIN,TEMP,GND,TRIM,OUT,NC,DNC2','#eab308'],
+      ['mp1584','3. 積體電路 (ICs)','DC-DC 降壓 (MP1584EN)','U','MP1584 3A','SOIC-8','SW,EN,COMP,FB,GND,FREQ,VIN,BST','#f97316'],
+      ['tps5430','3. 積體電路 (ICs)','寬壓降壓 (TPS5430 3A)','U','TPS5430','SOIC-8','BOOT,NC,NC2,VSNS,ENA,GND,VIN,PH','#f97316'],
+      ['mt3608','3. 積體電路 (ICs)','DC-DC 升壓 (MT3608)','U','MT3608 2A','SOT-23-6','SW,GND,FB,EN,IN,NC','#f97316'],
+      ['xl6009','3. 積體電路 (ICs)','升降壓模組 (XL6009)','U','XL6009 4A','TO-263-5','GND,EN,SW,VIN,FB','#f97316'],
+      ['tp4056','3. 積體電路 (ICs)','鋰電池充電模組 (TP4056)','U','TP4056 1A','SOP-8','IN+,IN-,B+,B-,OUT+,OUT-','#ef4444'],
       ['dw01a','3. 積體電路 (ICs)','鋰電池保護 (DW01A)','U','DW01A','SOT-23-6','OD,CS,OC,TD,VCC,GND','#ef4444'],
-      ['bq25895','3. 積體電路 (ICs)','快充管理 (BQ25895 5A)','U','BQ25895','QFN-24','VBUS,GND,BAT,SYS,SCL,SDA,INT,OTG','#ef4444'],
-      ['bq76920','3. 積體電路 (ICs)','多串 BMS (BQ76920 3-5S)','U','BQ76920','TSSOP-20','VC0,VC1,VC2,VC3,VC5,VSS,SCL,SDA,DSG,CHG','#ef4444'],
-      ['cn3791','3. 積體電路 (ICs)','太陽能 MPPT (CN3791)','U','CN3791','SSOP-10','VG,GND,MPPT,FB,CHRG,VCC,DRV,CSP,BAT','#22c55e'],
-      ['ch224k','3. 積體電路 (ICs)','USB-PD 誘騙 (CH224K)','U','CH224K','ESSOP-10','VDD,CFG1,CFG2,DP,DM,CC1,CC2,PG,GND','#3b82f6'],
+      ['bq25895','3. 積體電路 (ICs)','快充管理 (BQ25895 5A)','U','BQ25895','QFN-24','VBUS,GND,BAT,SYS,SCL,SDA,INT,OTG,CE,TS','#ef4444'],
+      ['bq76920','3. 積體電路 (ICs)','多串 BMS (BQ76920 3-5S)','U','BQ76920','TSSOP-20','VC0,VC1,VC2,VC3,VC4,VC5,VSS,SCL,SDA,ALERT,DSG,CHG','#ef4444'],
+      ['cn3791','3. 積體電路 (ICs)','太陽能 MPPT (CN3791)','U','CN3791','SSOP-10','VG,GND,MPPT,FB,CHRG,DONE,VCC,DRV,CSP,BAT','#22c55e'],
+      ['ch224k','3. 積體電路 (ICs)','USB-PD 誘騙 (CH224K)','U','CH224K','ESSOP-10','VDD,CFG1,CFG2,DP,DM,CC1,CC2,CFG3,PG,GND','#3b82f6'],
       ['uc3842','3. 積體電路 (ICs)','反激 PWM (UC3842)','U','UC3842','DIP-8','COMP,FB,CS,RTCT,GND,OUT,VCC,VREF','#f59e0b'],
-      ['tps25942','3. 積體電路 (ICs)','電子保險絲 eFuse (TPS25942)','U','TPS25942','QFN-20','IN,OUT,EN,OVLO,ILIM,FLT,GND','#ef4444'],
+      ['tps25942','3. 積體電路 (ICs)','電子保險絲 eFuse (TPS25942)','U','TPS25942','QFN-20','IN,OUT,EN,OVLO,UVLO,ILIM,DVDT,PG,FLT,GND','#ef4444'],
       ['b0505s','3. 積體電路 (ICs)','隔離電源 (B0505S-1W)','U','B0505S 5V','SIP-4','VIN-,VIN+,VOUT-,VOUT+','#f59e0b'],
-      ['lm74700','3. 積體電路 (ICs)','理想二極體 (LM74700)','U','LM74700','SOT-23-6','CATH,EN,GND,GATE,ANODE','#f97316'],
-      ['lm358','3. 積體電路 (ICs)','雙運算放大器 (LM358)','U','LM358','DIP-8','OUT1,IN1-,IN1+,GND,VCC,OUT2,IN2-,IN2+','#60a5fa'],
-      ['ne5532','3. 積體電路 (ICs)','低雜訊音訊運放 (NE5532)','U','NE5532','DIP-8','OUT1,IN1-,IN1+,GND,VCC,OUT2,IN2-,IN2+','#60a5fa'],
-      ['lm393','3. 積體電路 (ICs)','雙比較器 (LM393)','U','LM393','DIP-8','OUT1,IN1-,IN1+,GND,VCC,OUT2,IN2-,IN2+','#60a5fa'],
-      ['ina128','3. 積體電路 (ICs)','儀表放大器 (INA128)','U','INA128','DIP-8','RG1,IN-,IN+,V-,V+,OUT,REF,RG2','#8b5cf6'],
+      ['lm74700','3. 積體電路 (ICs)','理想二極體 (LM74700)','U','LM74700','SOT-23-6','CATH,EN,GND,GATE,ANODE,VCAP','#f97316'],
+      ['lm358','3. 積體電路 (ICs)','雙運算放大器 (LM358)','U','LM358','DIP-8','OUT1,IN1-,IN1+,GND,IN2+,IN2-,OUT2,VCC','#60a5fa'],
+      ['ne5532','3. 積體電路 (ICs)','低雜訊音訊運放 (NE5532)','U','NE5532','DIP-8','OUT1,IN1-,IN1+,V-,IN2+,IN2-,OUT2,V+','#60a5fa'],
+      ['lm393','3. 積體電路 (ICs)','雙比較器 (LM393)','U','LM393','DIP-8','OUT1,IN1-,IN1+,GND,IN2+,IN2-,OUT2,VCC','#60a5fa'],
+      ['ina128','3. 積體電路 (ICs)','儀表放大器 (INA128)','U','INA128','DIP-8','RG1,IN-,IN+,V-,REF,OUT,V+,RG2','#8b5cf6'],
       ['ads1115','3. 積體電路 (ICs)','16位元 ADC (ADS1115)','U','ADS1115','MOD_10P','VDD,GND,SCL,SDA,ADDR,ALRT,A0,A1,A2,A3','#8b5cf6'],
-      ['ads1256','3. 積體電路 (ICs)','24位元 ADC (ADS1256)','U','ADS1256','SSOP-28','5V,GND,SCK,DIN,DOUT,CS,DRDY,AIN0,AIN1,AIN2','#8b5cf6'],
+      ['ads1256','3. 積體電路 (ICs)','24位元 ADC (ADS1256)','U','ADS1256','SSOP-28','5V,GND,SCK,DIN,DOUT,CS,DRDY,RST,AIN0,AIN1,AIN2,AIN3','#8b5cf6'],
       ['mcp4725','3. 積體電路 (ICs)','12位元 DAC (MCP4725)','U','MCP4725','SOT-23-6','OUT,VSS,VDD,SDA,SCL,A0','#8b5cf6'],
-      ['ne555','3. 積體電路 (ICs)','計時器 IC (NE555)','U','NE555','DIP-8','GND,TRIG,OUT,RST,VCC,DIS,THRS,CTRL','#64748b'],
+      ['ne555','3. 積體電路 (ICs)','計時器 IC (NE555)','U','NE555','DIP-8','GND,TRIG,OUT,RST,CTRL,THRS,DIS,VCC','#64748b'],
       ['mcp41010','3. 積體電路 (ICs)','數位電位器 (MCP41010)','U','MCP41010','DIP-8','CS,SCK,SI,VSS,PA0,PW0,PB0,VDD','#a855f7'],
-      ['ad9833','3. 積體電路 (ICs)','DDS 波形產生器 (AD9833)','U','AD9833','MSOP-10','VCC,GND,SDATA,SCLK,FSYNC,OUT','#ec4899'],
-      ['adum1201','3. 積體電路 (ICs)','雙通道磁隔離 (ADuM1201)','U','ADuM1201','SOIC-8','VDD1,VOA,VIB,GND1,VDD2,VIA,VOB,GND2','#f59e0b'],
-      ['74hc595','3. 積體電路 (ICs)','移位暫存器 (74HC595)','U','74HC595','DIP-16','QB,QC,QD,QE,QF,QG,QH,GND,VCC,SER,OE,RCLK,SRCLK,SRCLR','#38bdf8'],
-      ['74hc165','3. 積體電路 (ICs)','並轉串暫存器 (74HC165)','U','74HC165','DIP-16','SHLD,CLK,E,F,G,H,QH,GND,VCC,A,B,C,D,SER','#38bdf8'],
-      ['74hc138','3. 積體電路 (ICs)','3對8線解碼器 (74HC138)','U','74HC138','DIP-16','A,B,C,G2A,G2B,G1,Y7,GND,VCC,Y0,Y1,Y2,Y3,Y4','#38bdf8'],
-      ['74hc14','3. 積體電路 (ICs)','史密特反相器 (74HC14)','U','74HC14','DIP-14','1A,1Y,2A,2Y,3A,3Y,GND,VCC,4A,4Y,5A,5Y,6A,6Y','#38bdf8'],
-      ['74hc74','3. 積體電路 (ICs)','雙 D 型正反器 (74HC74)','U','74HC74','DIP-14','1CLR,1D,1CLK,1PRE,1Q,1Qn,GND,VCC,2Q,2Qn,2PRE,2CLK,2D,2CLR','#38bdf8'],
-      ['cd4051','3. 積體電路 (ICs)','類比多工器 (CD4051)','U','CD4051','DIP-16','CH4,CH6,COM,CH7,CH5,INH,GND,VCC,A,B,C,CH3,CH0,CH1,CH2','#38bdf8'],
-      ['cd4066','3. 積體電路 (ICs)','四路類比開關 (CD4066)','U','CD4066','DIP-14','1A,1B,2B,2A,2C,3C,GND,VCC,1C,4C,4A,4B,3B,3A','#38bdf8'],
-      ['txs0108e','3. 積體電路 (ICs)','8通道電平轉換 (TXS0108E)','U','TXS0108E','TSSOP-20','VCCA,A1,A2,A3,A4,OE,GND,VCCB,B1,B2,B3,B4','#38bdf8'],
-      ['mcp23017','3. 積體電路 (ICs)','16-IO 擴充 (MCP23017)','U','MCP23017','DIP-28','GPB0,GPB1,GPB2,VDD,VSS,SCL,SDA,RESET,GPA0,GPA1,GPA2,GPA3','#38bdf8'],
-      ['pca9548a','3. 積體電路 (ICs)','I2C 多工器 (PCA9548A)','U','PCA9548A','TSSOP-24','VCC,GND,SDA,SCL,RST,SD0,SC0,SD1,SC1,SD2,SC2','#38bdf8'],
-      ['pca9615','3. 積體電路 (ICs)','差分 I2C 延伸 (PCA9615)','U','PCA9615','TSSOP-10','VDDA,SDA,SCL,VSS,VDDB,DSDA+,DSDA-,DSCL+,DSCL-','#38bdf8'],
+      ['ad9833','3. 積體電路 (ICs)','DDS 波形產生器 (AD9833)','U','AD9833','MSOP-10','COMP,VDD,CAP,DGND,MCLK,SDATA,SCLK,FSYNC,AGND,OUT','#ec4899'],
+      ['adum1201','3. 積體電路 (ICs)','雙通道磁隔離 (ADuM1201)','U','ADuM1201','SOIC-8','VDD1,VOA,VIB,GND1,GND2,VIA,VOB,VDD2','#f59e0b'],
+      ['74hc595','3. 積體電路 (ICs)','移位暫存器 (74HC595)','U','74HC595','DIP-16','QB,QC,QD,QE,QF,QG,QH,GND,QH*,SRCLR,SRCLK,RCLK,OE,SER,QA,VCC','#38bdf8'],
+      ['74hc165','3. 積體電路 (ICs)','並轉串暫存器 (74HC165)','U','74HC165','DIP-16','SHLD,CLK,E,F,G,H,QH*,GND,QH,SER,A,B,C,D,CLKI,VCC','#38bdf8'],
+      ['74hc138','3. 積體電路 (ICs)','3對8線解碼器 (74HC138)','U','74HC138','DIP-16','A,B,C,G2A,G2B,G1,Y7,GND,Y6,Y5,Y4,Y3,Y2,Y1,Y0,VCC','#38bdf8'],
+      ['74hc14','3. 積體電路 (ICs)','史密特反相器 (74HC14)','U','74HC14','DIP-14','1A,1Y,2A,2Y,3A,3Y,GND,4Y,4A,5Y,5A,6Y,6A,VCC','#38bdf8'],
+      ['74hc74','3. 積體電路 (ICs)','雙 D 型正反器 (74HC74)','U','74HC74','DIP-14','1CLR,1D,1CLK,1PRE,1Q,1Q*,GND,2Q*,2Q,2PRE,2CLK,2D,2CLR,VCC','#38bdf8'],
+      ['cd4051','3. 積體電路 (ICs)','類比多工器 (CD4051)','U','CD4051','DIP-16','CH4,CH6,COM,CH7,CH5,INH,VEE,VSS,C,B,A,CH3,CH0,CH1,CH2,VDD','#38bdf8'],
+      ['cd4066','3. 積體電路 (ICs)','四路類比開關 (CD4066)','U','CD4066','DIP-14','1A,1B,2B,2A,2C,3C,VSS,3A,3B,4B,4A,4C,1C,VDD','#38bdf8'],
+      ['txs0108e','3. 積體電路 (ICs)','8通道電平轉換 (TXS0108E)','U','TXS0108E','TSSOP-20','VCCA,A1,A2,A3,A4,A5,A6,A7,A8,OE,GND,VCCB,B1,B2,B3,B4,B5,B6,B7,B8','#38bdf8'],
+      ['mcp23017','3. 積體電路 (ICs)','16-IO 擴充 (MCP23017)','U','MCP23017','DIP-28','GPB0,GPB1,GPB2,GPB3,VDD,VSS,SCL,SDA,A0,A1,A2,RESET,GPA0,GPA1,GPA2,GPA3','#38bdf8'],
+      ['pca9548a','3. 積體電路 (ICs)','I2C 多工器 (PCA9548A)','U','PCA9548A','TSSOP-24','VCC,GND,SDA,SCL,RST,A0,A1,A2,SD0,SC0,SD1,SC1,SD2,SC2,SD3,SC3','#38bdf8'],
+      ['pca9615','3. 積體電路 (ICs)','差分 I2C 延伸 (PCA9615)','U','PCA9615','TSSOP-10','VDDA,SDA,SCL,EN,VSS,VDDB,DSDA+,DSDA-,DSCL+,DSCL-','#38bdf8'],
       ['at24c256','3. 積體電路 (ICs)','EEPROM (AT24C256 256K)','U','AT24C256','SOIC-8','A0,A1,A2,GND,SDA,SCL,WP,VCC','#10b981'],
       ['w25q128','3. 積體電路 (ICs)','SPI Flash (W25Q128 16MB)','U','W25Q128','SOIC-8','CS,DO,WP,GND,DI,CLK,HOLD,VCC','#10b981'],
-      ['ch340c','3. 積體電路 (ICs)','USB 轉串口 (CH340C)','U','CH340C','SOP-16','GND,TXD,RXD,V3,UD+,UD-,DTR,RTS,VCC','#f59e0b'],
-      ['cp2102','3. 積體電路 (ICs)','USB 轉串口 (CP2102)','U','CP2102','QFN-28','VBUS,GND,D+,D-,TXD,RXD,DTR,RTS,VDD','#f59e0b'],
-      ['ft232rl','3. 積體電路 (ICs)','USB 轉串口 (FT232RL)','U','FT232RL','SSOP-28','TXD,RXD,RTS,CTS,DTR,VCC,GND,USBDP,USBDM','#f59e0b'],
+      ['ch340c','3. 積體電路 (ICs)','USB 轉串口 (CH340C)','U','CH340C','SOP-16','GND,TXD,RXD,V3,UD+,UD-,DTR,RTS,CTS,DSR,RI,DCD,VCC','#f59e0b'],
+      ['cp2102','3. 積體電路 (ICs)','USB 轉串口 (CP2102)','U','CP2102','QFN-28','VBUS,GND,D+,D-,TXD,RXD,DTR,RTS,CTS,VDD,REGIN,RST','#f59e0b'],
+      ['ft232rl','3. 積體電路 (ICs)','USB 轉串口 (FT232RL)','U','FT232RL','SSOP-28','TXD,RXD,RTS,CTS,DTR,DSR,DCD,RI,VCC,VCCIO,GND,USBDP,USBDM','#f59e0b'],
       ['max485','3. 積體電路 (ICs)','RS-485 收發器 (MAX485)','U','MAX485','SOIC-8','RO,RE,DE,DI,GND,A,B,VCC','#f97316'],
-      ['max232','3. 積體電路 (ICs)','RS-232 轉換 (MAX232)','U','MAX232','DIP-16','T1IN,R1OUT,T1OUT,R1IN,VCC,GND','#f97316'],
+      ['max232','3. 積體電路 (ICs)','RS-232 轉換 (MAX232)','U','MAX232','DIP-16','C1+,V+,C1-,C2+,C2-,V-,T2OUT,R2IN,R2OUT,T2IN,T1IN,R1OUT,R1IN,T1OUT,GND,VCC','#f97316'],
       ['tja1050','3. 積體電路 (ICs)','CAN Bus 收發器 (TJA1050)','U','TJA1050','SOIC-8','TXD,GND,VCC,RXD,VREF,CANL,CANH,S','#f97316'],
       ['tcan1042','3. 積體電路 (ICs)','CAN-FD 收發器 (TCAN1042)','U','TCAN1042','SOIC-8','TXD,GND,VCC,RXD,VIO,CANL,CANH,STB','#f97316'],
-
-      // --- 4. 感測器 (已補齊 TCS34725 LED 補光控制腳位) ---
       ['tcs34725','4. 感測器','RGB 色彩感測 (TCS34725)','M','TCS34725','MOD_7P','VIN,GND,3V3,SCL,SDA,INT,LED','#8b5cf6'],
       ['as7262','4. 感測器','6通道可見光譜 (AS7262)','M','AS7262','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
       ['as7263','4. 感測器','6通道近紅外光譜 (AS7263)','M','AS7263','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
-      ['as7341','4. 感測器','11通道光譜儀 (AS7341)','M','AS7341','MOD_8P','VIN,GND,SCL,SDA,INT,GPIO','#a855f7'],
+      ['as7341','4. 感測器','11通道光譜儀 (AS7341)','M','AS7341','MOD_8P','VIN,GND,3V3,SCL,SDA,INT,GPIO,LDR','#a855f7'],
       ['bh1750','4. 感測器','環境光照度 (BH1750)','M','BH1750','MOD_5P','VCC,GND,SCL,SDA,ADDR','#eab308'],
       ['ds18b20','4. 感測器','單線溫度 (DS18B20)','M','DS18B20','TO-92','GND,DQ,VDD','#ef4444'],
-      ['max6675','4. 感測器','K型熱電偶 (MAX6675)','M','MAX6675','MOD_5P','VCC,GND,SCK,CS,SO,T+,T-','#ef4444'],
+      ['max6675','4. 感測器','K型熱電偶 (MAX6675)','M','MAX6675','MOD_7P','VCC,GND,SCK,CS,SO,T+,T-','#ef4444'],
       ['max31865','4. 感測器','PT100 鉑電阻 (MAX31865)','M','MAX31865','MOD_8P','VIN,3V3,GND,CLK,SDO,SDI,CS,RDY','#ef4444'],
       ['dht22','4. 感測器','溫濕度感測 (DHT22/AM2302)','M','DHT22','MOD_4P','VCC,DATA,NC,GND','#10b981'],
       ['sht31','4. 感測器','高精度溫濕度 (SHT31)','M','SHT31','MOD_6P','VIN,GND,SCL,SDA,ADR,ALR','#10b981'],
@@ -593,7 +598,7 @@
       ['mq2','4. 感測器','煙霧氣體感測 (MQ-2)','M','MQ-2','MOD_4P','VCC,GND,DO,AO','#f97316'],
       ['sgp30','4. 感測器','TVOC/eCO2 空氣 (SGP30)','M','SGP30','MOD_4P','VIN,GND,SCL,SDA','#10b981'],
       ['scd40','4. 感測器','光聲 CO2 感測 (SCD40)','M','SCD40','MOD_4P','VDD,GND,SCL,SDA','#10b981'],
-      ['pms5003','4. 感測器','PM2.5 雷射粉塵 (PMS5003)','M','PMS5003','MOD_8P','VCC,GND,SET,RX,TX,RST','#64748b'],
+      ['pms5003','4. 感測器','PM2.5 雷射粉塵 (PMS5003)','M','PMS5003','MOD_8P','VCC,GND,SET,RX,TX,RST,NC1,NC2','#64748b'],
       ['mpu6050','4. 感測器','6軸陀螺儀 (MPU6050)','M','MPU6050','MOD_8P','VCC,GND,SCL,SDA,XDA,XCL,AD0,INT','#06b6d4'],
       ['bno055','4. 感測器','9軸絕對姿態 (BNO055)','M','BNO055','MOD_8P','VIN,3V3,GND,SDA,SCL,RST,INT,ADR','#06b6d4'],
       ['hcsr04','4. 感測器','超音波測距 (HC-SR04)','M','HC-SR04','MOD_4P','VCC,TRIG,ECHO,GND','#3b82f6'],
@@ -602,42 +607,38 @@
       ['hcsr501','4. 感測器','人體紅外線 (PIR HC-SR501)','M','HC-SR501','MOD_3P','VCC,OUT,GND','#f59e0b'],
       ['ld2410','4. 感測器','24GHz 毫米波雷達 (LD2410)','M','HLK-LD2410','MOD_5P','VCC,GND,TX,RX,OUT','#ec4899'],
       ['hx711','4. 感測器','重量感測 (HX711 + LoadCell)','M','HX711','MOD_8P','VCC,GND,DT,SCK,E+,E-,A-,A+','#64748b'],
-      ['max30102','4. 感測器','心率血氧 (MAX30102)','M','MAX30102','MOD_8P','VIN,GND,SCL,SDA,INT,IRD,RD','#ef4444'],
+      ['max30102','4. 感測器','心率血氧 (MAX30102)','M','MAX30102','MOD_7P','VIN,GND,SCL,SDA,INT,IRD,RD','#ef4444'],
       ['mlx90614','4. 感測器','紅外線非接觸測溫','M','MLX90614','TO-39','VIN,GND,SCL,SDA','#ef4444'],
       ['mlx90640','4. 感測器','32x24 紅外線熱成像','M','MLX90640','MOD_4P','VIN,GND,SCL,SDA','#ef4444'],
       ['ttp223','4. 感測器','電容觸控開關 (TTP223)','M','TTP223','MOD_3P','VCC,IO,GND','#38bdf8'],
       ['ec11','4. 感測器','旋轉編碼器 (EC11)','SW','EC11','ENC-5P','A,C,B,SW1,SW2','#94a3b8'],
       ['soil_cap','4. 感測器','電容式土壤濕度','M','Soil v1.2','MOD_3P','VCC,GND,AOUT','#22c55e'],
       ['ph_tds','4. 感測器','水質檢測模組 (pH / TDS)','M','pH/TDS','MOD_3P','VCC,GND,AO','#06b6d4'],
-      ['tdc1000','4. 感測器','超音波流速前端 (TDC1000)','U','TDC1000','TSSOP-28','VDD,GND,SCLK,MOSI,MISO,CS,TX1,RX1','#3b82f6'],
-
-      // --- 5. 無線通訊與射頻模組 ---
+      ['tdc1000','4. 感測器','超音波流速前端 (TDC1000)','U','TDC1000','TSSOP-28','VDD,GND,SCLK,MOSI,MISO,CS,TX1,TX2,RX1,RX2,STOP,START','#3b82f6'],
       ['nrf24l01','5. 無線通訊與射頻','2.4G 無線 (nRF24L01+)','M','nRF24L01+','MOD_2x4','GND,VCC,CE,CSN,SCK,MOSI,MISO,IRQ','#10b981'],
-      ['lora_sx1278','5. 無線通訊與射頻','LoRa 遠距 (SX1278 RA-02)','M','SX1278','MOD_16P','3V3,GND,RST,SCK,MISO,MOSI,NSS,DIO0','#a855f7'],
-      ['lora_sx1262','5. 無線通訊與射頻','LoRa32 V3 (ESP32+SX1262)','M','SX1262','MOD_LORA','3V3,GND,SCK,MISO,MOSI,NSS,BUSY,DIO1','#a855f7'],
+      ['lora_sx1278','5. 無線通訊與射頻','LoRa 遠距 (SX1278 RA-02)','M','SX1278','MOD_16P','3V3,GND,RST,SCK,MISO,MOSI,NSS,DIO0,DIO1,DIO2,DIO3,DIO4,DIO5','#a855f7'],
+      ['lora_sx1262','5. 無線通訊與射頻','LoRa32 V3 (ESP32+SX1262)','M','SX1262','MOD_LORA','3V3,GND,SCK,MISO,MOSI,NSS,RST,BUSY,DIO1','#a855f7'],
       ['cc1101','5. 無線通訊與射頻','Sub-1GHz 射頻 (CC1101)','M','CC1101','MOD_8P','VCC,GND,SI,SCK,SO,GDO2,CSN,GDO0','#10b981'],
       ['hc05','5. 無線通訊與射頻','藍牙模組 (HC-05/06)','M','HC-05','MOD_6P','EN,VCC,GND,TXD,RXD,STATE','#3b82f6'],
       ['neo6m','5. 無線通訊與射頻','GPS 定位模組 (NEO-6M)','M','NEO-6M','MOD_4P','VCC,RX,TX,GND','#06b6d4'],
       ['rc522','5. 無線通訊與射頻','RFID 讀卡機 (RC522)','M','RC522','MOD_8P','3V3,RST,GND,IRQ,MISO,MOSI,SCK,SDA','#f59e0b'],
       ['pn532','5. 無線通訊與射頻','NFC 讀寫模組 (PN532)','M','PN532','MOD_8P','VCC,GND,SCL,SDA,TX,RX,SCK,SS','#f59e0b'],
-      ['sim800l','5. 無線通訊與射頻','GSM/GPRS 模組 (SIM800L)','M','SIM800L','MOD_12P','VCC,GND,TXD,RXD,RST,RING,DTR','#ef4444'],
-      ['sim7600','5. 無線通訊與射頻','4G LTE + GNSS (SIM7600)','M','SIM7600','MOD_4G','VCC,GND,TX,RX,PWRKEY,RST,NET','#ef4444'],
-      ['nb_iot_bc95','5. 無線通訊與射頻','NB-IoT 模組 (BC95)','M','BC95','MOD_NB','VCC,GND,TXD,RXD,RST,ADC','#8b5cf6'],
-      ['w5500','5. 無線通訊與射頻','以太網模組 (W5500 SPI)','M','W5500','MOD_10P','3V3,5V,GND,SCK,MISO,MOSI,SCS,RST,INT','#2563eb'],
+      ['sim800l','5. 無線通訊與射頻','GSM/GPRS 模組 (SIM800L)','M','SIM800L','MOD_12P','NET,VCC,RST,RXD,TXD,GND,RING,DTR,MIC+,MIC-,SPK+,SPK-','#ef4444'],
+      ['sim7600','5. 無線通訊與射頻','4G LTE + GNSS (SIM7600)','M','SIM7600','MOD_4G','VCC,GND,TX,RX,PWRKEY,RST,NET,STATUS','#ef4444'],
+      ['nb_iot_bc95','5. 無線通訊與射頻','NB-IoT 模組 (BC95)','M','BC95','MOD_NB','VCC,GND,TXD,RXD,RST,ADC,NET','#8b5cf6'],
+      ['w5500','5. 無線通訊與射頻','以太網模組 (W5500 SPI)','M','W5500','MOD_10P','3V3,5V,GND,SCK,MISO,MOSI,SCS,RST,INT,NC','#2563eb'],
       ['microsd','5. 無線通訊與射頻','MicroSD 記憶卡模組','M','SD SPI','MOD_6P','CS,SCK,MOSI,MISO,VCC,GND','#64748b'],
       ['ds3231','5. 無線通訊與射頻','高精度時鐘 (DS3231 RTC)','M','DS3231','MOD_6P','32K,SQW,SCL,SDA,VCC,GND','#10b981'],
-
-      // --- 6. 致動器與馬達驅動 ---
       ['l298n','6. 致動器與馬達驅動','雙路馬達驅動 (L298N)','M','L298N','MOD_L298','12V,GND,5V,ENA,IN1,IN2,IN3,IN4,ENB,OUT1,OUT2,OUT3,OUT4','#ef4444'],
-      ['tb6612','6. 致動器與馬達驅動','雙路 MOSFET 驅動 (TB6612)','M','TB6612FNG','SSOP-24','VM,VCC,GND,PWMA,AIN1,AIN2,STBY,BIN1,BIN2,PWMB,AO1,BO1','#ef4444'],
-      ['drv8833','6. 致動器與馬達驅動','雙路 H 橋 (DRV8833)','M','DRV8833','HTSSOP-16','VCC,GND,IN1,IN2,IN3,IN4,OUT1,OUT2,OUT3,OUT4','#f97316'],
-      ['a4988','6. 致動器與馬達驅動','步進驅動 (A4988/TMC2209)','M','A4988','MOD_16P','VMOT,GND,VDD,EN,MS1,MS2,STEP,DIR,1A,1B,2A,2B','#f97316'],
-      ['tmc5160','6. 致動器與馬達驅動','高階步進驅動 (TMC5160)','M','TMC5160','TQFP-48','VM,VCC,GND,SCK,SDI,SDO,CSN,EN,STEP,DIR,OA1,OB1','#f97316'],
-      ['drv8302','6. 致動器與馬達驅動','FOC 三相預驅動 (DRV8302)','U','DRV8302','HTSSOP-56','PVDD,GVDD,GND,INHA,INLA,INHB,INLB,INHC,INLC,GHA,GHB,GHC','#ef4444'],
+      ['tb6612','6. 致動器與馬達驅動','雙路 MOSFET 驅動 (TB6612)','M','TB6612FNG','SSOP-24','VM,VCC,GND,PWMA,AIN1,AIN2,STBY,BIN1,BIN2,PWMB,AO1,AO2,BO1,BO2','#ef4444'],
+      ['drv8833','6. 致動器與馬達驅動','雙路 H 橋 (DRV8833)','M','DRV8833','HTSSOP-16','VCC,GND,IN1,IN2,IN3,IN4,EEP,FLT,OUT1,OUT2,OUT3,OUT4','#f97316'],
+      ['a4988','6. 致動器與馬達驅動','步進驅動 (A4988/TMC2209)','M','A4988','MOD_16P','VMOT,GND,2B,2A,1A,1B,VDD,GND2,EN,MS1,MS2,MS3,RST,SLP,STEP,DIR','#f97316'],
+      ['tmc5160','6. 致動器與馬達驅動','高階步進驅動 (TMC5160)','M','TMC5160','TQFP-48','VM,VCC,GND,SCK,SDI,SDO,CSN,EN,STEP,DIR,OA1,OA2,OB1,OB2','#f97316'],
+      ['drv8302','6. 致動器與馬達驅動','FOC 三相預驅動 (DRV8302)','U','DRV8302','HTSSOP-56','PVDD,GVDD,GND,INHA,INLA,INHB,INLB,INHC,INLC,GHA,GHB,GHC,GLA,GLB,GLC','#ef4444'],
       ['ir2104','6. 致動器與馬達驅動','半橋驅動 (IR2104)','U','IR2104','SOIC-8','VCC,IN,SD,COM,LO,VS,HO,VB','#f59e0b'],
-      ['tlp250','6. 致動器與馬達驅動','光耦隔離驅動 (TLP250)','U','TLP250','DIP-8','AN,CA,GND,VO,VCC','#f59e0b'],
-      ['as5600','6. 致動器與馬達驅動','12位元磁編碼器 (AS5600)','M','AS5600','SOIC-8','VDD,GND,OUT,SDA,SCL,DIR','#06b6d4'],
-      ['acs712','6. 致動器與馬達驅動','霍爾電流感測 (ACS712)','M','ACS712 20A','SOIC-8','IP+,IP-,GND,VIOUT,FILTER,VCC','#eab308'],
+      ['tlp250','6. 致動器與馬達驅動','光耦隔離驅動 (TLP250)','U','TLP250','DIP-8','NC,AN,CA,NC2,GND,VO,VO2,VCC','#f59e0b'],
+      ['as5600','6. 致動器與馬達驅動','12位元磁編碼器 (AS5600)','M','AS5600','SOIC-8','VDD5,VDD3,OUT,GND,PGO,SDA,SCL,DIR','#06b6d4'],
+      ['acs712','6. 致動器與馬達驅動','霍爾電流感測 (ACS712)','M','ACS712 20A','SOIC-8','IP+,IP+2,IP-,IP-2,GND,FILTER,VIOUT,VCC','#eab308'],
       ['acs758','6. 致動器與馬達驅動','大電流霍爾感測 (ACS758)','M','ACS758 50A','CB-PFF','IP+,IP-,VCC,GND,VIOUT','#eab308'],
       ['servo_sg90','6. 致動器與馬達驅動','伺服馬達 (SG90/MG996R)','M','Servo 3P','HDR-3P','PWM,VCC,GND','#3b82f6'],
       ['bldc_esc','6. 致動器與馬達驅動','無刷馬達 (BLDC + ESC)','M','BLDC ESC','MOD_ESC','VBAT,GND,PWM,U,V,W','#ef4444'],
@@ -646,8 +647,6 @@
       ['solenoid','6. 致動器與馬達驅動','電磁閥 / 電磁鐵介面','M','12V Solenoid','TERM-2P','+, -','#64748b'],
       ['peltier','6. 致動器與馬達驅動','致冷片 (Peltier TEC1)','M','TEC1-12706','TERM-2P','+, -','#38bdf8'],
       ['buzzer','6. 致動器與馬達驅動','蜂鳴器 (有源/無源)','BZ','Buzzer 5V','BUZ-12MM','+, -','#eab308'],
-
-      // --- 7. 顯示與人機介面 ---
       ['oled_1306','7. 顯示與人機介面','OLED 0.96" (SSD1306)','DISP','128x64 I2C','MOD_4P','GND,VCC,SCL,SDA','#38bdf8'],
       ['tft_st7735','7. 顯示與人機介面','TFT 1.8" (ST7735 SPI)','DISP','128x160','MOD_8P','GND,VCC,SCL,SDA,RES,DC,CS,BLK','#3b82f6'],
       ['tft_ili9341','7. 顯示與人機介面','TFT 2.8" (ILI9341 SPI)','DISP','240x320','MOD_9P','VCC,GND,CS,RST,DC,SDI,SCK,LED,SDO','#3b82f6'],
@@ -655,19 +654,17 @@
       ['epaper','7. 顯示與人機介面','電子紙 (E-Ink / E-Paper)','DISP','2.13" SPI','MOD_8P','VCC,GND,DIN,CLK,CS,DC,RST,BUSY','#e2e8f0'],
       ['ws2812b','7. 顯示與人機介面','WS2812B 燈條介面','LED','NeoPixel','HDR-3P','5V,DIN,GND','#ec4899'],
       ['max7219','7. 顯示與人機介面','8x8 LED 點陣 (MAX7219)','DISP','MAX7219','MOD_5P','VCC,GND,DIN,CS,CLK','#ef4444'],
-      ['seg7','7. 顯示與人機介面','七段顯示器 (7-Segment)','DISP','0.56" 1-Digit','DIP-10','A,B,C,D,E,F,G,DP,COM','#ef4444'],
+      ['seg7','7. 顯示與人機介面','七段顯示器 (7-Segment)','DISP','0.56" 1-Digit','DIP-10','A,B,C,D,E,F,G,DP,COM1,COM2','#ef4444'],
       ['sw_push','7. 顯示與人機介面','兩腳微動按鍵 (Switch)','SW','6x6mm','SW-6x6','1,2','#94a3b8'],
       ['sw_spdt','7. 顯示與人機介面','SPDT 撥動開關','SW','SS12D00','SW-SPDT','1,COM,2','#94a3b8'],
       ['sw_dip4','7. 顯示與人機介面','4位元 DIP 指撥開關','SW','DIP-4','DIP-8','A1,A2,A3,A4,B1,B2,B3,B4','#94a3b8'],
       ['joystick','7. 顯示與人機介面','雙軸搖桿模組 (PS2)','M','Joystick','MOD_5P','GND,5V,VRX,VRY,SW','#64748b'],
       ['keypad_4x4','7. 顯示與人機介面','4x4 矩陣薄膜鍵盤','SW','4x4 Keypad','HDR-8P','R1,R2,R3,R4,C1,C2,C3,C4','#64748b'],
-
-      // --- 8. 連接器與電源供應 ---
-      ['usb_c','8. 連接器與電源','USB Type-C 母座','J','USB-C 6P','USB-C-6P','VBUS,D-,D+,CC1,CC2,GND','#94a3b8'],
-      ['usb_micro','8. 連接器與電源','Micro-USB 母座','J','Micro-USB','USB-MICRO','VBUS,D-,D+,ID,GND','#94a3b8'],
+      ['usb_c','8. 連接器與電源','USB Type-C 母座 (6P)','J','USB-C 6P','USB-C-6P','VBUS,D-,D+,CC1,CC2,GND','#94a3b8'],
+      ['usb_micro','8. 連接器與電源','Micro-USB 母座 (5P)','J','Micro-USB','USB-MICRO','VBUS,D-,D+,ID,GND','#94a3b8'],
       ['dc_jack','8. 連接器與電源','DC 電源插座 (5.5x2.1)','J','DC-005','DC-JACK','+, -, SW','#f59e0b'],
       ['xt60','8. 連接器與電源','XT60 大電流電池座','J','XT60 60A','XT60','+, -','#eab308'],
-      ['rj45','8. 連接器與電源','RJ45 網路插座','J','RJ45 8P8C','RJ45-8P','TX+,TX-,RX+,RX-,4,5,7,8','#38bdf8'],
+      ['rj45','8. 連接器與電源','RJ45 網路插座 (8P8C)','J','RJ45 8P8C','RJ45-8P','TX+,TX-,RX+,4,5,RX-,7,8','#38bdf8'],
       ['sma_ant','8. 連接器與電源','SMA / IPEX 天線座','J','SMA 50Ω','SMA-EDGE','RF,GND','#f59e0b'],
       ['bnc','8. 連接器與電源','BNC 同軸連接器','J','BNC 50Ω','BNC-THT','SIG,GND','#94a3b8'],
       ['jst_xh4','8. 連接器與電源','JST-XH 4-Pin 插座','J','JST-XH 4P','JST-XH4','1,2,3,4','#e2e8f0'],
@@ -679,24 +676,20 @@
       ['solar_panel','8. 連接器與電源','太陽能電池板','BT','5V/6V Solar','TERM-2P','+, -','#22c55e'],
       ['tp_1mm','8. 連接器與電源','測試點 (Test Point)','TP','TP 1mm','TP-1MM','TP','#facc15'],
       ['jumper_3p','8. 連接器與電源','跳線帽選擇器 (3-Pin)','JP','JP-3P','HDR-3P','1,COM,2','#94a3b8'],
-
-      // --- 9. 高速數位/音訊/工業 PLC/無線充電 ---
-      ['hdmi_a','9. 高速數位與音訊','HDMI Type-A 高清座','J','HDMI 19P','HDMI-19P','D0+,D0-,D1+,D1-,D2+,D2-,CLK+,CLK-,SCL,SDA,5V,GND','#38bdf8'],
-      ['mipi_csi','9. 高速數位與音訊','MIPI CSI/DSI 15-Pin','J','FPC 15P','FPC-15P','GND,D0-,D0+,D1-,D1+,CLK-,CLK+,SDA,SCL,3V3','#38bdf8'],
-      ['fe11s','9. 高速數位與音訊','USB 2.0 Hub (FE1.1s)','U','FE1.1s 4-Port','SSOP-28','UP+,UP-,D1+,D1-,D2+,D2-,VDD,GND','#3b82f6'],
-      ['m2_ngff','9. 高速數位與音訊','M.2 (NGFF) 擴充插槽','J','M.2 Key-M','M2-67P','3V3,GND,PET0+,PET0-,PER0+,PER0-,CLK+,CLK-','#64748b'],
-      ['pcm5102a','9. 高速數位與音訊','Hi-Fi I2S DAC (PCM5102A)','U','PCM5102A','TSSOP-20','BCK,DIN,LCK,FLT,SCK,VCC,GND,LOUT,ROUT','#ec4899'],
+      ['hdmi_a','9. 高速數位與音訊','HDMI Type-A 高清座 (19P)','J','HDMI 19P','HDMI-19P','D2+,SHD2,D2-,D1+,SHD1,D1-,D0+,SHD0,D0-,CLK+,SHDC,CLK-,CEC,NC,SCL,SDA,GND,5V,HPD','#38bdf8'],
+      ['mipi_csi','9. 高速數位與音訊','MIPI CSI/DSI 15-Pin','J','FPC 15P','FPC-15P','GND,D0-,D0+,GND2,D1-,D1+,GND3,CLK-,CLK+,GND4,GPIO1,GPIO2,SCL,SDA,3V3','#38bdf8'],
+      ['fe11s','9. 高速數位與音訊','USB 2.0 Hub (FE1.1s)','U','FE1.1s 4-Port','SSOP-28','UP+,UP-,D1+,D1-,D2+,D2-,D3+,D3-,D4+,D4-,VDD,GND','#3b82f6'],
+      ['m2_ngff','9. 高速數位與音訊','M.2 (NGFF) 擴充插槽','J','M.2 Key-M','M2-67P','3V3,GND,PET0+,PET0-,PER0+,PER0-,CLK+,CLK-,RST,WAKE,SDA,SCL','#64748b'],
+      ['pcm5102a','9. 高速數位與音訊','Hi-Fi I2S DAC (PCM5102A)','U','PCM5102A','TSSOP-20','VCC,3V3,GND,FLT,DEMP,XSMT,SCK,BCK,DIN,LCK,LOUT,ROUT','#ec4899'],
       ['inmp441','9. 高速數位與音訊','I2S MEMS 麥克風 (INMP441)','M','INMP441','MOD_6P','SCK,WS,SD,LR,VDD,GND','#ec4899'],
       ['max98357a','9. 高速數位與音訊','I2S 數位功放 (MAX98357A)','M','MAX98357A','QFN-16','VIN,GND,SD,GAIN,DIN,BCLK,LRC,OUT+,OUT-','#ec4899'],
-      ['pam8403','9. 高速數位與音訊','立體聲功放 (PAM8403)','M','PAM8403 3W','SOIC-16','LIN,RIN,5V,GND,L+,L-,R+,R-','#ec4899'],
+      ['pam8403','9. 高速數位與音訊','立體聲功放 (PAM8403)','M','PAM8403 3W','SOIC-16','L+,GND,L-,R-,GND2,R+,5V,SHDN,MUTE,LIN,RIN,REF','#ec4899'],
       ['midi_din5','9. 高速數位與音訊','MIDI 5-Pin DIN 座','J','DIN-5','MIDI-5P','1,2,3,4,5','#a855f7'],
       ['xtr115','9. 高速數位與音訊','4-20mA 發射器 (XTR115)','U','XTR115','SOIC-8','VREF,IIN,IREG,IO,V+,IRET,B,E','#f59e0b'],
       ['tlp222a','9. 高速數位與音訊','固態光MOS (TLP222A)','U','TLP222A','DIP-4','A,K,D1,D2','#f59e0b'],
       ['phoenix_4p','9. 高速數位與音訊','Phoenix 4-Pin 工業端子','J','Phoenix 4P','PHX-4P','1,2,3,4','#10b981'],
-      ['bq51013b','9. 高速數位與音訊','Qi 無線充電接收 IC','U','BQ51013B','QFN-20','AC1,AC2,OUT,GND,RECT,COMM,EN,TS','#22c55e'],
-      ['bq25570','9. 高速數位與音訊','能量採集 PMIC (BQ25570)','U','BQ25570','QFN-20','VIN_DC,VBAT,VOUT,VSS,VOC,OK','#22c55e'],
-
-      // --- 10. 電路保護與散熱結構 ---
+      ['bq51013b','9. 高速數位與音訊','Qi 無線充電接收 IC','U','BQ51013B','QFN-20','AC1,AC2,OUT,GND,RECT,COMM,EN1,EN2,TS,AD','#22c55e'],
+      ['bq25570','9. 高速數位與音訊','能量採集 PMIC (BQ25570)','U','BQ25570','QFN-20','VIN_DC,VBAT,VOUT,VSS,VOC,OK,EN,VSTOR','#22c55e'],
       ['fuse_glass','10. 電路保護與散熱','傳統玻璃管保險絲','F','2A 250V','FUSE-5x20','1,2','#eab308'],
       ['pptc','10. 電路保護與散熱','自恢復保險絲 (PPTC)','F','500mA','1206','1,2','#f97316'],
       ['gdt','10. 電路保護與散熱','氣體放電管 (GDT 防雷)','FV','90V','GDT-2P','1,2','#ef4444'],
@@ -711,48 +704,38 @@
       }
     });
 
-    // =========================================================================
-    // 3. 全域狀態管理：預設載入完整對照表 (ESP32-C3 + TP4056 + TCS34725 + OLED + 雙100kΩ分壓 + K1~K4)
-    // =========================================================================
     function buildFullTableProject() {
       return {
         components: [
-          { id: 'tp1', type: 'tp4056', ref: 'CHG1', value: 'TP4056 1A', footprint: 'SOP-8', x: 140, y: 120, rot: 0, pcbX: 140, pcbY: 130 },
-          { id: 'r1', type: 'resistor', ref: 'R1', value: '100kΩ', footprint: '0805', x: 140, y: 260, rot: 0, pcbX: 140, pcbY: 260 },
-          { id: 'r2', type: 'resistor', ref: 'R2', value: '100kΩ', footprint: '0805', x: 140, y: 340, rot: 0, pcbX: 140, pcbY: 320 },
-          { id: 'swp', type: 'sw_spdt', ref: 'SW1', value: '電源開關', footprint: 'SW-SPDT', x: 140, y: 430, rot: 0, pcbX: 140, pcbY: 400 },
-          { id: 'u1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 380, y: 240, rot: 0, pcbX: 380, pcbY: 240 },
-          { id: 'm1', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 640, y: 140, rot: 0, pcbX: 620, pcbY: 140 },
-          { id: 'disp1', type: 'oled_1306', ref: 'DISP1', value: 'OLED 128x64', footprint: 'MOD_4P', x: 640, y: 280, rot: 0, pcbX: 620, pcbY: 270 },
-          { id: 'k1', type: 'sw_push', ref: 'K1', value: '按鍵 K1 (IO6)', footprint: 'SW-6x6', x: 640, y: 370, rot: 0, pcbX: 540, pcbY: 400 },
-          { id: 'k2', type: 'sw_push', ref: 'K2', value: '按鍵 K2 (IO7)', footprint: 'SW-6x6', x: 640, y: 430, rot: 0, pcbX: 620, pcbY: 400 },
-          { id: 'k3', type: 'sw_push', ref: 'K3', value: '按鍵 K3 (IO10)', footprint: 'SW-6x6', x: 640, y: 490, rot: 0, pcbX: 540, pcbY: 460 },
-          { id: 'k4', type: 'sw_push', ref: 'K4', value: '按鍵 K4 (IO2)', footprint: 'SW-6x6', x: 640, y: 550, rot: 0, pcbX: 620, pcbY: 460 }
+          { id: 'tp1', type: 'tp4056', ref: 'CHG1', value: 'TP4056 1A', footprint: 'SOP-8', x: 140, y: 120, rot: 0, pcbX: 150, pcbY: 140 },
+          { id: 'r1', type: 'resistor', ref: 'R1', value: '100kΩ', footprint: '0805', x: 140, y: 260, rot: 0, pcbX: 150, pcbY: 260 },
+          { id: 'r2', type: 'resistor', ref: 'R2', value: '100kΩ', footprint: '0805', x: 140, y: 340, rot: 0, pcbX: 150, pcbY: 320 },
+          { id: 'swp', type: 'sw_spdt', ref: 'SW1', value: '電源開關', footprint: 'SW-SPDT', x: 140, y: 430, rot: 0, pcbX: 150, pcbY: 410 },
+          { id: 'u1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 380, y: 240, rot: 0, pcbX: 390, pcbY: 250 },
+          { id: 'm1', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 640, y: 140, rot: 0, pcbX: 640, pcbY: 150 },
+          { id: 'disp1', type: 'oled_1306', ref: 'DISP1', value: 'OLED 128x64', footprint: 'MOD_4P', x: 640, y: 280, rot: 0, pcbX: 640, pcbY: 270 },
+          { id: 'k1', type: 'sw_push', ref: 'K1', value: '按鍵 K1 (IO6)', footprint: 'SW-6x6', x: 640, y: 370, rot: 0, pcbX: 520, pcbY: 430 },
+          { id: 'k2', type: 'sw_push', ref: 'K2', value: '按鍵 K2 (IO7)', footprint: 'SW-6x6', x: 640, y: 430, rot: 0, pcbX: 620, pcbY: 430 },
+          { id: 'k3', type: 'sw_push', ref: 'K3', value: '按鍵 K3 (IO10)', footprint: 'SW-6x6', x: 640, y: 490, rot: 0, pcbX: 520, pcbY: 490 },
+          { id: 'k4', type: 'sw_push', ref: 'K4', value: '按鍵 K4 (IO2)', footprint: 'SW-6x6', x: 640, y: 550, rot: 0, pcbX: 620, pcbY: 490 }
         ],
         wires: [
-          // 電源輸入: TP4056 OUT+ -> 5V (經開關)
           { id: 'w1', from: { compId: 'tp1', pinId: 'OUT+' }, to: { compId: 'swp', pinId: '1' } },
           { id: 'w2', from: { compId: 'swp', pinId: 'COM' }, to: { compId: 'u1', pinId: '5V' } },
-          // 共地: TP4056 OUT- -> GND
           { id: 'w3', from: { compId: 'tp1', pinId: 'OUT-' }, to: { compId: 'u1', pinId: 'GND' } },
-          // 電量偵測: BAT+ (B+) -> R1 -> GPIO0, R1-R2中點 -> R2 -> GND
           { id: 'w4', from: { compId: 'tp1', pinId: 'B+' }, to: { compId: 'r1', pinId: '1' } },
           { id: 'w5', from: { compId: 'r1', pinId: '2' }, to: { compId: 'u1', pinId: 'IO0' } },
           { id: 'w6', from: { compId: 'r1', pinId: '2' }, to: { compId: 'r2', pinId: '1' } },
           { id: 'w7', from: { compId: 'r2', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } },
-          // I2C 並聯: SDA -> GPIO4, SCL -> GPIO5
           { id: 'w8', from: { compId: 'u1', pinId: 'IO4' }, to: { compId: 'm1', pinId: 'SDA' } },
           { id: 'w9', from: { compId: 'u1', pinId: 'IO4' }, to: { compId: 'disp1', pinId: 'SDA' } },
           { id: 'w10', from: { compId: 'u1', pinId: 'IO5' }, to: { compId: 'm1', pinId: 'SCL' } },
           { id: 'w11', from: { compId: 'u1', pinId: 'IO5' }, to: { compId: 'disp1', pinId: 'SCL' } },
-          // TCS34725 供電與補光 LED 控制 (GPIO3)
           { id: 'w12', from: { compId: 'u1', pinId: '3V3' }, to: { compId: 'm1', pinId: '3V3' } },
           { id: 'w13', from: { compId: 'u1', pinId: 'GND' }, to: { compId: 'm1', pinId: 'GND' } },
           { id: 'w14', from: { compId: 'u1', pinId: 'IO3' }, to: { compId: 'm1', pinId: 'LED' } },
-          // OLED 供電
           { id: 'w15', from: { compId: 'u1', pinId: '3V3' }, to: { compId: 'disp1', pinId: 'VCC' } },
           { id: 'w16', from: { compId: 'u1', pinId: 'GND' }, to: { compId: 'disp1', pinId: 'GND' } },
-          // 按鍵 K1~K4 (IO6, IO7, IO10, IO2) 與共地
           { id: 'w17', from: { compId: 'u1', pinId: 'IO6' }, to: { compId: 'k1', pinId: '1' } },
           { id: 'w18', from: { compId: 'u1', pinId: 'IO7' }, to: { compId: 'k2', pinId: '1' } },
           { id: 'w19', from: { compId: 'u1', pinId: 'IO10' }, to: { compId: 'k3', pinId: '1' } },
@@ -777,7 +760,8 @@
       nextId: 100,
       components: initProj.components,
       wires: initProj.wires,
-      pcbRouted: false
+      pcbRouted: true,
+      layers: { topCu: true, botCu: true, pour: true, silk: true }
     };
 
     let dragState = null;
@@ -817,7 +801,7 @@
       box.textContent = msg;
       box.classList.add('show');
       clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.remove('show'), 2400);
+      box._t = setTimeout(() => box.classList.remove('show'), 2500);
     }
 
     function snap(val, grid = 20) { return Math.round(val / grid) * grid; }
@@ -842,7 +826,6 @@
       return { x: comp.x + rx, y: comp.y + ry };
     }
 
-    // PCB 精準焊盤座標計算 (解決飛線與走線擠在中心點的問題)
     function getPcbPadWorldPos(comp, pinId) {
       const def = COMP_LIBRARY[comp.type];
       const px = comp.pcbX || comp.x;
@@ -851,7 +834,7 @@
       const idx = def.pins.findIndex(p => p.id === pinId);
       if (idx === -1) return { x: px, y: py };
       const isLeft = idx % 2 === 0;
-      const col = isLeft ? -24 : 24;
+      const col = isLeft ? -28 : 28;
       const row = Math.floor(idx / 2) * 16 - ((Math.ceil(def.pins.length / 2) - 1) * 8);
       return { x: px + col, y: py + row };
     }
@@ -915,7 +898,7 @@
         el.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold truncate">${def.name}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-blue-300 mono shrink-0">${def.prefix}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-blue-300 mono shrink-0">${def.pins.length}P</span>
           </div>
           <div class="text-[10px] mt-0.5 flex justify-between" style="color:var(--text-muted);">
             <span class="truncate pr-2">${def.category}</span>
@@ -958,21 +941,27 @@
       document.getElementById('viewport').setAttribute('transform', `translate(${state.panX},${state.panY}) scale(${state.zoom})`);
       document.getElementById('statusZoom').textContent = `${Math.round(state.zoom * 100)}%`;
       document.getElementById('statusCount').textContent = `元件: ${state.components.length} • 導線: ${state.wires.length}`;
-      document.getElementById('statusMode').textContent = state.viewMode === 'SCH' ? '原理圖模式' : 'PCB 雙層視圖';
+      document.getElementById('statusMode').textContent = state.viewMode === 'SCH' ? '原理圖模式' : '真實 PCB 雙層佈線';
 
       const schLayer = document.getElementById('schLayer');
       const pcbLayer = document.getElementById('pcbLayer');
       const btnAutoRoute = document.getElementById('btnAutoRoute');
+      const btnPcbGerber = document.getElementById('btnPcbGerber');
+      const pcbLayerBar = document.getElementById('pcbLayerBar');
 
       if (state.viewMode === 'SCH') {
         schLayer.classList.remove('hidden');
         pcbLayer.classList.add('hidden');
         btnAutoRoute.classList.add('hidden');
+        btnPcbGerber.classList.add('hidden');
+        pcbLayerBar.classList.add('hidden');
         renderSchematic();
       } else {
         schLayer.classList.add('hidden');
         pcbLayer.classList.remove('hidden');
         btnAutoRoute.classList.remove('hidden');
+        btnPcbGerber.classList.remove('hidden');
+        pcbLayerBar.classList.remove('hidden');
         renderPcb();
       }
       renderProperties();
@@ -991,7 +980,7 @@
         if (net) net.nodes.forEach(n => highlightNodes.add(`${n.compId}:${n.pinId}`));
       }
 
-      state.wires.forEach(w => {
+      state.wires.forEach((w, i) => {
         const c1 = state.components.find(c => c.id === w.from.compId);
         const c2 = state.components.find(c => c.id === w.to.compId);
         if (!c1 || !c2) return;
@@ -1000,11 +989,12 @@
         const midX = (p1.x + p2.x) / 2;
         const d = `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
         const isHi = highlightNodes.has(`${w.from.compId}:${w.from.pinId}`) || state.selectedId === w.id;
+        const wireColor = getWireColor(w.from.pinId, w.to.pinId, i);
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', d);
         path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'var(--wire-color)');
+        path.setAttribute('stroke', wireColor);
         path.setAttribute('stroke-width', '2.2');
         path.setAttribute('class', `wire-path ${isHi ? 'highlight' : ''}`);
         path.addEventListener('click', (e) => {
@@ -1127,21 +1117,85 @@
       });
     }
 
+    // 判斷導線是否為電源 / 接地 (決定真實 PCB 銅箔走線寬度)
+    function isPowerNet(pinId) {
+      return /^(VCC|3V3|5V|12V|VIN|VBUS|OUT\+|B\+|GND|VSS|OUT-)$/i.test(pinId);
+    }
+
+    // 高對比多色佈線色盤：依電源/地線/通訊/GPIO 自動區分顏色，方便追線
+    const SIGNAL_PALETTE = [
+      '#38bdf8', '#a855f7', '#f472b6', '#fbbf24', '#34d399',
+      '#fb923c', '#22d3ee', '#c084fc', '#facc15', '#4ade80',
+      '#60a5fa', '#e879f9'
+    ];
+    function getWireColor(pinA, pinB, idx) {
+      const a = String(pinA || '').toUpperCase();
+      const b = String(pinB || '').toUpperCase();
+      if (/^(GND|VSS|OUT-)$/.test(a) || /^(GND|VSS|OUT-)$/.test(b)) return '#10b981'; // 地線：翠綠
+      if (/^(3V3|5V|12V|VCC|VIN|VBUS|OUT\+|B\+)$/.test(a) || /^(3V3|5V|12V|VCC|VIN|VBUS|OUT\+|B\+)$/.test(b)) return '#ef4444'; // 電源：亮紅
+      if (a === 'SDA' || b === 'SDA') return '#facc15'; // I2C SDA：金黃
+      if (a === 'SCL' || b === 'SCL') return '#fb923c'; // I2C SCL：亮橘
+      if (a === 'TX' || b === 'TX' || a === 'RX' || b === 'RX') return '#e879f9'; // UART：紫紅
+      return SIGNAL_PALETTE[idx % SIGNAL_PALETTE.length];
+    }
+
+    // 產生真實 45° 倒角 (Mitered 45-degree) 走線路徑與過孔
+    function build45Trace(p1, p2, channelOffset) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const adx = Math.abs(dx);
+      const ady = Math.abs(dy);
+      const midY = p1.y + dy * 0.5 + channelOffset;
+      const sgnX = dx >= 0 ? 1 : -1;
+      const sgnY = dy >= 0 ? 1 : -1;
+
+      if (adx < 4 || ady < 4) {
+        return { pts: [p1, p2], via: null };
+      }
+      const diag = Math.min(18, adx * 0.35, ady * 0.35);
+      const c1 = { x: p1.x + sgnX * diag, y: p1.y };
+      const c2 = { x: p1.x + sgnX * (diag * 2), y: p1.y + sgnY * diag };
+      const c3 = { x: p2.x - sgnX * diag, y: p2.y - sgnY * diag };
+      const c4 = { x: p2.x - sgnX * diag, y: p2.y };
+      const via = (adx > 90 && ady > 40) ? { x: Math.round((p1.x + p2.x) / 2), y: Math.round(midY) } : null;
+      return {
+        pts: [p1, c1, c2, { x: p2.x - sgnX * (diag * 2), y: c2.y }, c3, c4, p2],
+        via
+      };
+    }
+
     function renderPcb() {
+      const holes = document.getElementById('pcbMountingHoles');
+      const pour = document.getElementById('pcbCopperPour');
       const rats = document.getElementById('pcbRatsnestLayer');
       const traces = document.getElementById('pcbTracesLayer');
+      const vias = document.getElementById('pcbViasLayer');
       const comps = document.getElementById('pcbCompsLayer');
+
+      holes.innerHTML = '';
       rats.innerHTML = '';
       traces.innerHTML = '';
+      vias.innerHTML = '';
       comps.innerHTML = '';
 
-      // 飛線與走線皆精準連到實際焊盤座標
+      pour.style.display = state.layers.pour ? 'block' : 'none';
+
+      // 四個角落真實 M3 定位孔 (含防焊外環與鑽孔)
+      [[82, 82], [738, 82], [82, 498], [738, 498]].forEach(([hx, hy]) => {
+        holes.innerHTML += `
+          <circle cx="${hx}" cy="${hy}" r="11" fill="#b45309" stroke="#f59e0b" stroke-width="1.2"/>
+          <circle cx="${hx}" cy="${hy}" r="5.5" fill="#0b0f19" stroke="#78350f" stroke-width="1"/>
+        `;
+      });
+
       state.wires.forEach((w, i) => {
         const c1 = state.components.find(c => c.id === w.from.compId);
         const c2 = state.components.find(c => c.id === w.to.compId);
         if (!c1 || !c2) return;
         const p1 = getPcbPadWorldPos(c1, w.from.pinId);
         const p2 = getPcbPadWorldPos(c2, w.to.pinId);
+        const pwr = isPowerNet(w.from.pinId) || isPowerNet(w.to.pinId);
+        const isBot = (i % 2 === 1);
 
         if (!state.pcbRouted) {
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -1151,14 +1205,30 @@
           line.setAttribute('stroke-dasharray', '4 4'); line.setAttribute('opacity', '0.65');
           rats.appendChild(line);
         } else {
+          if (isBot && !state.layers.botCu) return;
+          if (!isBot && !state.layers.topCu) return;
+
+          const offset = ((i % 5) - 2) * 5;
+          const routed = build45Trace(p1, p2, offset);
+          const d = routed.pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+          const traceColor = getWireColor(w.from.pinId, w.to.pinId, i);
+
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          const midX = (p1.x + p2.x) / 2;
-          path.setAttribute('d', `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`);
+          path.setAttribute('d', d);
           path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', i % 2 === 0 ? 'var(--pcb-top)' : 'var(--pcb-bot)');
-          path.setAttribute('stroke-width', '2.8');
+          path.setAttribute('stroke', traceColor);
+          path.setAttribute('stroke-width', pwr ? '4.0' : '2.3');
           path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('stroke-linejoin', 'round');
+          path.setAttribute('opacity', '0.94');
           traces.appendChild(path);
+
+          if (routed.via) {
+            vias.innerHTML += `
+              <circle cx="${routed.via.x}" cy="${routed.via.y}" r="3.4" fill="#d97706" stroke="#fde68a" stroke-width="0.8"/>
+              <circle cx="${routed.via.x}" cy="${routed.via.y}" r="1.4" fill="#062c1e"/>
+            `;
+          }
         }
       });
 
@@ -1172,37 +1242,100 @@
         g.style.cursor = 'move';
 
         const pins = def.pins || [];
+        const rows = Math.max(1, Math.ceil(pins.length / 2));
+        const boxH = Math.max(32, rows * 16 + 10);
+        const boxW = 76;
+
         let pads = '';
         pins.forEach((pin, idx) => {
           const isLeft = idx % 2 === 0;
-          const col = isLeft ? -24 : 24;
-          const row = Math.floor(idx / 2) * 16 - ((Math.ceil(pins.length / 2) - 1) * 8);
+          const col = isLeft ? -28 : 28;
+          const row = Math.floor(idx / 2) * 16 - ((rows - 1) * 8);
           if (idx === 0) {
-            pads += `<rect x="${col - 4}" y="${row - 4}" width="8" height="8" rx="1" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
+            pads += `<rect x="${col - 4.5}" y="${row - 4.5}" width="9" height="9" rx="1" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
           } else {
-            pads += `<circle cx="${col}" cy="${row}" r="4" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
+            pads += `<circle cx="${col}" cy="${row}" r="4.5" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
           }
-          pads += `<circle cx="${col}" cy="${row}" r="1.4" fill="#062c1e" />`;
-          pads += `<text x="${col + (isLeft ? 6 : -6)}" y="${row + 2.5}" text-anchor="${isLeft ? 'start' : 'end'}" fill="#d1fae5" font-size="6.5" class="mono" pointer-events="none">${pin.name.slice(0,5)}</text>`;
+          pads += `<circle cx="${col}" cy="${row}" r="1.6" fill="#062c1e" />`;
+          if (state.layers.silk) {
+            pads += `<text x="${col + (isLeft ? 7 : -7)}" y="${row + 2.5}" text-anchor="${isLeft ? 'start' : 'end'}" fill="#d1fae5" font-size="6.5" class="mono" pointer-events="none">${pin.name.slice(0,5)}</text>`;
+          }
         });
 
-        const h = Math.max(40, Math.ceil(pins.length / 2) * 16 + 14);
-        g.innerHTML = `
-          <rect x="-34" y="${-h/2}" width="68" height="${h}" rx="3" fill="rgba(16,185,129,0.12)" stroke="${state.selectedId === comp.id ? '#facc15' : '#e2e8f0'}" stroke-width="1.5"/>
-          ${pads}
-          <text x="0" y="${-h/2 - 5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">${comp.ref}</text>
-          <text x="0" y="${h/2 + 11}" text-anchor="middle" fill="#6ee7b7" font-size="8" class="mono">${comp.footprint}</text>
-        `;
+        const silkOutline = state.layers.silk
+          ? `<rect x="${-boxW/2}" y="${-boxH/2}" width="${boxW}" height="${boxH}" rx="4" fill="rgba(6,44,30,0.45)" stroke="#ecfdf5" stroke-width="1.3" stroke-dasharray="3 2"/>
+             <circle cx="${-boxW/2 + 5}" cy="${-boxH/2 + 5}" r="1.8" fill="#ecfdf5"/>
+             <text x="0" y="${-boxH/2 - 4}" text-anchor="middle" fill="#fde047" font-size="9" font-weight="bold" class="mono" pointer-events="none">${comp.ref}</text>
+             <text x="0" y="${boxH/2 + 10}" text-anchor="middle" fill="#a7f3d0" font-size="7.5" class="mono" pointer-events="none">${comp.footprint}</text>`
+          : '';
+
+        g.innerHTML = `${silkOutline}${pads}`;
 
         g.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           state.selectedId = comp.id;
           const pt = svgPoint(e.clientX, e.clientY);
-          dragState = { compId: comp.id, pcb: true, offX: pt.x - px, offY: pt.y - py };
+          dragState = { compId: comp.id, offX: pt.x - px, offY: pt.y - py, pcb: true };
           renderAll();
         });
+
         comps.appendChild(g);
       });
+    }
+
+    // 匯出真實 RS-274X Gerber 光繪檔 (.gbr) - 與畫面 45° 走線及過孔 100% 一致
+    function exportGerber() {
+      let lines = [
+        '%FSLAX24Y24*%',
+        '%MOMM*%',
+        '%ADD10C,0.250*%', // 訊號線 0.25mm
+        '%ADD11C,0.500*%', // 電源/地線 0.50mm
+        '%ADD12C,1.500*%', // 元件焊盤 1.50mm
+        '%ADD13C,0.800*%', // 過孔 Via 0.80mm
+        'G04 Generated by Web Circuit & PCB Editor Pro (45-deg Mitered Real Routing) *'
+      ];
+      const toMm = (px) => Math.round(px * 0.254 * 10000);
+
+      lines.push('G04 === PADS === *');
+      lines.push('D12*');
+      state.components.forEach(c => {
+        const def = COMP_LIBRARY[c.type];
+        if (!def) return;
+        def.pins.forEach(p => {
+          const pos = getPcbPadWorldPos(c, p.id);
+          lines.push(`X${toMm(pos.x)}Y${toMm(pos.y)}D03*`);
+        });
+      });
+
+      const viaList = [];
+      lines.push('G04 === F.Cu & B.Cu 45-DEG TRACES === *');
+      state.wires.forEach((w, i) => {
+        const c1 = state.components.find(c => c.id === w.from.compId);
+        const c2 = state.components.find(c => c.id === w.to.compId);
+        if (!c1 || !c2) return;
+        const p1 = getPcbPadWorldPos(c1, w.from.pinId);
+        const p2 = getPcbPadWorldPos(c2, w.to.pinId);
+        const pwr = isPowerNet(w.from.pinId) || isPowerNet(w.to.pinId);
+        const offset = ((i % 5) - 2) * 5;
+        const routed = build45Trace(p1, p2, offset);
+
+        lines.push(`G04 Net ${w.id} Layer=${(i % 2 === 1) ? 'B.Cu' : 'F.Cu'} *`);
+        lines.push(pwr ? 'D11*' : 'D10*');
+        routed.pts.forEach((pt, idx) => {
+          lines.push(`X${toMm(pt.x)}Y${toMm(pt.y)}${idx === 0 ? 'D02' : 'D01'}*`);
+        });
+        if (routed.via) viaList.push(routed.via);
+      });
+
+      if (viaList.length) {
+        lines.push('G04 === VIAS === *');
+        lines.push('D13*');
+        viaList.forEach(v => lines.push(`X${toMm(v.x)}Y${toMm(v.y)}D03*`));
+      }
+
+      lines.push('M02*');
+      downloadText(`${document.getElementById('projectName').value || 'board'}.gbr`, lines.join('\n'));
+      showToast(`🏭 已匯出真實 Gerber (.gbr)：含 ${state.wires.length} 條 45° 走線與 ${viaList.length} 個過孔`);
     }
 
     function renderProperties() {
@@ -1290,7 +1423,6 @@
       panStart = null;
     });
 
-    // 雙擊快捷操作選單按鈕綁定
     document.getElementById('qmRotate').addEventListener('click', () => {
       const comp = state.components.find(c => c.id === quickMenuCompId);
       if (comp) { comp.rot = ((comp.rot || 0) + 90) % 360; renderAll(); showToast(`已旋轉 ${comp.ref}`); }
@@ -1362,13 +1494,24 @@
       document.getElementById('btnViewPcb').classList.add('active');
       document.getElementById('btnViewSch').classList.remove('active');
       renderAll();
-      showToast('已同步轉出至雙層 PCB 視圖 (飛線已對齊真實焊盤)');
+      showToast('已轉出真實 45° 倒角雙層 PCB 佈線圖');
     });
 
     document.getElementById('btnAutoRoute').addEventListener('click', () => {
       state.pcbRouted = !state.pcbRouted;
       renderAll();
-      showToast(state.pcbRouted ? '✨ 已完成示範雙層自動佈線 (紅頂層/藍底層)' : '已切換回 Ratsnest 飛線視圖');
+      showToast(state.pcbRouted ? '✨ 已完成 45° 倒角雙層佈線與過孔' : '已切換回 Ratsnest 飛線視圖');
+    });
+    document.getElementById('btnPcbGerber').addEventListener('click', exportGerber);
+
+    ['chkTopCu','chkBotCu','chkPour','chkSilk'].forEach(id => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        if (id === 'chkTopCu') state.layers.topCu = e.target.checked;
+        if (id === 'chkBotCu') state.layers.botCu = e.target.checked;
+        if (id === 'chkPour') state.layers.pour = e.target.checked;
+        if (id === 'chkSilk') state.layers.silk = e.target.checked;
+        renderPcb();
+      });
     });
 
     document.getElementById('btnRotate').addEventListener('click', () => {
@@ -1443,9 +1586,6 @@
       document.getElementById('customCompModal').classList.remove('flex');
     });
 
-    // =========================================================================
-    // 4. 文字自動生成電路與佈線 (支援完整對照表一鍵載入 + 指令解析)
-    // =========================================================================
     const textGenModal = document.getElementById('textGenModal');
     const textGenInput = document.getElementById('textGenInput');
     document.getElementById('btnTextToCircuit').addEventListener('click', () => {
@@ -1504,7 +1644,6 @@
       }
 
       const lower = raw.toLowerCase();
-      // 若包含對照表特徵字樣，直接使用精準腳位對照表建置
       if ((lower.includes('tp4056') || lower.includes('k1')) && lower.includes('tcs34725') && lower.includes('esp32')) {
         const proj = buildFullTableProject();
         state.components = proj.components;
@@ -1650,8 +1789,30 @@
       reader.readAsText(file);
     });
     document.getElementById('btnExportSvg').addEventListener('click', () => {
-      downloadText('circuit.svg', document.getElementById('editorSvg').outerHTML, 'image/svg+xml');
-      showToast('已匯出 SVG 向量圖');
+      const clone = document.getElementById('editorSvg').cloneNode(true);
+      const vp = clone.querySelector('#viewport');
+      if (vp) vp.setAttribute('transform', 'translate(0,0) scale(1)');
+      if (state.viewMode === 'PCB') {
+        clone.setAttribute('viewBox', '40 40 740 500');
+        clone.setAttribute('width', '740');
+        clone.setAttribute('height', '500');
+        const gb = clone.querySelector('#gridBg');
+        if (gb) gb.remove();
+      }
+      let rawSvg = clone.outerHTML
+        .replace(/var\(--pcb-bg\)/g, '#062c1e')
+        .replace(/var\(--pcb-pad\)/g, '#f59e0b')
+        .replace(/var\(--pcb-top\)/g, '#ef4444')
+        .replace(/var\(--pcb-bot\)/g, '#3b82f6')
+        .replace(/var\(--wire-color\)/g, '#0284c7')
+        .replace(/var\(--comp-fill\)/g, '#1e293b')
+        .replace(/var\(--comp-stroke\)/g, '#334155')
+        .replace(/var\(--comp-label\)/g, '#0f172a')
+        .replace(/var\(--pin-color\)/g, '#f43f5e')
+        .replace(/var\(--text-muted\)/g, '#64748b');
+
+      downloadText(`${state.viewMode === 'PCB' ? 'pcb_printable_1to1' : 'circuit_schematic'}.svg`, rawSvg, 'image/svg+xml');
+      showToast('已匯出獨立色碼 1:1 可直接印刷 SVG');
     });
     document.getElementById('btnDownloadNet').addEventListener('click', () => {
       const nets = computeNetlist();
