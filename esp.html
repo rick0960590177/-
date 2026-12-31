@@ -1,0 +1,86 @@
+<!-- ... existing code ... -->
+      <!-- 左側元件庫 -->
+      <aside class="sidebar-left">
+        <div class="panel-header"><span id="libHeaderTitle">元件庫</span></div>
+        <div class="search-box" style="display:flex; flex-direction:column; gap:6px;">
+          <input type="text" id="compSearch" class="search-input" placeholder="搜尋元件 (HDMI, PCM5102, XTR115, BQ51013...)">
+          <div style="display:flex; gap:4px;">
+            <select id="catFilter" class="prop-select" style="height:26px; font-size:11px; flex:1;">
+              <option value="ALL">全部分類</option>
+            </select>
+            <button class="btn btn-primary" id="btnOpenCustomComp" style="height:26px; font-size:11px; padding:0 8px;" title="自訂建立專屬 IC 或模組">➕ 自訂</button>
+          </div>
+        </div>
+        <div class="library-scroll" id="libraryContainer"></div>
+      </aside>
+<!-- ... existing code ... -->
+    // 1. 被動元件補充
+    res_array: {
+      category: '被動元件', name: '排阻 (Resistor Array 4x)', prefix: 'RN', defaultValue: '4x10kΩ 0603x4', footprint: 'RN-0603x4', defaultColor: '#e2e8f0',
+      width: 80, height: 80,
+      pins: [-30,-10,10,30].flatMap((y, i) => [{ id: `A${i+1}`, name: `${i+1}`, x: -40, y }, { id: `B${i+1}`, name: `${8-i}`, x: 40, y }]),
+      renderSvg: () => `<rect x="-24" y="-40" width="48" height="80" rx="3" fill="var(--comp-fill)" stroke="var(--comp-stroke)" stroke-width="2"/><text x="0" y="4" text-anchor="middle" fill="var(--comp-label)" font-size="9" font-weight="bold">4xR</text>`
+    },
+<!-- ... existing code ... -->
+    heatsink_mount: {
+      category: '電路保護與散熱結構', name: '散熱片 / 銅柱安裝孔', prefix: 'MH', defaultValue: 'M3 Mounting / Heatsink', footprint: 'HOLE-M3', defaultColor: '#94a3b8',
+      width: 60, height: 60, pins: [{ id: 'GND', name: 'SHIELD', x: 20, y: 0 }],
+      renderSvg: () => `<circle cx="0" cy="0" r="18" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 2"/><circle cx="0" cy="0" r="8" fill="var(--comp-fill)" stroke="#f59e0b" stroke-width="2"/><line x1="8" y1="0" x2="20" y2="0" stroke="#f59e0b" stroke-width="2"/>`
+    },
+<!-- ... existing code ... -->
+<script>
+  // === 動態統計元件庫總數與分類數量 + 單一搜尋防抖 + 幽靈屬性面板防護 ===
+  (function initLibraryStatsAndFixes() {
+    if (typeof COMP_LIBRARY === 'undefined') return;
+
+    // 1. 可重複呼叫的統計更新函式（新增自訂元件後也會自動刷新）
+    window.updateLibraryStats = function updateLibraryStats() {
+      const keys = Object.keys(COMP_LIBRARY);
+      const cats = [...new Set(keys.map(k => COMP_LIBRARY[k].category))];
+      const titleEl = document.getElementById('libHeaderTitle');
+      const searchEl = document.getElementById('compSearch');
+      const catSelect = document.getElementById('catFilter');
+
+      if (titleEl) titleEl.textContent = `元件庫 (${keys.length}種 / ${cats.length}大類)`;
+      if (searchEl) searchEl.placeholder = `搜尋 ${keys.length}+ 元件 (HDMI, PCM5102, XTR115, BQ51013...)`;
+      if (catSelect) {
+        const allOpt = catSelect.querySelector('option[value="ALL"]');
+        if (allOpt) allOpt.textContent = `全部分類 (${cats.length} 大類 / ${keys.length} 種)`;
+      }
+    };
+
+    window.updateLibraryStats();
+
+    // 2. 消除搜尋框重複綁定：替換節點以清除舊的即時監聽器，僅保留單一 100ms 防抖
+    const oldSearchEl = document.getElementById('compSearch');
+    if (oldSearchEl && typeof renderLibrary === 'function') {
+      const newSearchEl = oldSearchEl.cloneNode(true);
+      oldSearchEl.parentNode.replaceChild(newSearchEl, oldSearchEl);
+      let debounceTimer = null;
+      newSearchEl.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => renderLibrary(), 100);
+      });
+    }
+
+    // 3. 監聽自訂元件建立與刪除操作，確保統計即時更新與避免幽靈屬性面板
+    const origRenderLibrary = window.renderLibrary;
+    if (typeof origRenderLibrary === 'function') {
+      window.renderLibrary = function () {
+        origRenderLibrary.apply(this, arguments);
+        window.updateLibraryStats();
+      };
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && typeof updatePropertiesPanel === 'function') {
+        setTimeout(() => {
+          if (typeof selectedIds !== 'undefined' && selectedIds.size === 0) {
+            updatePropertiesPanel();
+          }
+        }, 0);
+      }
+    });
+  })();
+</script>
+<!-- ... existing code ... -->
