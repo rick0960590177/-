@@ -177,7 +177,7 @@
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button id="btnToggleSidebar" class="tool-btn px-2" title="展開/縮回左側元件庫">☰ 元件庫</button>
       <div class="w-7 h-7 rounded-lg bg-blue-600 hidden sm:flex items-center justify-center text-white font-bold text-sm shadow">⚡</div>
-      <input id="projectName" type="text" value="ESP32-C3 感測控制板" class="bg-transparent border border-transparent hover:border-gray-600 focus:border-blue-500 rounded px-1.5 py-0.5 text-xs sm:text-sm font-semibold outline-none w-28 sm:w-44" style="color:var(--text-main);" />
+      <input id="projectName" type="text" value="ESP32-C3 光譜感測手持儀" class="bg-transparent border border-transparent hover:border-gray-600 focus:border-blue-500 rounded px-1.5 py-0.5 text-xs sm:text-sm font-semibold outline-none w-32 sm:w-48" style="color:var(--text-main);" />
     </div>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -190,7 +190,7 @@
       <div class="w-px h-5 mx-0.5" style="background:var(--border);"></div>
       <button id="btnRotate" class="tool-btn" title="旋轉選取元件 90° (R)">↻ 旋轉</button>
       <button id="btnAutoRoute" class="tool-btn hidden" title="簡易自動雙層走線">✨ 自動佈線</button>
-      <button id="btnTextToCircuit" class="tool-btn" style="border-color:#8b5cf6; color:#c4b5fd;" title="輸入文字自動生成元件與佈線">✨ 文字生成</button>
+      <button id="btnTextToCircuit" class="tool-btn" style="border-color:#8b5cf6; color:#c4b5fd;" title="輸入文字或接腳對照表自動生成元件與佈線">✨ 文字生成</button>
       <button id="btnNetlist" class="tool-btn" title="檢視即時網表與 BOM">📋 網表</button>
       <button id="btnToggleProps" class="tool-btn lg:hidden" title="開啟屬性面板">⚙️ 屬性</button>
     </div>
@@ -241,7 +241,7 @@
             <g id="compsLayer"></g>
           </g>
           <g id="pcbLayer" class="hidden">
-            <rect id="pcbBoardOutline" x="100" y="80" width="560" height="380" rx="12" fill="var(--pcb-bg)" stroke="#10b981" stroke-width="2.5" />
+            <rect id="pcbBoardOutline" x="60" y="60" width="700" height="440" rx="12" fill="var(--pcb-bg)" stroke="#10b981" stroke-width="2.5" />
             <g id="pcbRatsnestLayer"></g>
             <g id="pcbTracesLayer"></g>
             <g id="pcbCompsLayer"></g>
@@ -345,16 +345,15 @@
         <button id="btnCloseTextGen" class="text-gray-400 hover:text-white text-lg">✕</button>
       </div>
       <div class="text-xs leading-relaxed" style="color:var(--text-muted);">
-        輸入想使用的元件與連線描述，系統將自動放置元件並完成佈線（支援自然語言與 <code>U1.SDA -&gt; M1.SDA</code> 指令語法）：
+        支援輸入自然語言描述、<code>U1.IO4 -> M1.SDA</code> 指令語法，或直接載入您的 <strong>ESP32-C3 完整接腳對照表</strong>：
       </div>
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="ESP32-C3 連接 TCS34725 和 OLED 螢幕，加上電阻和 LED">範例1: ESP32+光感+OLED</button>
+        <button type="button" class="text-xs px-2 py-1 rounded border border-purple-500 text-purple-200 hover:bg-purple-600/30" style="background:var(--bg-panel-alt);" id="btnLoadFullPreset">⚡ 載入完整 ESP32-C3 + TP4056 + TCS34725 + OLED + K1~K4</button>
         <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="Arduino Nano 連接 BME280 和 MPU6050 並加上蜂鳴器">範例2: Nano+溫濕度+IMU</button>
-        <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="ESP32-S3 連接 MAX6675 和 LCD1602 加上 GND">範例3: S3+熱電偶+LCD</button>
       </div>
-      <textarea id="textGenInput" rows="4" placeholder="例如：ESP32-C3 連接 TCS34725、OLED 和 LED..." class="w-full px-3 py-2 rounded-lg border outline-none text-xs mono resize-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);"></textarea>
+      <textarea id="textGenInput" rows="4" placeholder="例如：ESP32-C3 連接 TP4056、TCS34725、OLED 和 K1~K4 按鍵..." class="w-full px-3 py-2 rounded-lg border outline-none text-xs mono resize-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);"></textarea>
       <label class="flex items-center gap-2 text-xs cursor-pointer" style="color:var(--text-muted);">
-        <input id="textGenClear" type="checkbox" class="accent-purple-500" />
+        <input id="textGenClear" type="checkbox" checked class="accent-purple-500" />
         生成前清空目前畫布
       </label>
       <div class="flex justify-end gap-2 pt-1">
@@ -374,7 +373,7 @@
     function mkBox(id, cat, name, prefix, val, fp, pinNames, color = '#3b82f6', subtitle = '') {
       const pinsList = Array.isArray(pinNames) ? pinNames : pinNames.split(',').map(s => s.trim()).filter(Boolean);
       const half = Math.ceil(pinsList.length / 2);
-      const w = pinsList.length <= 2 ? 100 : 144;
+      const w = pinsList.length <= 2 ? 100 : 156;
       const h = Math.max(48, half * 20 + 24);
       const hw = w / 2;
       const pins = pinsList.map((pn, i) => {
@@ -461,7 +460,7 @@
     });
 
     // =========================================================================
-    // 2. 一次性完整載入 250+ 種專業電子元件 (10 大分類)
+    // 2. 一次性完整載入 250+ 種專業電子元件 (已補齊 ESP32-C3 与 TCS34725 真實腳位)
     // =========================================================================
     const EXT_DATA = [
       // --- 1. 被動元件 ---
@@ -510,8 +509,8 @@
       ['diac','2. 主動半導體元件','雙向觸發二極體 (DIAC)','D','DB3','DO-35','1,2','#eab308'],
       ['triac','2. 主動半導體元件','雙向矽控 (TRIAC)','Q','BT136','TO-220','MT1,MT2,G','#f97316'],
 
-      // --- 3. 積體電路與微控制器 ---
-      ['esp32_c3','3. 積體電路 (ICs)','ESP32-C3 SuperMini','U','ESP32-C3','MOD_ESP32C3','5V,GND,3V3,IO2,IO3,SDA,SCL,IO10,TX,RX','#3b82f6','WiFi/BLE'],
+      // --- 3. 積體電路與微控制器 (已補齊 ESP32-C3 SuperMini 完整真實 GPIO) ---
+      ['esp32_c3','3. 積體電路 (ICs)','ESP32-C3 SuperMini','U','ESP32-C3','MOD_ESP32C3','5V,GND,3V3,IO0,IO1,IO2,IO3,IO4,IO5,IO6,IO7,IO10,TX,RX','#3b82f6','WiFi/BLE'],
       ['esp32_s3','3. 積體電路 (ICs)','ESP32-S3 DevKitC','U','ESP32-S3','MOD_ESP32S3','3V3,5V,GND,IO1,IO2,IO4,IO5,IO6,TX,RX,IO47,IO48','#3b82f6','AI/USB'],
       ['esp32_c6','3. 積體電路 (ICs)','ESP32-C6 (WiFi 6 / Matter)','U','ESP32-C6','MOD_ESP32C6','3V3,GND,IO0,IO1,IO2,SDA,SCL,TX,RX,EN','#6366f1','Matter'],
       ['esp32_cam','3. 積體電路 (ICs)','ESP32-CAM 影像模組','U','ESP32-CAM','MOD_ESP32CAM','5V,GND,IO12,IO13,IO15,IO14,IO2,IO4,TX,RX','#3b82f6','OV2640'],
@@ -578,8 +577,8 @@
       ['tja1050','3. 積體電路 (ICs)','CAN Bus 收發器 (TJA1050)','U','TJA1050','SOIC-8','TXD,GND,VCC,RXD,VREF,CANL,CANH,S','#f97316'],
       ['tcan1042','3. 積體電路 (ICs)','CAN-FD 收發器 (TCAN1042)','U','TCAN1042','SOIC-8','TXD,GND,VCC,RXD,VIO,CANL,CANH,STB','#f97316'],
 
-      // --- 4. 感測器 ---
-      ['tcs34725','4. 感測器','RGB 色彩感測 (TCS34725)','M','TCS34725','MOD_7P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
+      // --- 4. 感測器 (已補齊 TCS34725 LED 補光控制腳位) ---
+      ['tcs34725','4. 感測器','RGB 色彩感測 (TCS34725)','M','TCS34725','MOD_7P','VIN,GND,3V3,SCL,SDA,INT,LED','#8b5cf6'],
       ['as7262','4. 感測器','6通道可見光譜 (AS7262)','M','AS7262','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
       ['as7263','4. 感測器','6通道近紅外光譜 (AS7263)','M','AS7263','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
       ['as7341','4. 感測器','11通道光譜儀 (AS7341)','M','AS7341','MOD_8P','VIN,GND,SCL,SDA,INT,GPIO','#a855f7'],
@@ -713,31 +712,71 @@
     });
 
     // =========================================================================
-    // 3. 全域狀態管理與預設範例電路 (ESP32-C3 + TCS34725 + LED)
+    // 3. 全域狀態管理：預設載入完整對照表 (ESP32-C3 + TP4056 + TCS34725 + OLED + 雙100kΩ分壓 + K1~K4)
     // =========================================================================
+    function buildFullTableProject() {
+      return {
+        components: [
+          { id: 'tp1', type: 'tp4056', ref: 'CHG1', value: 'TP4056 1A', footprint: 'SOP-8', x: 140, y: 120, rot: 0, pcbX: 140, pcbY: 130 },
+          { id: 'r1', type: 'resistor', ref: 'R1', value: '100kΩ', footprint: '0805', x: 140, y: 260, rot: 0, pcbX: 140, pcbY: 260 },
+          { id: 'r2', type: 'resistor', ref: 'R2', value: '100kΩ', footprint: '0805', x: 140, y: 340, rot: 0, pcbX: 140, pcbY: 320 },
+          { id: 'swp', type: 'sw_spdt', ref: 'SW1', value: '電源開關', footprint: 'SW-SPDT', x: 140, y: 430, rot: 0, pcbX: 140, pcbY: 400 },
+          { id: 'u1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 380, y: 240, rot: 0, pcbX: 380, pcbY: 240 },
+          { id: 'm1', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 640, y: 140, rot: 0, pcbX: 620, pcbY: 140 },
+          { id: 'disp1', type: 'oled_1306', ref: 'DISP1', value: 'OLED 128x64', footprint: 'MOD_4P', x: 640, y: 280, rot: 0, pcbX: 620, pcbY: 270 },
+          { id: 'k1', type: 'sw_push', ref: 'K1', value: '按鍵 K1 (IO6)', footprint: 'SW-6x6', x: 640, y: 370, rot: 0, pcbX: 540, pcbY: 400 },
+          { id: 'k2', type: 'sw_push', ref: 'K2', value: '按鍵 K2 (IO7)', footprint: 'SW-6x6', x: 640, y: 430, rot: 0, pcbX: 620, pcbY: 400 },
+          { id: 'k3', type: 'sw_push', ref: 'K3', value: '按鍵 K3 (IO10)', footprint: 'SW-6x6', x: 640, y: 490, rot: 0, pcbX: 540, pcbY: 460 },
+          { id: 'k4', type: 'sw_push', ref: 'K4', value: '按鍵 K4 (IO2)', footprint: 'SW-6x6', x: 640, y: 550, rot: 0, pcbX: 620, pcbY: 460 }
+        ],
+        wires: [
+          // 電源輸入: TP4056 OUT+ -> 5V (經開關)
+          { id: 'w1', from: { compId: 'tp1', pinId: 'OUT+' }, to: { compId: 'swp', pinId: '1' } },
+          { id: 'w2', from: { compId: 'swp', pinId: 'COM' }, to: { compId: 'u1', pinId: '5V' } },
+          // 共地: TP4056 OUT- -> GND
+          { id: 'w3', from: { compId: 'tp1', pinId: 'OUT-' }, to: { compId: 'u1', pinId: 'GND' } },
+          // 電量偵測: BAT+ (B+) -> R1 -> GPIO0, R1-R2中點 -> R2 -> GND
+          { id: 'w4', from: { compId: 'tp1', pinId: 'B+' }, to: { compId: 'r1', pinId: '1' } },
+          { id: 'w5', from: { compId: 'r1', pinId: '2' }, to: { compId: 'u1', pinId: 'IO0' } },
+          { id: 'w6', from: { compId: 'r1', pinId: '2' }, to: { compId: 'r2', pinId: '1' } },
+          { id: 'w7', from: { compId: 'r2', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } },
+          // I2C 並聯: SDA -> GPIO4, SCL -> GPIO5
+          { id: 'w8', from: { compId: 'u1', pinId: 'IO4' }, to: { compId: 'm1', pinId: 'SDA' } },
+          { id: 'w9', from: { compId: 'u1', pinId: 'IO4' }, to: { compId: 'disp1', pinId: 'SDA' } },
+          { id: 'w10', from: { compId: 'u1', pinId: 'IO5' }, to: { compId: 'm1', pinId: 'SCL' } },
+          { id: 'w11', from: { compId: 'u1', pinId: 'IO5' }, to: { compId: 'disp1', pinId: 'SCL' } },
+          // TCS34725 供電與補光 LED 控制 (GPIO3)
+          { id: 'w12', from: { compId: 'u1', pinId: '3V3' }, to: { compId: 'm1', pinId: '3V3' } },
+          { id: 'w13', from: { compId: 'u1', pinId: 'GND' }, to: { compId: 'm1', pinId: 'GND' } },
+          { id: 'w14', from: { compId: 'u1', pinId: 'IO3' }, to: { compId: 'm1', pinId: 'LED' } },
+          // OLED 供電
+          { id: 'w15', from: { compId: 'u1', pinId: '3V3' }, to: { compId: 'disp1', pinId: 'VCC' } },
+          { id: 'w16', from: { compId: 'u1', pinId: 'GND' }, to: { compId: 'disp1', pinId: 'GND' } },
+          // 按鍵 K1~K4 (IO6, IO7, IO10, IO2) 與共地
+          { id: 'w17', from: { compId: 'u1', pinId: 'IO6' }, to: { compId: 'k1', pinId: '1' } },
+          { id: 'w18', from: { compId: 'u1', pinId: 'IO7' }, to: { compId: 'k2', pinId: '1' } },
+          { id: 'w19', from: { compId: 'u1', pinId: 'IO10' }, to: { compId: 'k3', pinId: '1' } },
+          { id: 'w20', from: { compId: 'u1', pinId: 'IO2' }, to: { compId: 'k4', pinId: '1' } },
+          { id: 'w21', from: { compId: 'k1', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } },
+          { id: 'w22', from: { compId: 'k2', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } },
+          { id: 'w23', from: { compId: 'k3', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } },
+          { id: 'w24', from: { compId: 'k4', pinId: '2' }, to: { compId: 'u1', pinId: 'GND' } }
+        ]
+      };
+    }
+
+    const initProj = buildFullTableProject();
     let state = {
       viewMode: 'SCH',
       tool: 'select',
-      zoom: 1,
-      panX: 0,
-      panY: 0,
+      zoom: 0.9,
+      panX: 20,
+      panY: 10,
       selectedId: null,
       highlightNet: null,
-      nextId: 10,
-      components: [
-        { id: 'c1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 240, y: 220, rot: 0, pcbX: 250, pcbY: 230 },
-        { id: 'c2', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 500, y: 180, rot: 0, pcbX: 500, pcbY: 190 },
-        { id: 'c3', type: 'resistor', ref: 'R1', value: '330Ω', footprint: '0805', x: 420, y: 310, rot: 0, pcbX: 410, pcbY: 320 },
-        { id: 'c4', type: 'led', ref: 'LED1', value: 'Green 3mm', footprint: 'LED-0805', x: 550, y: 310, rot: 0, pcbX: 530, pcbY: 320 },
-        { id: 'c5', type: 'gnd', ref: 'GND1', value: '0V', footprint: 'TP-1MM', x: 610, y: 360, rot: 0, pcbX: 590, pcbY: 370 }
-      ],
-      wires: [
-        { id: 'w1', from: { compId: 'c1', pinId: 'SDA' }, to: { compId: 'c2', pinId: 'SDA' } },
-        { id: 'w2', from: { compId: 'c1', pinId: 'SCL' }, to: { compId: 'c2', pinId: 'SCL' } },
-        { id: 'w3', from: { compId: 'c1', pinId: 'IO10' }, to: { compId: 'c3', pinId: '1' } },
-        { id: 'w4', from: { compId: 'c3', pinId: '2' }, to: { compId: 'c4', pinId: 'A' } },
-        { id: 'w5', from: { compId: 'c4', pinId: 'K' }, to: { compId: 'c5', pinId: '1' } }
-      ],
+      nextId: 100,
+      components: initProj.components,
+      wires: initProj.wires,
       pcbRouted: false
     };
 
@@ -778,7 +817,7 @@
       box.textContent = msg;
       box.classList.add('show');
       clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.remove('show'), 2200);
+      box._t = setTimeout(() => box.classList.remove('show'), 2400);
     }
 
     function snap(val, grid = 20) { return Math.round(val / grid) * grid; }
@@ -803,7 +842,20 @@
       return { x: comp.x + rx, y: comp.y + ry };
     }
 
-    // 網表計算 (Union-Find 演算法)
+    // PCB 精準焊盤座標計算 (解決飛線與走線擠在中心點的問題)
+    function getPcbPadWorldPos(comp, pinId) {
+      const def = COMP_LIBRARY[comp.type];
+      const px = comp.pcbX || comp.x;
+      const py = comp.pcbY || comp.y;
+      if (!def || !def.pins) return { x: px, y: py };
+      const idx = def.pins.findIndex(p => p.id === pinId);
+      if (idx === -1) return { x: px, y: py };
+      const isLeft = idx % 2 === 0;
+      const col = isLeft ? -24 : 24;
+      const row = Math.floor(idx / 2) * 16 - ((Math.ceil(def.pins.length / 2) - 1) * 8);
+      return { x: px + col, y: py + row };
+    }
+
     function computeNetlist() {
       const parent = {};
       const key = (cid, pid) => `${cid}:${pid}`;
@@ -982,16 +1034,13 @@
 
         let pinsHtml = '';
         def.pins.forEach(pin => {
-          // 真實金屬引腳線段 (Pin Stub)
           if (def.isBox) {
             const stubEnd = pin.x < 0 ? pin.x + 12 : pin.x - 12;
             pinsHtml += `<line x1="${pin.x}" y1="${pin.y}" x2="${stubEnd}" y2="${pin.y}" stroke="var(--comp-stroke)" stroke-width="2" />`;
           }
-          // 端點圓點
           const isActivePin = wireStart && wireStart.compId === comp.id && wireStart.pinId === pin.id;
           pinsHtml += `<circle cx="${pin.x}" cy="${pin.y}" r="4.2" fill="var(--pin-color)" class="pin-dot ${isActivePin ? 'active-pin' : ''}" data-cid="${comp.id}" data-pid="${pin.id}" />`;
 
-          // 依據接腳方向精準顯示真實腳位名稱 (避免與符號重疊)
           let tx = pin.x, ty = pin.y + 3, anchor = 'middle';
           if (def.isBox) {
             if (pin.x < 0) { tx = pin.x + 16; anchor = 'start'; }
@@ -1028,7 +1077,6 @@
             showToast(`已刪除 ${comp.ref}`);
             return;
           }
-          // 偵測觸控/滑鼠雙擊，自動顯示元件操作方式
           const now = Date.now();
           if (lastTapInfo.id === comp.id && (now - lastTapInfo.time) < 350) {
             lastTapInfo = { id: null, time: 0 };
@@ -1087,27 +1135,28 @@
       traces.innerHTML = '';
       comps.innerHTML = '';
 
+      // 飛線與走線皆精準連到實際焊盤座標
       state.wires.forEach((w, i) => {
         const c1 = state.components.find(c => c.id === w.from.compId);
         const c2 = state.components.find(c => c.id === w.to.compId);
         if (!c1 || !c2) return;
-        const x1 = c1.pcbX || c1.x, y1 = c1.pcbY || c1.y;
-        const x2 = c2.pcbX || c2.x, y2 = c2.pcbY || c2.y;
+        const p1 = getPcbPadWorldPos(c1, w.from.pinId);
+        const p2 = getPcbPadWorldPos(c2, w.to.pinId);
 
         if (!state.pcbRouted) {
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-          line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+          line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+          line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
           line.setAttribute('stroke', '#e2e8f0'); line.setAttribute('stroke-width', '1');
-          line.setAttribute('stroke-dasharray', '4 4'); line.setAttribute('opacity', '0.6');
+          line.setAttribute('stroke-dasharray', '4 4'); line.setAttribute('opacity', '0.65');
           rats.appendChild(line);
         } else {
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          const midX = (x1 + x2) / 2;
-          path.setAttribute('d', `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`);
+          const midX = (p1.x + p2.x) / 2;
+          path.setAttribute('d', `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`);
           path.setAttribute('fill', 'none');
           path.setAttribute('stroke', i % 2 === 0 ? 'var(--pcb-top)' : 'var(--pcb-bot)');
-          path.setAttribute('stroke-width', '3.5');
+          path.setAttribute('stroke-width', '2.8');
           path.setAttribute('stroke-linecap', 'round');
           traces.appendChild(path);
         }
@@ -1313,7 +1362,7 @@
       document.getElementById('btnViewPcb').classList.add('active');
       document.getElementById('btnViewSch').classList.remove('active');
       renderAll();
-      showToast('已同步轉出至雙層 PCB 視圖');
+      showToast('已同步轉出至雙層 PCB 視圖 (飛線已對齊真實焊盤)');
     });
 
     document.getElementById('btnAutoRoute').addEventListener('click', () => {
@@ -1329,7 +1378,7 @@
 
     document.getElementById('btnZoomIn').addEventListener('click', () => { state.zoom = Math.min(3, state.zoom * 1.15); renderAll(); });
     document.getElementById('btnZoomOut').addEventListener('click', () => { state.zoom = Math.max(0.3, state.zoom / 1.15); renderAll(); });
-    document.getElementById('btnZoomReset').addEventListener('click', () => { state.zoom = 1; state.panX = 0; state.panY = 0; renderAll(); });
+    document.getElementById('btnZoomReset').addEventListener('click', () => { state.zoom = 0.9; state.panX = 20; state.panY = 10; renderAll(); });
 
     document.getElementById('btnTheme').addEventListener('click', () => {
       document.body.classList.toggle('light-theme');
@@ -1395,7 +1444,7 @@
     });
 
     // =========================================================================
-    // 4. 文字自動生成電路與佈線 (Text-to-Circuit Engine)
+    // 4. 文字自動生成電路與佈線 (支援完整對照表一鍵載入 + 指令解析)
     // =========================================================================
     const textGenModal = document.getElementById('textGenModal');
     const textGenInput = document.getElementById('textGenInput');
@@ -1407,6 +1456,17 @@
     document.getElementById('btnCloseTextGen').addEventListener('click', () => {
       textGenModal.classList.add('hidden');
       textGenModal.classList.remove('flex');
+    });
+    document.getElementById('btnLoadFullPreset').addEventListener('click', () => {
+      const proj = buildFullTableProject();
+      state.components = proj.components;
+      state.wires = proj.wires;
+      state.selectedId = null;
+      state.highlightNet = null;
+      textGenModal.classList.add('hidden');
+      textGenModal.classList.remove('flex');
+      renderAll();
+      showToast('✨ 已依您的完整接腳對照表重新生成元件與 24 條佈線！');
     });
     document.querySelectorAll('#textGenModal [data-preset]').forEach(btn => {
       btn.addEventListener('click', () => { textGenInput.value = btn.dataset.preset; });
@@ -1444,6 +1504,18 @@
       }
 
       const lower = raw.toLowerCase();
+      // 若包含對照表特徵字樣，直接使用精準腳位對照表建置
+      if ((lower.includes('tp4056') || lower.includes('k1')) && lower.includes('tcs34725') && lower.includes('esp32')) {
+        const proj = buildFullTableProject();
+        state.components = proj.components;
+        state.wires = proj.wires;
+        textGenModal.classList.add('hidden');
+        textGenModal.classList.remove('flex');
+        renderAll();
+        showToast('✨ 已精準套用 ESP32-C3 完整接腳對照表');
+        return;
+      }
+
       const aliasMap = [
         ['esp32-c3', 'esp32_c3'], ['esp32c3', 'esp32_c3'],
         ['esp32-s3', 'esp32_s3'], ['esp32s3', 'esp32_s3'],
@@ -1451,7 +1523,7 @@
         ['arduino nano', 'arduino_nano'], ['nano', 'arduino_nano'],
         ['arduino uno', 'arduino_uno'], ['arduino mega', 'arduino_mega'],
         ['stm32', 'stm32_blue'], ['pico', 'rp2040_pico'], ['rp2040', 'rp2040_pico'],
-        ['tcs34725', 'tcs34725'], ['光感', 'tcs34725'], ['色彩感測', 'tcs34725'],
+        ['tp4056', 'tp4056'], ['tcs34725', 'tcs34725'], ['光感', 'tcs34725'], ['色彩感測', 'tcs34725'],
         ['as7262', 'as7262'], ['as7341', 'as7341'], ['max6675', 'max6675'], ['熱電偶', 'max6675'],
         ['bme280', 'bme280'], ['bme680', 'bme680'], ['dht22', 'dht22'], ['溫濕度', 'bme280'],
         ['mpu6050', 'mpu6050'], ['bno055', 'bno055'], ['imu', 'mpu6050'],
@@ -1472,7 +1544,7 @@
       });
 
       const created = [];
-      const baseX = 200;
+      const baseX = 240;
       const baseY = 220;
       let sideIdx = 0;
 
@@ -1480,7 +1552,7 @@
         const def = COMP_LIBRARY[type];
         const count = state.components.filter(c => c.type === type).length + 1;
         const isMcu = /esp|arduino|stm32|rp2040|teensy|attiny/.test(type);
-        const x = isMcu ? baseX : snap(baseX + 260 + Math.floor(sideIdx / 3) * 200);
+        const x = isMcu ? baseX : snap(baseX + 280 + Math.floor(sideIdx / 3) * 200);
         const y = isMcu ? baseY : snap(140 + (sideIdx % 3) * 120);
         if (!isMcu) sideIdx++;
 
@@ -1508,8 +1580,8 @@
           if (target.id === mcu.id) return;
           const tDef = COMP_LIBRARY[target.type];
           const pairs = [
-            [['SDA'], ['SDA']],
-            [['SCL'], ['SCL']],
+            [['IO4', 'SDA'], ['SDA']],
+            [['IO5', 'SCL'], ['SCL']],
             [['TX', 'TXD'], ['RX', 'RXD']],
             [['RX', 'RXD'], ['TX', 'TXD']],
             [['3V3', '5V', 'VCC'], ['VCC', 'VIN', '3V3', 'VDD']],
@@ -1521,18 +1593,6 @@
             if (pA && pB && addWireSafe(mcu.id, pA, target.id, pB)) wireCount++;
           });
         });
-      }
-
-      const resComp = created.find(c => c.type === 'resistor');
-      const ledComp = created.find(c => c.type === 'led');
-      const gndComp = created.find(c => c.type === 'gnd');
-      if (resComp && ledComp) {
-        if (addWireSafe(resComp.id, '2', ledComp.id, 'A')) wireCount++;
-        if (mcu) {
-          const ioPin = findPinByAliases(COMP_LIBRARY[mcu.type], ['IO10', 'IO2', 'D2', 'D3', 'GP0', 'PA0']);
-          if (ioPin && addWireSafe(mcu.id, ioPin, resComp.id, '1')) wireCount++;
-        }
-        if (gndComp && addWireSafe(ledComp.id, 'K', gndComp.id, '1')) wireCount++;
       }
 
       const cmdRegex = /([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)\s*(?:->|--|=>|連|接)\s*([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)/g;
