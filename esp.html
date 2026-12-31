@@ -190,6 +190,7 @@
       <div class="w-px h-5 mx-0.5" style="background:var(--border);"></div>
       <button id="btnRotate" class="tool-btn" title="旋轉選取元件 90° (R)">↻ 旋轉</button>
       <button id="btnAutoRoute" class="tool-btn hidden" title="簡易自動雙層走線">✨ 自動佈線</button>
+      <button id="btnTextToCircuit" class="tool-btn" style="border-color:#8b5cf6; color:#c4b5fd;" title="輸入文字自動生成元件與佈線">✨ 文字生成</button>
       <button id="btnNetlist" class="tool-btn" title="檢視即時網表與 BOM">📋 網表</button>
       <button id="btnToggleProps" class="tool-btn lg:hidden" title="開啟屬性面板">⚙️ 屬性</button>
     </div>
@@ -325,6 +326,32 @@
     <button class="qm-btn" id="qmDuplicate">📋 複製元件</button>
     <button class="qm-btn" id="qmProps">⚙️ 編輯屬性 / 封裝</button>
     <button class="qm-btn danger" id="qmDelete">🗑️ 刪除元件</button>
+  </div>
+
+  <!-- 文字自動生成電路視窗 -->
+  <div id="textGenModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="w-full max-w-lg rounded-xl border p-4 shadow-2xl flex flex-col gap-3" style="background:var(--bg-panel); border-color:var(--border);">
+      <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border);">
+        <h3 class="text-sm font-bold text-purple-300">✨ 文字自動生成電路 (Text-to-Circuit)</h3>
+        <button id="btnCloseTextGen" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="text-xs leading-relaxed" style="color:var(--text-muted);">
+        輸入想使用的元件與連線描述，系統將自動放置元件並完成佈線（支援自然語言與 <code>U1.SDA -&gt; M1.SDA</code> 指令語法）：
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="ESP32-C3 連接 TCS34725 和 OLED 螢幕，加上電阻和 LED">範例1: ESP32+光感+OLED</button>
+        <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="Arduino Nano 連接 BME280 和 MPU6050 並加上蜂鳴器">範例2: Nano+溫濕度+IMU</button>
+        <button type="button" class="text-xs px-2 py-1 rounded border hover:border-purple-400" style="background:var(--bg-panel-alt); border-color:var(--border);" data-preset="ESP32-S3 連接 MAX6675 和 LCD1602 加上 GND">範例3: S3+熱電偶+LCD</button>
+      </div>
+      <textarea id="textGenInput" rows="4" placeholder="例如：ESP32-C3 連接 TCS34725、OLED 和 LED..." class="w-full px-3 py-2 rounded-lg border outline-none text-xs mono resize-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);"></textarea>
+      <label class="flex items-center gap-2 text-xs cursor-pointer" style="color:var(--text-muted);">
+        <input id="textGenClear" type="checkbox" class="accent-purple-500" />
+        生成前清空目前畫布
+      </label>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnRunTextGen" class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow">✨ 立即生成電路與佈線</button>
+      </div>
+    </div>
   </div>
 
   <div id="toastBox"></div>
@@ -1254,43 +1281,6 @@
       closeQuickMenu();
     });
 
-    window.addEventListener('pointermove', (e) => {
-      if (dragState) {
-        const pt = svgPoint(e.clientX, e.clientY);
-        const comp = state.components.find(c => c.id === dragState.compId);
-        if (comp) {
-          if (dragState.pcb) {
-            comp.pcbX = snap(pt.x - dragState.offX, 10);
-            comp.pcbY = snap(pt.y - dragState.offY, 10);
-          } else {
-            comp.x = snap(pt.x - dragState.offX, 20);
-            comp.y = snap(pt.y - dragState.offY, 20);
-          }
-          renderAll();
-        }
-      } else if (wireStart) {
-        const c1 = state.components.find(c => c.id === wireStart.compId);
-        if (c1) {
-          const p1 = getPinWorldPos(c1, wireStart.pinId);
-          const p2 = svgPoint(e.clientX, e.clientY);
-          document.getElementById('tempWireLayer').innerHTML = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#facc15" stroke-width="2" stroke-dasharray="5 3"/>`;
-        }
-      } else if (panStart) {
-        state.panX = e.clientX - panStart.x;
-        state.panY = e.clientY - panStart.y;
-        document.getElementById('viewport').setAttribute('transform', `translate(${state.panX},${state.panY}) scale(${state.zoom})`);
-      }
-    });
-
-    window.addEventListener('pointerup', () => {
-      dragState = null;
-      panStart = null;
-      if (wireStart) {
-        wireStart = null;
-        document.getElementById('tempWireLayer').innerHTML = '';
-      }
-    });
-
     svgEl.addEventListener('wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.1 : 0.9;
@@ -1397,6 +1387,166 @@
     document.getElementById('btnCloseCustom').addEventListener('click', () => {
       document.getElementById('customCompModal').classList.add('hidden');
       document.getElementById('customCompModal').classList.remove('flex');
+    });
+
+    // =========================================================================
+    // 4. 文字自動生成電路與佈線 (Text-to-Circuit Engine)
+    // =========================================================================
+    const textGenModal = document.getElementById('textGenModal');
+    const textGenInput = document.getElementById('textGenInput');
+    document.getElementById('btnTextToCircuit').addEventListener('click', () => {
+      textGenModal.classList.remove('hidden');
+      textGenModal.classList.add('flex');
+      textGenInput.focus();
+    });
+    document.getElementById('btnCloseTextGen').addEventListener('click', () => {
+      textGenModal.classList.add('hidden');
+      textGenModal.classList.remove('flex');
+    });
+    document.querySelectorAll('#textGenModal [data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => { textGenInput.value = btn.dataset.preset; });
+    });
+
+    function addWireSafe(fromCid, fromPid, toCid, toPid) {
+      if (!fromCid || !toCid || fromCid === toCid) return false;
+      const exists = state.wires.some(w =>
+        (w.from.compId === fromCid && w.from.pinId === fromPid && w.to.compId === toCid && w.to.pinId === toPid) ||
+        (w.from.compId === toCid && w.from.pinId === toPid && w.to.compId === fromCid && w.to.pinId === fromPid)
+      );
+      if (exists) return false;
+      state.wires.push({ id: 'w' + (state.nextId++), from: { compId: fromCid, pinId: fromPid }, to: { compId: toCid, pinId: toPid } });
+      return true;
+    }
+
+    function findPinByAliases(def, aliases) {
+      if (!def || !def.pins) return null;
+      for (const a of aliases) {
+        const hit = def.pins.find(p => p.id.toUpperCase() === a.toUpperCase() || p.name.toUpperCase() === a.toUpperCase());
+        if (hit) return hit.id;
+      }
+      return null;
+    }
+
+    document.getElementById('btnRunTextGen').addEventListener('click', () => {
+      const raw = textGenInput.value.trim();
+      if (!raw) { showToast('請先輸入電路描述文字'); return; }
+
+      if (document.getElementById('textGenClear').checked) {
+        state.components = [];
+        state.wires = [];
+        state.selectedId = null;
+        state.highlightNet = null;
+      }
+
+      const lower = raw.toLowerCase();
+      // 常見關鍵字對應元件庫 ID
+      const aliasMap = [
+        ['esp32-c3', 'esp32_c3'], ['esp32c3', 'esp32_c3'],
+        ['esp32-s3', 'esp32_s3'], ['esp32s3', 'esp32_s3'],
+        ['esp32-c6', 'esp32_c6'], ['esp32-cam', 'esp32_cam'],
+        ['arduino nano', 'arduino_nano'], ['nano', 'arduino_nano'],
+        ['arduino uno', 'arduino_uno'], ['arduino mega', 'arduino_mega'],
+        ['stm32', 'stm32_blue'], ['pico', 'rp2040_pico'], ['rp2040', 'rp2040_pico'],
+        ['tcs34725', 'tcs34725'], ['光感', 'tcs34725'], ['色彩感測', 'tcs34725'],
+        ['as7262', 'as7262'], ['as7341', 'as7341'], ['max6675', 'max6675'], ['熱電偶', 'max6675'],
+        ['bme280', 'bme280'], ['bme680', 'bme680'], ['dht22', 'dht22'], ['溫濕度', 'bme280'],
+        ['mpu6050', 'mpu6050'], ['bno055', 'bno055'], ['imu', 'mpu6050'],
+        ['oled', 'oled_1306'], ['ssd1306', 'oled_1306'], ['lcd1602', 'lcd_1602'], ['lcd 1602', 'lcd_1602'],
+        ['st7735', 'tft_st7735'], ['ili9341', 'tft_ili9341'], ['tft', 'tft_st7735'],
+        ['蜂鳴器', 'buzzer'], ['buzzer', 'buzzer'],
+        ['電阻', 'resistor'], ['resistor', 'resistor'],
+        ['電容', 'capacitor'], ['capacitor', 'capacitor'],
+        ['led', 'led'], ['二極體', 'diode'], ['繼電器', 'relay_5v'], ['relay', 'relay_5v'],
+        ['vcc', 'vcc'], ['3v3', 'vcc'], ['gnd', 'gnd'], ['接地', 'gnd']
+      ];
+
+      const matchedTypes = [];
+      aliasMap.forEach(([kw, type]) => {
+        if (lower.includes(kw) && COMP_LIBRARY[type] && !matchedTypes.includes(type)) {
+          matchedTypes.push(type);
+        }
+      });
+
+      // 自動放置元件 (MCU 放左側，其餘模組/元件於右側整齊排列)
+      const created = [];
+      const baseX = 200;
+      const baseY = 220;
+      let sideIdx = 0;
+
+      matchedTypes.forEach(type => {
+        const def = COMP_LIBRARY[type];
+        const count = state.components.filter(c => c.type === type).length + 1;
+        const isMcu = /esp|arduino|stm32|rp2040|teensy|attiny/.test(type);
+        const x = isMcu ? baseX : snap(baseX + 260 + Math.floor(sideIdx / 3) * 200);
+        const y = isMcu ? baseY : snap(140 + (sideIdx % 3) * 120);
+        if (!isMcu) sideIdx++;
+
+        const comp = {
+          id: 'c' + (state.nextId++),
+          type,
+          ref: `${def.prefix}${count}`,
+          value: def.defaultValue,
+          footprint: def.footprint,
+          x, y, rot: 0,
+          pcbX: snap(x + 20, 10),
+          pcbY: snap(y, 10)
+        };
+        state.components.push(comp);
+        created.push(comp);
+      });
+
+      let wireCount = 0;
+      const pool = created.length ? created : state.components;
+      const mcu = pool.find(c => /esp|arduino|stm32|rp2040|teensy/.test(c.type));
+
+      // 自動為 MCU 與感測器/顯示器連接 I2C、UART、電源與 GND
+      if (mcu) {
+        const mDef = COMP_LIBRARY[mcu.type];
+        pool.forEach(target => {
+          if (target.id === mcu.id) return;
+          const tDef = COMP_LIBRARY[target.type];
+          const pairs = [
+            [['SDA'], ['SDA']],
+            [['SCL'], ['SCL']],
+            [['TX', 'TXD'], ['RX', 'RXD']],
+            [['RX', 'RXD'], ['TX', 'TXD']],
+            [['3V3', '5V', 'VCC'], ['VCC', 'VIN', '3V3', 'VDD']],
+            [['GND'], ['GND', 'VSS']]
+          ];
+          pairs.forEach(([aList, bList]) => {
+            const pA = findPinByAliases(mDef, aList);
+            const pB = findPinByAliases(tDef, bList);
+            if (pA && pB && addWireSafe(mcu.id, pA, target.id, pB)) wireCount++;
+          });
+        });
+      }
+
+      // 自動將 電阻 + LED 串聯 (若同時存在)
+      const resComp = created.find(c => c.type === 'resistor');
+      const ledComp = created.find(c => c.type === 'led');
+      const gndComp = created.find(c => c.type === 'gnd');
+      if (resComp && ledComp) {
+        if (addWireSafe(resComp.id, '2', ledComp.id, 'A')) wireCount++;
+        if (mcu) {
+          const ioPin = findPinByAliases(COMP_LIBRARY[mcu.type], ['IO10', 'IO2', 'D2', 'D3', 'GP0', 'PA0']);
+          if (ioPin && addWireSafe(mcu.id, ioPin, resComp.id, '1')) wireCount++;
+        }
+        if (gndComp && addWireSafe(ledComp.id, 'K', gndComp.id, '1')) wireCount++;
+      }
+
+      // 支援明確指令連線語法，例如: U1.SDA -> M1.SDA
+      const cmdRegex = /([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)\s*(?:->|--|=>|連|接)\s*([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)/g;
+      let m;
+      while ((m = cmdRegex.exec(raw)) !== null) {
+        const c1 = state.components.find(c => c.ref.toUpperCase() === m[1].toUpperCase());
+        const c2 = state.components.find(c => c.ref.toUpperCase() === m[3].toUpperCase());
+        if (c1 && c2 && addWireSafe(c1.id, m[2], c2.id, m[4])) wireCount++;
+      }
+
+      textGenModal.classList.add('hidden');
+      textGenModal.classList.remove('flex');
+      renderAll();
+      showToast(`✨ 已生成 ${created.length} 個元件與 ${wireCount} 條佈線`);
     });
     document.getElementById('btnCreateCustom').addEventListener('click', () => {
       const name = document.getElementById('custName').value.trim() || '自訂晶片';
