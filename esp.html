@@ -49,7 +49,7 @@
 
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-app);
@@ -114,35 +114,64 @@
       z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.25s;
     }
     #toastBox.show { opacity: 1; }
+
+    #sidebarLeft.collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      border-right-width: 0 !important;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 767px) {
+      #sidebarLeft {
+        position: absolute;
+        top: 0; bottom: 0; left: 0;
+        width: 82vw;
+        max-width: 300px;
+        box-shadow: 8px 0 24px rgba(0,0,0,0.5);
+      }
+      #sidebarRight.mobile-open {
+        display: flex !important;
+        position: absolute;
+        top: 0; bottom: 0; right: 0;
+        width: 80vw;
+        max-width: 280px;
+        z-index: 30;
+        box-shadow: -8px 0 24px rgba(0,0,0,0.5);
+      }
+    }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen">
+<body class="flex flex-col w-screen" style="height: 100dvh;">
 
   <!-- 頂部工具列 -->
-  <header class="flex items-center justify-between gap-2 px-3 py-2 border-b overflow-x-auto" style="background:var(--bg-panel); border-color:var(--border); min-height:52px;">
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow">⚡</div>
-      <input id="projectName" type="text" value="ESP32-C3 感測控制板" class="bg-transparent border border-transparent hover:border-gray-600 focus:border-blue-500 rounded px-2 py-0.5 text-sm font-semibold outline-none w-40 sm:w-48" style="color:var(--text-main);" />
+  <header class="flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2 border-b overflow-x-auto shrink-0" style="background:var(--bg-panel); border-color:var(--border); min-height:50px;">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnToggleSidebar" class="tool-btn px-2" title="展開/縮回左側元件庫">☰ 元件庫</button>
+      <div class="w-7 h-7 rounded-lg bg-blue-600 hidden sm:flex items-center justify-center text-white font-bold text-sm shadow">⚡</div>
+      <input id="projectName" type="text" value="ESP32-C3 感測控制板" class="bg-transparent border border-transparent hover:border-gray-600 focus:border-blue-500 rounded px-1.5 py-0.5 text-xs sm:text-sm font-semibold outline-none w-28 sm:w-44" style="color:var(--text-main);" />
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
       <button id="btnViewSch" class="tool-btn active" title="原理圖編輯視圖">📐 原理圖</button>
       <button id="btnViewPcb" class="tool-btn" title="雙層 PCB 佈局視圖">🟩 轉出 PCB</button>
-      <div class="w-px h-5 mx-1" style="background:var(--border);"></div>
+      <div class="w-px h-5 mx-0.5" style="background:var(--border);"></div>
       <button id="toolSelect" class="tool-btn active" title="選擇與移動 (V)">🖱️ 選擇</button>
       <button id="toolWire" class="tool-btn" title="從接腳拖曳連線 (W)">〰️ 連線</button>
       <button id="toolDelete" class="tool-btn" title="點擊刪除元件或導線 (D)">🗑️ 刪除</button>
-      <div class="w-px h-5 mx-1" style="background:var(--border);"></div>
+      <div class="w-px h-5 mx-0.5" style="background:var(--border);"></div>
       <button id="btnRotate" class="tool-btn" title="旋轉選取元件 90° (R)">↻ 旋轉</button>
       <button id="btnAutoRoute" class="tool-btn hidden" title="簡易自動雙層走線">✨ 自動佈線</button>
-      <button id="btnNetlist" class="tool-btn" title="檢視即時網表與 BOM">📋 網表 / BOM</button>
+      <button id="btnNetlist" class="tool-btn" title="檢視即時網表與 BOM">📋 網表</button>
+      <button id="btnToggleProps" class="tool-btn lg:hidden" title="開啟屬性面板">⚙️ 屬性</button>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnExportJson" class="tool-btn" title="匯出 JSON 專案檔">💾 儲存</button>
-      <button id="btnImportJson" class="tool-btn" title="匯入 JSON 專案檔">📂 開啟</button>
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button id="btnExportJson" class="tool-btn" title="匯出 JSON 專案檔">💾</button>
+      <button id="btnImportJson" class="tool-btn" title="匯入 JSON 專案檔">📂</button>
       <input id="fileImport" type="file" accept=".json" class="hidden" />
-      <button id="btnExportSvg" class="tool-btn" title="匯出 SVG 向量圖">🖼️ SVG</button>
+      <button id="btnExportSvg" class="tool-btn" title="匯出 SVG 向量圖">🖼️</button>
       <button id="btnTheme" class="tool-btn" title="切換深色/淺色模式">🌙</button>
     </div>
   </header>
@@ -150,11 +179,14 @@
   <!-- 主工作區 -->
   <div class="flex flex-1 overflow-hidden relative">
 
-    <!-- 左側元件庫面板 -->
-    <aside id="sidebarLeft" class="w-64 sm:w-72 flex flex-col border-r shrink-0 transition-all z-20" style="background:var(--bg-panel); border-color:var(--border);">
-      <div class="px-3 py-2 border-b flex items-center justify-between" style="border-color:var(--border);">
-        <span id="libHeaderTitle" class="text-xs font-bold tracking-wide uppercase">元件庫</span>
-        <button id="btnOpenCustom" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium">➕ 自訂</button>
+    <!-- 左側元件庫面板 (可縮回) -->
+    <aside id="sidebarLeft" class="w-64 sm:w-72 flex flex-col border-r shrink-0 transition-all duration-200 z-20" style="background:var(--bg-panel); border-color:var(--border);">
+      <div class="px-3 py-2 border-b flex items-center justify-between gap-1" style="border-color:var(--border);">
+        <span id="libHeaderTitle" class="text-xs font-bold tracking-wide uppercase truncate">元件庫</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnOpenCustom" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium">➕ 自訂</button>
+          <button id="btnCollapseLeft" class="px-2 py-1 rounded border text-[11px] hover:border-blue-500" style="background:var(--bg-panel-alt); border-color:var(--border);" title="縮回元件庫">◀</button>
+        </div>
       </div>
       <div class="p-2 border-b flex flex-col gap-2" style="border-color:var(--border);">
         <input id="compSearch" type="text" placeholder="搜尋 250+ 元件 (ESP32, R, HDMI...)" class="w-full px-2.5 py-1.5 rounded text-xs outline-none border" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" />
@@ -206,7 +238,10 @@
 
     <!-- 右側屬性檢查器 -->
     <aside id="sidebarRight" class="w-60 hidden lg:flex flex-col border-l shrink-0" style="background:var(--bg-panel); border-color:var(--border);">
-      <div class="px-3 py-2 border-b text-xs font-bold uppercase tracking-wide" style="border-color:var(--border);">屬性檢查器</div>
+      <div class="px-3 py-2 border-b flex items-center justify-between text-xs font-bold uppercase tracking-wide" style="border-color:var(--border);">
+        <span>屬性檢查器</span>
+        <button id="btnCloseProps" class="lg:hidden text-gray-400 hover:text-white px-1">✕</button>
+      </div>
       <div id="propContent" class="flex-1 overflow-y-auto p-3 text-xs flex flex-col gap-3">
         <div class="text-center py-8" style="color:var(--text-muted);">請在畫布上點選元件<br/>以編輯屬性與 PCB 封裝</div>
       </div>
@@ -269,15 +304,15 @@
 
   <script>
     // =========================================================================
-    // 1. 元件建構工廠 (確保所有 250+ 種元件 SVG 與腳位精準對齊、零錯誤)
+    // 1. 元件建構工廠 (寬度自動擴展以容納真實接腳名稱，絕不重疊)
     // =========================================================================
     const COMP_LIBRARY = {};
 
     function mkBox(id, cat, name, prefix, val, fp, pinNames, color = '#3b82f6', subtitle = '') {
       const pinsList = Array.isArray(pinNames) ? pinNames : pinNames.split(',').map(s => s.trim()).filter(Boolean);
       const half = Math.ceil(pinsList.length / 2);
-      const w = pinsList.length <= 2 ? 80 : 112;
-      const h = Math.max(48, half * 20 + 20);
+      const w = pinsList.length <= 2 ? 100 : 144;
+      const h = Math.max(48, half * 20 + 24);
       const hw = w / 2;
       const pins = pinsList.map((pn, i) => {
         if (pinsList.length === 1) return { id: pn, name: pn, x: hw, y: 0 };
@@ -289,10 +324,10 @@
       });
       COMP_LIBRARY[id] = {
         category: cat, name, prefix, defaultValue: val, footprint: fp,
-        width: w, height: h, pins,
+        width: w, height: h, pins, isBox: true,
         renderSvg: () => `
-          <rect x="${-hw + 8}" y="${-h/2 + 4}" width="${w - 16}" height="${h - 8}" rx="5" fill="var(--comp-fill)" stroke="${color}" stroke-width="2"/>
-          <text x="0" y="${subtitle ? -2 : 4}" text-anchor="middle" fill="${color}" font-size="9" font-weight="bold">${(val || name).slice(0, 11)}</text>
+          <rect x="${-hw + 12}" y="${-h/2 + 4}" width="${w - 24}" height="${h - 8}" rx="5" fill="var(--comp-fill)" stroke="${color}" stroke-width="2"/>
+          <text x="0" y="${subtitle ? -2 : 4}" text-anchor="middle" fill="${color}" font-size="9" font-weight="bold">${(val || name).slice(0, 12)}</text>
           ${subtitle ? `<text x="0" y="9" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">${subtitle.slice(0, 12)}</text>` : ''}
         `
       };
@@ -366,7 +401,7 @@
     // 2. 一次性完整載入 250+ 種專業電子元件 (10 大分類)
     // =========================================================================
     const EXT_DATA = [
-      // --- 1. 被動元件 (補齊 25+ 種) ---
+      // --- 1. 被動元件 ---
       ['res_carbon','1. 被動元件','碳膜電阻 (Carbon Film)','R','1kΩ 1/4W','AXIAL-0.4','1,2','#94a3b8'],
       ['res_metal','1. 被動元件','金屬膜精密電阻 (1%)','R','10kΩ 1%','AXIAL-0.4','1,2','#60a5fa'],
       ['res_smd0603','1. 被動元件','貼片電阻 SMD 0603','R','4.7kΩ','0603','1,2','#94a3b8'],
@@ -394,7 +429,7 @@
       ['ceramic_res','1. 被動元件','陶瓷諧振器 (Resonator)','Y','8MHz','CSTCE','1,GND,3','#a78bfa'],
       ['rtc_xtal','1. 被動元件','RTC 晶振 (32.768kHz)','Y','32.768kHz','MC-146','1,2','#a78bfa'],
 
-      // --- 2. 主動半導體元件 (20+ 種) ---
+      // --- 2. 主動半導體元件 ---
       ['d_schottky','2. 主動半導體元件','肖特基二極體 (SS14)','D','SS14','SMA','A,K','#38bdf8'],
       ['d_zener','2. 主動半導體元件','齊納穩壓二極體 (Zener)','ZD','5.1V','SOD-123','A,K','#a855f7'],
       ['d_photo','2. 主動半導體元件','光電二極體 (Photodiode)','D','BPW34','DIP-2','A,K','#eab308'],
@@ -412,7 +447,7 @@
       ['diac','2. 主動半導體元件','雙向觸發二極體 (DIAC)','D','DB3','DO-35','1,2','#eab308'],
       ['triac','2. 主動半導體元件','雙向矽控 (TRIAC)','Q','BT136','TO-220','MT1,MT2,G','#f97316'],
 
-      // --- 3. 積體電路與微控制器 (50+ 種) ---
+      // --- 3. 積體電路與微控制器 ---
       ['esp32_c3','3. 積體電路 (ICs)','ESP32-C3 SuperMini','U','ESP32-C3','MOD_ESP32C3','5V,GND,3V3,IO2,IO3,SDA,SCL,IO10,TX,RX','#3b82f6','WiFi/BLE'],
       ['esp32_s3','3. 積體電路 (ICs)','ESP32-S3 DevKitC','U','ESP32-S3','MOD_ESP32S3','3V3,5V,GND,IO1,IO2,IO4,IO5,IO6,TX,RX,IO47,IO48','#3b82f6','AI/USB'],
       ['esp32_c6','3. 積體電路 (ICs)','ESP32-C6 (WiFi 6 / Matter)','U','ESP32-C6','MOD_ESP32C6','3V3,GND,IO0,IO1,IO2,SDA,SCL,TX,RX,EN','#6366f1','Matter'],
@@ -480,7 +515,7 @@
       ['tja1050','3. 積體電路 (ICs)','CAN Bus 收發器 (TJA1050)','U','TJA1050','SOIC-8','TXD,GND,VCC,RXD,VREF,CANL,CANH,S','#f97316'],
       ['tcan1042','3. 積體電路 (ICs)','CAN-FD 收發器 (TCAN1042)','U','TCAN1042','SOIC-8','TXD,GND,VCC,RXD,VIO,CANL,CANH,STB','#f97316'],
 
-      // --- 4. 感測器 (35+ 種) ---
+      // --- 4. 感測器 ---
       ['tcs34725','4. 感測器','RGB 色彩感測 (TCS34725)','M','TCS34725','MOD_7P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
       ['as7262','4. 感測器','6通道可見光譜 (AS7262)','M','AS7262','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
       ['as7263','4. 感測器','6通道近紅外光譜 (AS7263)','M','AS7263','MOD_6P','VIN,GND,3V3,SCL,SDA,INT','#8b5cf6'],
@@ -514,7 +549,7 @@
       ['ph_tds','4. 感測器','水質檢測模組 (pH / TDS)','M','pH/TDS','MOD_3P','VCC,GND,AO','#06b6d4'],
       ['tdc1000','4. 感測器','超音波流速前端 (TDC1000)','U','TDC1000','TSSOP-28','VDD,GND,SCLK,MOSI,MISO,CS,TX1,RX1','#3b82f6'],
 
-      // --- 5. 無線通訊與射頻模組 (15+ 種) ---
+      // --- 5. 無線通訊與射頻模組 ---
       ['nrf24l01','5. 無線通訊與射頻','2.4G 無線 (nRF24L01+)','M','nRF24L01+','MOD_2x4','GND,VCC,CE,CSN,SCK,MOSI,MISO,IRQ','#10b981'],
       ['lora_sx1278','5. 無線通訊與射頻','LoRa 遠距 (SX1278 RA-02)','M','SX1278','MOD_16P','3V3,GND,RST,SCK,MISO,MOSI,NSS,DIO0','#a855f7'],
       ['lora_sx1262','5. 無線通訊與射頻','LoRa32 V3 (ESP32+SX1262)','M','SX1262','MOD_LORA','3V3,GND,SCK,MISO,MOSI,NSS,BUSY,DIO1','#a855f7'],
@@ -530,7 +565,7 @@
       ['microsd','5. 無線通訊與射頻','MicroSD 記憶卡模組','M','SD SPI','MOD_6P','CS,SCK,MOSI,MISO,VCC,GND','#64748b'],
       ['ds3231','5. 無線通訊與射頻','高精度時鐘 (DS3231 RTC)','M','DS3231','MOD_6P','32K,SQW,SCL,SDA,VCC,GND','#10b981'],
 
-      // --- 6. 致動器與馬達驅動 (16+ 種) ---
+      // --- 6. 致動器與馬達驅動 ---
       ['l298n','6. 致動器與馬達驅動','雙路馬達驅動 (L298N)','M','L298N','MOD_L298','12V,GND,5V,ENA,IN1,IN2,IN3,IN4,ENB,OUT1,OUT2,OUT3,OUT4','#ef4444'],
       ['tb6612','6. 致動器與馬達驅動','雙路 MOSFET 驅動 (TB6612)','M','TB6612FNG','SSOP-24','VM,VCC,GND,PWMA,AIN1,AIN2,STBY,BIN1,BIN2,PWMB,AO1,BO1','#ef4444'],
       ['drv8833','6. 致動器與馬達驅動','雙路 H 橋 (DRV8833)','M','DRV8833','HTSSOP-16','VCC,GND,IN1,IN2,IN3,IN4,OUT1,OUT2,OUT3,OUT4','#f97316'],
@@ -550,7 +585,7 @@
       ['peltier','6. 致動器與馬達驅動','致冷片 (Peltier TEC1)','M','TEC1-12706','TERM-2P','+, -','#38bdf8'],
       ['buzzer','6. 致動器與馬達驅動','蜂鳴器 (有源/無源)','BZ','Buzzer 5V','BUZ-12MM','+, -','#eab308'],
 
-      // --- 7. 顯示與人機介面 (14+ 種) ---
+      // --- 7. 顯示與人機介面 ---
       ['oled_1306','7. 顯示與人機介面','OLED 0.96" (SSD1306)','DISP','128x64 I2C','MOD_4P','GND,VCC,SCL,SDA','#38bdf8'],
       ['tft_st7735','7. 顯示與人機介面','TFT 1.8" (ST7735 SPI)','DISP','128x160','MOD_8P','GND,VCC,SCL,SDA,RES,DC,CS,BLK','#3b82f6'],
       ['tft_ili9341','7. 顯示與人機介面','TFT 2.8" (ILI9341 SPI)','DISP','240x320','MOD_9P','VCC,GND,CS,RST,DC,SDI,SCK,LED,SDO','#3b82f6'],
@@ -565,7 +600,7 @@
       ['joystick','7. 顯示與人機介面','雙軸搖桿模組 (PS2)','M','Joystick','MOD_5P','GND,5V,VRX,VRY,SW','#64748b'],
       ['keypad_4x4','7. 顯示與人機介面','4x4 矩陣薄膜鍵盤','SW','4x4 Keypad','HDR-8P','R1,R2,R3,R4,C1,C2,C3,C4','#64748b'],
 
-      // --- 8. 連接器與電源供應 (16+ 種) ---
+      // --- 8. 連接器與電源供應 ---
       ['usb_c','8. 連接器與電源','USB Type-C 母座','J','USB-C 6P','USB-C-6P','VBUS,D-,D+,CC1,CC2,GND','#94a3b8'],
       ['usb_micro','8. 連接器與電源','Micro-USB 母座','J','Micro-USB','USB-MICRO','VBUS,D-,D+,ID,GND','#94a3b8'],
       ['dc_jack','8. 連接器與電源','DC 電源插座 (5.5x2.1)','J','DC-005','DC-JACK','+, -, SW','#f59e0b'],
@@ -583,7 +618,7 @@
       ['tp_1mm','8. 連接器與電源','測試點 (Test Point)','TP','TP 1mm','TP-1MM','TP','#facc15'],
       ['jumper_3p','8. 連接器與電源','跳線帽選擇器 (3-Pin)','JP','JP-3P','HDR-3P','1,COM,2','#94a3b8'],
 
-      // --- 9. 高速數位/音訊/工業 PLC/無線充電 (15+ 種) ---
+      // --- 9. 高速數位/音訊/工業 PLC/無線充電 ---
       ['hdmi_a','9. 高速數位與音訊','HDMI Type-A 高清座','J','HDMI 19P','HDMI-19P','D0+,D0-,D1+,D1-,D2+,D2-,CLK+,CLK-,SCL,SDA,5V,GND','#38bdf8'],
       ['mipi_csi','9. 高速數位與音訊','MIPI CSI/DSI 15-Pin','J','FPC 15P','FPC-15P','GND,D0-,D0+,D1-,D1+,CLK-,CLK+,SDA,SCL,3V3','#38bdf8'],
       ['fe11s','9. 高速數位與音訊','USB 2.0 Hub (FE1.1s)','U','FE1.1s 4-Port','SSOP-28','UP+,UP-,D1+,D1-,D2+,D2-,VDD,GND','#3b82f6'],
@@ -599,7 +634,7 @@
       ['bq51013b','9. 高速數位與音訊','Qi 無線充電接收 IC','U','BQ51013B','QFN-20','AC1,AC2,OUT,GND,RECT,COMM,EN,TS','#22c55e'],
       ['bq25570','9. 高速數位與音訊','能量採集 PMIC (BQ25570)','U','BQ25570','QFN-20','VIN_DC,VBAT,VOUT,VSS,VOC,OK','#22c55e'],
 
-      // --- 10. 電路保護與散熱結構 (10+ 種) ---
+      // --- 10. 電路保護與散熱結構 ---
       ['fuse_glass','10. 電路保護與散熱','傳統玻璃管保險絲','F','2A 250V','FUSE-5x20','1,2','#eab308'],
       ['pptc','10. 電路保護與散熱','自恢復保險絲 (PPTC)','F','500mA','1206','1,2','#f97316'],
       ['gdt','10. 電路保護與散熱','氣體放電管 (GDT 防雷)','FV','90V','GDT-2P','1,2','#ef4444'],
@@ -627,11 +662,11 @@
       highlightNet: null,
       nextId: 10,
       components: [
-        { id: 'c1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 240, y: 220, rot: 0, pcbX: 260, pcbY: 240 },
-        { id: 'c2', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 480, y: 180, rot: 0, pcbX: 500, pcbY: 200 },
-        { id: 'c3', type: 'resistor', ref: 'R1', value: '330Ω', footprint: '0805', x: 420, y: 310, rot: 0, pcbX: 420, pcbY: 320 },
-        { id: 'c4', type: 'led', ref: 'LED1', value: 'Green 3mm', footprint: 'LED-0805', x: 540, y: 310, rot: 0, pcbX: 530, pcbY: 320 },
-        { id: 'c5', type: 'gnd', ref: 'GND1', value: '0V', footprint: 'TP-1MM', x: 600, y: 360, rot: 0, pcbX: 590, pcbY: 370 }
+        { id: 'c1', type: 'esp32_c3', ref: 'U1', value: 'ESP32-C3', footprint: 'MOD_ESP32C3', x: 240, y: 220, rot: 0, pcbX: 250, pcbY: 230 },
+        { id: 'c2', type: 'tcs34725', ref: 'M1', value: 'TCS34725', footprint: 'MOD_7P', x: 500, y: 180, rot: 0, pcbX: 500, pcbY: 190 },
+        { id: 'c3', type: 'resistor', ref: 'R1', value: '330Ω', footprint: '0805', x: 420, y: 310, rot: 0, pcbX: 410, pcbY: 320 },
+        { id: 'c4', type: 'led', ref: 'LED1', value: 'Green 3mm', footprint: 'LED-0805', x: 550, y: 310, rot: 0, pcbX: 530, pcbY: 320 },
+        { id: 'c5', type: 'gnd', ref: 'GND1', value: '0V', footprint: 'TP-1MM', x: 610, y: 360, rot: 0, pcbX: 590, pcbY: 370 }
       ],
       wires: [
         { id: 'w1', from: { compId: 'c1', pinId: 'SDA' }, to: { compId: 'c2', pinId: 'SDA' } },
@@ -710,7 +745,6 @@
       return nets;
     }
 
-    // 動態更新元件庫統計與渲染
     function updateLibraryStats() {
       const keys = Object.keys(COMP_LIBRARY);
       const cats = [...new Set(keys.map(k => COMP_LIBRARY[k].category))];
@@ -770,6 +804,9 @@
       };
       state.components.push(comp);
       state.selectedId = id;
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebarLeft').classList.add('collapsed');
+      }
       renderAll();
       showToast(`已新增 ${comp.ref} (${def.name})`);
     }
@@ -854,8 +891,29 @@
 
         let pinsHtml = '';
         def.pins.forEach(pin => {
+          // 真實金屬引腳線段 (Pin Stub)
+          if (def.isBox) {
+            const stubEnd = pin.x < 0 ? pin.x + 12 : pin.x - 12;
+            pinsHtml += `<line x1="${pin.x}" y1="${pin.y}" x2="${stubEnd}" y2="${pin.y}" stroke="var(--comp-stroke)" stroke-width="2" />`;
+          }
+          // 端點圓點
           pinsHtml += `<circle cx="${pin.x}" cy="${pin.y}" r="4.2" fill="var(--pin-color)" class="pin-dot" data-cid="${comp.id}" data-pid="${pin.id}" />`;
-          pinsHtml += `<text x="${pin.x + (pin.x < 0 ? 7 : -7)}" y="${pin.y + 3}" text-anchor="${pin.x < 0 ? 'start' : 'end'}" fill="var(--text-muted)" font-size="8" pointer-events="none">${pin.name}</text>`;
+
+          // 依據接腳方向精準顯示真實腳位名稱 (避免與符號重疊)
+          let tx = pin.x, ty = pin.y + 3, anchor = 'middle';
+          if (def.isBox) {
+            if (pin.x < 0) { tx = pin.x + 16; anchor = 'start'; }
+            else { tx = pin.x - 16; anchor = 'end'; }
+          } else if (Math.abs(pin.y) > Math.abs(pin.x)) {
+            tx = pin.x + 7;
+            ty = pin.y < 0 ? pin.y + 9 : pin.y - 3;
+            anchor = 'start';
+          } else {
+            tx = pin.x < 0 ? pin.x - 7 : pin.x + 7;
+            ty = pin.y + 3;
+            anchor = pin.x < 0 ? 'end' : 'start';
+          }
+          pinsHtml += `<text x="${tx}" y="${ty}" text-anchor="${anchor}" fill="var(--comp-label)" font-size="8.5" font-weight="600" class="mono" pointer-events="none">${pin.name}</text>`;
         });
 
         g.innerHTML = `
@@ -954,14 +1012,22 @@
         const pins = def.pins || [];
         let pads = '';
         pins.forEach((pin, idx) => {
-          const col = idx % 2 === 0 ? -18 : 18;
-          const row = Math.floor(idx / 2) * 14 - ((Math.ceil(pins.length / 2) - 1) * 7);
-          pads += `<circle cx="${col}" cy="${row}" r="3.5" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
+          const isLeft = idx % 2 === 0;
+          const col = isLeft ? -24 : 24;
+          const row = Math.floor(idx / 2) * 16 - ((Math.ceil(pins.length / 2) - 1) * 8);
+          // Pin 1 使用標準方形焊盤，其餘為圓形焊盤，並標註真實腳位名稱
+          if (idx === 0) {
+            pads += `<rect x="${col - 4}" y="${row - 4}" width="8" height="8" rx="1" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
+          } else {
+            pads += `<circle cx="${col}" cy="${row}" r="4" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
+          }
+          pads += `<circle cx="${col}" cy="${row}" r="1.4" fill="#062c1e" />`;
+          pads += `<text x="${col + (isLeft ? 6 : -6)}" y="${row + 2.5}" text-anchor="${isLeft ? 'start' : 'end'}" fill="#d1fae5" font-size="6.5" class="mono" pointer-events="none">${pin.name.slice(0,5)}</text>`;
         });
 
-        const h = Math.max(36, Math.ceil(pins.length / 2) * 14 + 12);
+        const h = Math.max(40, Math.ceil(pins.length / 2) * 16 + 14);
         g.innerHTML = `
-          <rect x="-26" y="${-h/2}" width="52" height="${h}" rx="3" fill="rgba(16,185,129,0.12)" stroke="${state.selectedId === comp.id ? '#facc15' : '#e2e8f0'}" stroke-width="1.5"/>
+          <rect x="-34" y="${-h/2}" width="68" height="${h}" rx="3" fill="rgba(16,185,129,0.12)" stroke="${state.selectedId === comp.id ? '#facc15' : '#e2e8f0'}" stroke-width="1.5"/>
           ${pads}
           <text x="0" y="${-h/2 - 5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">${comp.ref}</text>
           <text x="0" y="${h/2 + 11}" text-anchor="middle" fill="#6ee7b7" font-size="8" class="mono">${comp.footprint}</text>
@@ -1108,6 +1174,16 @@
       document.body.classList.toggle('light-theme');
       document.getElementById('btnTheme').textContent = document.body.classList.contains('light-theme') ? '☀️' : '🌙';
     });
+
+    const sidebarLeft = document.getElementById('sidebarLeft');
+    const toggleSidebar = () => sidebarLeft.classList.toggle('collapsed');
+    document.getElementById('btnToggleSidebar').addEventListener('click', toggleSidebar);
+    document.getElementById('btnCollapseLeft').addEventListener('click', toggleSidebar);
+    if (window.innerWidth < 768) sidebarLeft.classList.add('collapsed');
+
+    const sidebarRight = document.getElementById('sidebarRight');
+    document.getElementById('btnToggleProps').addEventListener('click', () => sidebarRight.classList.toggle('mobile-open'));
+    document.getElementById('btnCloseProps').addEventListener('click', () => sidebarRight.classList.remove('mobile-open'));
 
     let searchTimer = null;
     document.getElementById('compSearch').addEventListener('input', () => {
