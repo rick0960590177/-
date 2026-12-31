@@ -103,8 +103,35 @@
     .comp-sel-box { opacity: 0; pointer-events: none; }
     .pin-dot { cursor: crosshair; transition: r 0.12s; }
     .pin-dot:hover { r: 6; fill: #facc15; }
+    .pin-dot.active-pin { r: 6.5; fill: #facc15; stroke: #ffffff; stroke-width: 2; }
     .wire-path { cursor: pointer; }
     .wire-path.highlight { stroke: var(--wire-active) !important; stroke-width: 4 !important; filter: drop-shadow(0 0 6px rgba(250,204,21,0.7)); }
+
+    #compQuickMenu {
+      position: fixed;
+      z-index: 60;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+    #compQuickMenu.show { display: flex; }
+    .qm-btn {
+      display: flex; align-items: center; gap: 6px;
+      width: 100%; text-align: left;
+      padding: 6px 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 500;
+      background: transparent; color: var(--text-main);
+      border: none; cursor: pointer; transition: background 0.12s;
+    }
+    .qm-btn:hover { background: var(--bg-panel-alt); }
+    .qm-btn.danger { color: #f87171; }
+    .qm-btn.danger:hover { background: rgba(239,68,68,0.18); }
 
     #toastBox {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -291,13 +318,13 @@
         <div class="grid grid-cols-2 gap-2">
           <label>位號前綴 <input id="custPrefix" type="text" value="U" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);" /></label>
           <label>PCB 封裝 <input id="custFp" type="text" value="DIP-8" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);" /></label>
-        </div>
-        <label>接腳名稱 (以逗號分隔) <textarea id="custPins" rows="3" placeholder="VCC, GND, SCL, SDA, ADDR, ALRT" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);"></textarea></label>
-      </div>
-      <div class="flex justify-end gap-2 mt-2">
-        <button id="btnCreateCustom" class="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">建立並加入元件庫</button>
-      </div>
-    </div>
+  <!-- 元件雙擊快捷操作選單 -->
+  <div id="compQuickMenu">
+    <div id="qmTitle" class="px-2 py-1 text-[11px] font-bold text-blue-400 border-b mb-0.5 truncate" style="border-color:var(--border);">元件操作</div>
+    <button class="qm-btn" id="qmRotate">↻ 旋轉 90°</button>
+    <button class="qm-btn" id="qmDuplicate">📋 複製元件</button>
+    <button class="qm-btn" id="qmProps">⚙️ 編輯屬性 / 封裝</button>
+    <button class="qm-btn danger" id="qmDelete">🗑️ 刪除元件</button>
   </div>
 
   <div id="toastBox"></div>
@@ -681,6 +708,34 @@
     let dragState = null;
     let wireStart = null;
     let panStart = null;
+    let lastTapInfo = { id: null, time: 0 };
+    let quickMenuCompId = null;
+
+    function openQuickMenu(compId, clientX, clientY) {
+      const comp = state.components.find(c => c.id === compId);
+      if (!comp) return;
+      quickMenuCompId = compId;
+      state.selectedId = compId;
+      const menu = document.getElementById('compQuickMenu');
+      document.getElementById('qmTitle').textContent = `${comp.ref} (${comp.value})`;
+      const left = Math.min(clientX + 8, window.innerWidth - 168);
+      const top = Math.min(clientY + 8, window.innerHeight - 190);
+      menu.style.left = Math.max(8, left) + 'px';
+      menu.style.top = Math.max(8, top) + 'px';
+      menu.classList.add('show');
+      renderAll();
+    }
+
+    function closeQuickMenu() {
+      document.getElementById('compQuickMenu').classList.remove('show');
+      quickMenuCompId = null;
+    }
+
+    function cancelWiring() {
+      wireStart = null;
+      document.getElementById('tempWireLayer').innerHTML = '';
+      document.querySelectorAll('.pin-dot.active-pin').forEach(el => el.classList.remove('active-pin'));
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -897,7 +952,8 @@
             pinsHtml += `<line x1="${pin.x}" y1="${pin.y}" x2="${stubEnd}" y2="${pin.y}" stroke="var(--comp-stroke)" stroke-width="2" />`;
           }
           // 端點圓點
-          pinsHtml += `<circle cx="${pin.x}" cy="${pin.y}" r="4.2" fill="var(--pin-color)" class="pin-dot" data-cid="${comp.id}" data-pid="${pin.id}" />`;
+          const isActivePin = wireStart && wireStart.compId === comp.id && wireStart.pinId === pin.id;
+          pinsHtml += `<circle cx="${pin.x}" cy="${pin.y}" r="4.2" fill="var(--pin-color)" class="pin-dot ${isActivePin ? 'active-pin' : ''}" data-cid="${comp.id}" data-pid="${pin.id}" />`;
 
           // 依據接腳方向精準顯示真實腳位名稱 (避免與符號重疊)
           let tx = pin.x, ty = pin.y + 3, anchor = 'middle';
@@ -927,6 +983,7 @@
         g.addEventListener('pointerdown', (e) => {
           if (e.target.classList.contains('pin-dot')) return;
           e.stopPropagation();
+          closeQuickMenu();
           if (state.tool === 'delete') {
             state.components = state.components.filter(c => c.id !== comp.id);
             state.wires = state.wires.filter(w => w.from.compId !== comp.id && w.to.compId !== comp.id);
@@ -935,30 +992,53 @@
             showToast(`已刪除 ${comp.ref}`);
             return;
           }
+          // 偵測觸控/滑鼠雙擊，自動顯示元件操作方式
+          const now = Date.now();
+          if (lastTapInfo.id === comp.id && (now - lastTapInfo.time) < 350) {
+            lastTapInfo = { id: null, time: 0 };
+            openQuickMenu(comp.id, e.clientX, e.clientY);
+            return;
+          }
+          lastTapInfo = { id: comp.id, time: now };
+
           state.selectedId = comp.id;
           const pt = svgPoint(e.clientX, e.clientY);
           dragState = { compId: comp.id, offX: pt.x - comp.x, offY: pt.y - comp.y };
           renderAll();
         });
 
+        g.addEventListener('dblclick', (e) => {
+          if (e.target.classList.contains('pin-dot')) return;
+          e.stopPropagation();
+          openQuickMenu(comp.id, e.clientX, e.clientY);
+        });
+
         g.querySelectorAll('.pin-dot').forEach(dot => {
           dot.addEventListener('pointerdown', (e) => {
             e.stopPropagation();
-            wireStart = { compId: dot.dataset.cid, pinId: dot.dataset.pid };
-          });
-          dot.addEventListener('pointerup', (e) => {
-            e.stopPropagation();
-            if (wireStart && !(wireStart.compId === dot.dataset.cid && wireStart.pinId === dot.dataset.pid)) {
+            closeQuickMenu();
+            const cid = dot.dataset.cid;
+            const pid = dot.dataset.pid;
+            // 若尚未開始佈線，點擊第一腳位即啟動佈線模式
+            if (!wireStart) {
+              wireStart = { compId: cid, pinId: pid };
+              renderAll();
+              showToast('已選取起點腳位，請點擊目標腳位完成佈線 (Esc 取消)');
+            } else if (wireStart.compId === cid && wireStart.pinId === pid) {
+              // 再點一次同一個腳位則取消
+              cancelWiring();
+              showToast('已取消佈線');
+            } else {
+              // 點擊另一個腳位完成直角導線連接
               state.wires.push({
                 id: 'w' + (state.nextId++),
                 from: wireStart,
-                to: { compId: dot.dataset.cid, pinId: dot.dataset.pid }
+                to: { compId: cid, pinId: pid }
               });
-              showToast('已建立導線連接');
+              cancelWiring();
+              renderAll();
+              showToast('已完成佈線連接');
             }
-            wireStart = null;
-            document.getElementById('tempWireLayer').innerHTML = '';
-            renderAll();
           });
         });
 
@@ -1081,11 +1161,97 @@
     const svgEl = document.getElementById('editorSvg');
     svgEl.addEventListener('pointerdown', (e) => {
       if (e.target === svgEl || e.target.id === 'gridBg') {
+        closeQuickMenu();
+        if (wireStart) {
+          cancelWiring();
+          showToast('已取消目前佈線');
+          return;
+        }
         state.selectedId = null;
         state.highlightNet = null;
         panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
         renderAll();
       }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (dragState) {
+        const pt = svgPoint(e.clientX, e.clientY);
+        const comp = state.components.find(c => c.id === dragState.compId);
+        if (comp) {
+          if (dragState.pcb) {
+            comp.pcbX = snap(pt.x - dragState.offX, 10);
+            comp.pcbY = snap(pt.y - dragState.offY, 10);
+          } else {
+            comp.x = snap(pt.x - dragState.offX, 20);
+            comp.y = snap(pt.y - dragState.offY, 20);
+          }
+          renderAll();
+        }
+      } else if (wireStart) {
+        const c1 = state.components.find(c => c.id === wireStart.compId);
+        if (c1) {
+          const p1 = getPinWorldPos(c1, wireStart.pinId);
+          const p2 = svgPoint(e.clientX, e.clientY);
+          const midX = (p1.x + p2.x) / 2;
+          const d = `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
+          document.getElementById('tempWireLayer').innerHTML = `<path d="${d}" fill="none" stroke="#facc15" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+        }
+      } else if (panStart) {
+        state.panX = e.clientX - panStart.x;
+        state.panY = e.clientY - panStart.y;
+        document.getElementById('viewport').setAttribute('transform', `translate(${state.panX},${state.panY}) scale(${state.zoom})`);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragState = null;
+      panStart = null;
+    });
+
+    // 雙擊快捷操作選單按鈕綁定
+    document.getElementById('qmRotate').addEventListener('click', () => {
+      const comp = state.components.find(c => c.id === quickMenuCompId);
+      if (comp) { comp.rot = ((comp.rot || 0) + 90) % 360; renderAll(); showToast(`已旋轉 ${comp.ref}`); }
+      closeQuickMenu();
+    });
+    document.getElementById('qmDuplicate').addEventListener('click', () => {
+      const src = state.components.find(c => c.id === quickMenuCompId);
+      if (src) {
+        const def = COMP_LIBRARY[src.type];
+        const count = state.components.filter(c => c.type === src.type).length + 1;
+        const copy = {
+          ...src,
+          id: 'c' + (state.nextId++),
+          ref: `${def ? def.prefix : 'U'}${count}`,
+          x: src.x + 40,
+          y: src.y + 40,
+          pcbX: (src.pcbX || src.x) + 40,
+          pcbY: (src.pcbY || src.y) + 40
+        };
+        state.components.push(copy);
+        state.selectedId = copy.id;
+        renderAll();
+        showToast(`已複製元件 ${copy.ref}`);
+      }
+      closeQuickMenu();
+    });
+    document.getElementById('qmProps').addEventListener('click', () => {
+      state.selectedId = quickMenuCompId;
+      document.getElementById('sidebarRight').classList.add('mobile-open');
+      renderAll();
+      closeQuickMenu();
+    });
+    document.getElementById('qmDelete').addEventListener('click', () => {
+      const comp = state.components.find(c => c.id === quickMenuCompId);
+      if (comp) {
+        state.components = state.components.filter(c => c.id !== comp.id);
+        state.wires = state.wires.filter(w => w.from.compId !== comp.id && w.to.compId !== comp.id);
+        if (state.selectedId === comp.id) state.selectedId = null;
+        renderAll();
+        showToast(`已刪除 ${comp.ref}`);
+      }
+      closeQuickMenu();
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -1288,7 +1454,10 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (e.key === 'Escape') {
+        cancelWiring();
+        closeQuickMenu();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
         if (state.selectedId) {
           state.components = state.components.filter(c => c.id !== state.selectedId);
           state.wires = state.wires.filter(w => w.id !== state.selectedId && w.from.compId !== state.selectedId && w.to.compId !== state.selectedId);
