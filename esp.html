@@ -312,13 +312,22 @@
     <div class="w-full max-w-md rounded-xl border p-4 shadow-2xl flex flex-col gap-3" style="background:var(--bg-panel); border-color:var(--border);">
       <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border);">
         <h3 class="text-sm font-bold">➕ 自訂元件 / IC 產生器</h3>
-        <button id="btnCloseCustom" class="text-gray-400 hover:text-white">✕</button>
+        <button id="btnCloseCustom" class="text-gray-400 hover:text-white text-lg">✕</button>
       </div>
       <div class="flex flex-col gap-2 text-xs">
-        <label>元件名稱 <input id="custName" type="text" placeholder="例如：ADS1115 ADC" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);" /></label>
+        <label>元件名稱 <input id="custName" type="text" placeholder="例如：ADS1115 ADC" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" /></label>
         <div class="grid grid-cols-2 gap-2">
-          <label>位號前綴 <input id="custPrefix" type="text" value="U" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);" /></label>
-          <label>PCB 封裝 <input id="custFp" type="text" value="DIP-8" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border);" /></label>
+          <label>位號前綴 <input id="custPrefix" type="text" value="U" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" /></label>
+          <label>PCB 封裝 <input id="custFp" type="text" value="DIP-8" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" /></label>
+        </div>
+        <label>接腳名稱（以逗號分隔） <input id="custPins" type="text" placeholder="例如：VCC,GND,SDA,SCL,OUT" class="w-full mt-1 px-2.5 py-1.5 rounded border outline-none mono" style="background:var(--bg-panel-alt); border-color:var(--border); color:var(--text-main);" /></label>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCreateCustom" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow">建立並加入元件庫</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 元件雙擊快捷操作選單 -->
   <div id="compQuickMenu">
     <div id="qmTitle" class="px-2 py-1 text-[11px] font-bold text-blue-400 border-b mb-0.5 truncate" style="border-color:var(--border);">元件操作</div>
@@ -1046,17 +1055,14 @@
             closeQuickMenu();
             const cid = dot.dataset.cid;
             const pid = dot.dataset.pid;
-            // 若尚未開始佈線，點擊第一腳位即啟動佈線模式
             if (!wireStart) {
               wireStart = { compId: cid, pinId: pid };
               renderAll();
               showToast('已選取起點腳位，請點擊目標腳位完成佈線 (Esc 取消)');
             } else if (wireStart.compId === cid && wireStart.pinId === pid) {
-              // 再點一次同一個腳位則取消
               cancelWiring();
               showToast('已取消佈線');
             } else {
-              // 點擊另一個腳位完成直角導線連接
               state.wires.push({
                 id: 'w' + (state.nextId++),
                 from: wireStart,
@@ -1122,7 +1128,6 @@
           const isLeft = idx % 2 === 0;
           const col = isLeft ? -24 : 24;
           const row = Math.floor(idx / 2) * 16 - ((Math.ceil(pins.length / 2) - 1) * 8);
-          // Pin 1 使用標準方形焊盤，其餘為圓形焊盤，並標註真實腳位名稱
           if (idx === 0) {
             pads += `<rect x="${col - 4}" y="${row - 4}" width="8" height="8" rx="1" fill="var(--pcb-pad)" stroke="#78350f" stroke-width="1"/>`;
           } else {
@@ -1439,7 +1444,6 @@
       }
 
       const lower = raw.toLowerCase();
-      // 常見關鍵字對應元件庫 ID
       const aliasMap = [
         ['esp32-c3', 'esp32_c3'], ['esp32c3', 'esp32_c3'],
         ['esp32-s3', 'esp32_s3'], ['esp32s3', 'esp32_s3'],
@@ -1467,7 +1471,6 @@
         }
       });
 
-      // 自動放置元件 (MCU 放左側，其餘模組/元件於右側整齊排列)
       const created = [];
       const baseX = 200;
       const baseY = 220;
@@ -1499,7 +1502,6 @@
       const pool = created.length ? created : state.components;
       const mcu = pool.find(c => /esp|arduino|stm32|rp2040|teensy/.test(c.type));
 
-      // 自動為 MCU 與感測器/顯示器連接 I2C、UART、電源與 GND
       if (mcu) {
         const mDef = COMP_LIBRARY[mcu.type];
         pool.forEach(target => {
@@ -1521,7 +1523,6 @@
         });
       }
 
-      // 自動將 電阻 + LED 串聯 (若同時存在)
       const resComp = created.find(c => c.type === 'resistor');
       const ledComp = created.find(c => c.type === 'led');
       const gndComp = created.find(c => c.type === 'gnd');
@@ -1534,7 +1535,6 @@
         if (gndComp && addWireSafe(ledComp.id, 'K', gndComp.id, '1')) wireCount++;
       }
 
-      // 支援明確指令連線語法，例如: U1.SDA -> M1.SDA
       const cmdRegex = /([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)\s*(?:->|--|=>|連|接)\s*([A-Za-z]+\d*)\.([A-Za-z0-9_+-]+)/g;
       let m;
       while ((m = cmdRegex.exec(raw)) !== null) {
@@ -1548,6 +1548,7 @@
       renderAll();
       showToast(`✨ 已生成 ${created.length} 個元件與 ${wireCount} 條佈線`);
     });
+
     document.getElementById('btnCreateCustom').addEventListener('click', () => {
       const name = document.getElementById('custName').value.trim() || '自訂晶片';
       const prefix = document.getElementById('custPrefix').value.trim() || 'U';
