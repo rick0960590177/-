@@ -119,7 +119,7 @@
             letter-spacing: 0.24em;
         }
         .tabular { font-variant-numeric: tabular-nums; }
-        input[type="text"], input[type="number"], input[type="search"], input[type="password"], select, textarea {
+        input[type="text"], input[type="number"], input[type="search"], input[type="password"], input[type="date"], select, textarea {
             transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
         }
         input:focus, select:focus, textarea:focus {
@@ -152,6 +152,16 @@
         .rounded-2xl { border-radius: 0.75rem; }
         .rounded-xl { border-radius: 0.5rem; }
         .bg-\[\#fffdf9\] { background-color: var(--kinari); }
+
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            body { background: #ffffff !important; }
+            .masthead, footer, #toast, .no-print { display: none !important; }
+            #admin-main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            #quote-print-area { border: none !important; box-shadow: none !important; background: #ffffff !important; padding: 0 !important; }
+            .ledger-table { break-inside: auto; }
+            .ledger-table tr { break-inside: avoid; page-break-inside: avoid; }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-washi text-ink flex flex-col">
@@ -348,15 +358,33 @@
         </div>
     </div>
 
+    <!-- 刪除報價單確認彈窗 -->
+    <div id="quote-delete-confirm-modal" class="hidden fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if (event.target===this) closeQuoteDeleteModal()">
+        <div class="bg-[#fffdf9] border border-sand rounded-2xl w-full max-w-sm p-5 shadow-xl space-y-3.5 fade-in">
+            <div class="flex items-start justify-between gap-2 border-b border-sand pb-2.5">
+                <div>
+                    <h3 class="font-serif font-bold text-base text-ink">確認刪除報價單</h3>
+                    <p id="quote-del-sub" class="text-[11px] text-muted mt-0.5">-</p>
+                </div>
+                <button onclick="closeQuoteDeleteModal()" class="text-muted">✕</button>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">刪除後將從本機歷史報價單移除，無法復原。</p>
+            <div class="flex gap-2 pt-1">
+                <button onclick="confirmDeleteQuote()" class="flex-1 py-2.5 rounded-xl bg-clay text-washi text-xs font-bold">確認刪除</button>
+                <button onclick="closeQuoteDeleteModal()" class="px-4 py-2.5 rounded-xl bg-oat border border-sand text-xs">保留</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-washi text-xs px-4 py-2 rounded-full shadow-lg z-50 max-w-[90vw] text-center">訊息</div>
 
     <script>
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwxQsBHT4gR8Zl4ikBNha-be3HK3Z5-DFVlgJ-pwcMDmtkdRGwXDRuGMUyzXkCQIgOt/exec';
-        const STORAGE_KEYS = { products: 'vb_admin_products_v2', accounts: 'vb_admin_restock_accounts_v1', records: 'vb_admin_records_v1' };
+        const STORAGE_KEYS = { products: 'vb_admin_products_v2', accounts: 'vb_admin_restock_accounts_v1', records: 'vb_admin_records_v1', quotes: 'vb_admin_quotes_v1' };
         const PRODUCT_CACHE_KEYS = ['solo_ops_products_cache_v1', 'solo_ops_products_version_v1', STORAGE_KEYS.products];
 
         let currentView = 'grid', activeProdCat = 'all', prodSearch = '', recordStatusFilter = 'all', recordSearch = '', selectedRecordId = '';
-        let pendingCancelContext = null, pendingDeleteRecordId = '', pendingDeleteProductId = '', toastTimer = null, isSyncing = false;
+        let pendingCancelContext = null, pendingDeleteRecordId = '', pendingDeleteProductId = '', pendingDeleteQuoteId = '', toastTimer = null, isSyncing = false;
 
         const HANDLING_LABELS = { zalo: 'Zalo 確認聯繫', roast_pack: '烘焙排程／包裝', delivery: '宅配配送', pickup: '門市／定點自取', b2b_quote: 'B2B 報價／對帳' };
         const STATUS_META = {
@@ -517,6 +545,34 @@
         if (!products.some(p => p.cat === 'restock')) { products = [...products, ...buildStandaloneRestockProducts(products)].map(normalizeProduct); }
         let restockAccounts = loadJSON(STORAGE_KEYS.accounts, defaultAccounts);
         let records = loadJSON(STORAGE_KEYS.records, []);
+        let savedQuotes = loadJSON(STORAGE_KEYS.quotes, []);
+
+        function createEmptyQuoteDraft() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const validDate = new Date(now.getTime() + 14 * 86400000);
+            const validUntil = `${validDate.getFullYear()}-${pad(validDate.getMonth() + 1)}-${pad(validDate.getDate())}`;
+            const no = `VBQ-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${String(Math.floor(Math.random() * 900 + 100))}`;
+            return {
+                id: no,
+                date: today,
+                validUntil,
+                customer: '',
+                contact: '',
+                phone: '',
+                address: '',
+                discountType: 'percent',
+                discountValue: 0,
+                vatRate: 0,
+                shippingFee: 0,
+                notes: '1. 本報價單有效期限內價格不變。\n2. 付款方式：Vietcombank 轉帳或現金。\n3. 交貨時間：確認訂單後 2–3 個工作天內安排出貨。',
+                items: []
+            };
+        }
+        let quoteDraft = createEmptyQuoteDraft();
+        let quoteProdSearch = '';
+        let quoteProdCat = 'all';
 
         function loadJSON(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } }
         function saveLocal() {
@@ -524,6 +580,7 @@
                 localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
                 localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(restockAccounts));
                 localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+                localStorage.setItem(STORAGE_KEYS.quotes, JSON.stringify(savedQuotes));
             } catch {}
         }
         function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
@@ -917,6 +974,7 @@
             if (currentView === 'grid') { title.textContent = '後台營運中心'; sub.textContent = 'Viebucks & Phoenix · 點選宮格查看與管理'; main.innerHTML = renderGrid(); }
             else if (currentView === 'products') { title.textContent = '產品與庫存管理'; sub.textContent = `共 ${products.length} 項產品（上架 ${products.filter(p => p.active !== false).length} 項）`; main.innerHTML = renderProducts(); }
             else if (currentView === 'accounts') { title.textContent = '叫貨專區帳號密碼'; sub.textContent = '管理 B2B／叫貨專區登入憑證'; main.innerHTML = renderAccounts(); }
+            else if (currentView === 'quote') { title.textContent = '報價系統'; sub.textContent = '快速建立 B2B / 客製報價單 · 支援複製與列印 PDF'; main.innerHTML = renderQuoteSystem(); }
             else {
                 const map = { order: ['便當與咖啡訂單', '零售合併結帳單'], restock: ['叫貨專區訂單', '叫貨紀錄'], b2b: ['B2B 批發詢價', 'OEM / ODM 需求'], trade: ['貿易諮詢', '進出口詢價紀錄'], outsource: ['發包諮詢', '外包專案案件'] };
                 title.textContent = map[currentView][0]; sub.textContent = map[currentView][1]; main.innerHTML = renderRecordList(currentView);
@@ -929,7 +987,8 @@
             accounts: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="M11 11l9-7M17 6l2 2M14.5 8.5l2 2"/></svg>`,
             b2b: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l8-3v18M12 10h8v11M8 9h.01M8 13h.01M8 17h.01M16 14h.01M16 17h.01M3 21h18"/></svg>`,
             trade: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18"/></svg>`,
-            outsource: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l3-4 4 8 2-4h3"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>`
+            outsource: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l3-4 4 8 2-4h3"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>`,
+            quote: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5M8 9h2"/></svg>`
         };
 
         function renderGrid() {
@@ -949,6 +1008,7 @@
                 { num: '05', id: 'b2b', en: 'B2B INQUIRY', title: 'B2B 批發詢價', count: `${byType('b2b').length} 筆`, meta: 'OEM / ODM 需求紀錄', tone: 'text-muted' },
                 { num: '06', id: 'trade', en: 'TRADE DESK', title: '貿易諮詢', count: `${byType('trade').length} 筆`, meta: '進出口與報關紀錄', tone: 'text-muted' },
                 { num: '07', id: 'outsource', en: 'OUTSOURCING', title: '發包諮詢', count: `${byType('outsource').length} 筆`, meta: '代工與專案案件', tone: 'text-muted' },
+                { num: '08', id: 'quote', en: 'QUOTATION DESK', title: '報價系統', count: `${savedQuotes.length} 份`, meta: 'B2B / 客製報價單產生器', tone: 'text-clay' },
             ];
 
             return `<div class="fade-in space-y-8">
@@ -977,7 +1037,7 @@
                 <section class="space-y-4">
                     <div class="editorial-rule pb-2 flex items-baseline justify-between">
                         <h3 class="font-serif text-sm tracking-wide-serif text-ink">目錄索引</h3>
-                        <span class="font-display italic text-xs text-muted tracking-widest">Index 01 — 07</span>
+                        <span class="font-display italic text-xs text-muted tracking-widest">Index 01 — 08</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         ${tiles.map(t => `<button type="button" onclick="goView('${t.id}')" class="stationery-card stationery-tile p-5 text-left flex flex-col justify-between min-h-[152px] group">
@@ -1411,8 +1471,341 @@
             render();
         }
 
+        /* ==================== 08 報價系統 ==================== */
+        function calcQuoteTotals(q) {
+            const subtotal = (q.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+            const discVal = Math.max(0, Number(q.discountValue) || 0);
+            const discount = q.discountType === 'percent' ? Math.round(subtotal * Math.min(100, discVal) / 100) : Math.min(subtotal, Math.round(discVal));
+            const afterDiscount = Math.max(0, subtotal - discount);
+            const vatRate = Math.max(0, Number(q.vatRate) || 0);
+            const vat = Math.round(afterDiscount * vatRate / 100);
+            const shipping = Math.max(0, Math.round(Number(q.shippingFee) || 0));
+            const total = afterDiscount + vat + shipping;
+            return { subtotal, discount, afterDiscount, vat, shipping, total };
+        }
+        function updateQuoteField(field, value) {
+            quoteDraft[field] = value;
+            if (['discountType', 'discountValue', 'vatRate', 'shippingFee'].includes(field)) {
+                updateQuoteTotalsDOM();
+            }
+        }
+        function updateQuoteTotalsDOM() {
+            const t = calcQuoteTotals(quoteDraft);
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            set('q-subtotal', `${fmt(t.subtotal)} đ`);
+            set('q-discount', t.discount > 0 ? `- ${fmt(t.discount)} đ` : '0 đ');
+            set('q-vat', `${fmt(t.vat)} đ`);
+            set('q-shipping', `${fmt(t.shipping)} đ`);
+            set('q-total', `${fmt(t.total)} đ`);
+        }
+        function addProductToQuote(prodId) {
+            const p = products.find(x => x.id === prodId);
+            if (!p) return;
+            const exist = quoteDraft.items.find(it => it.prodId === p.id);
+            if (exist) {
+                exist.qty = (Number(exist.qty) || 0) + 1;
+            } else {
+                quoteDraft.items.push({
+                    uid: `qi_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    prodId: p.id,
+                    name: p.zh,
+                    spec: [CAT_LABELS[p.cat] || p.cat, p.blend, p.roast].filter(Boolean).join(' · '),
+                    unit: p.cat === 'bean' ? 'kg' : '件',
+                    qty: 1,
+                    price: Number(p.price) || 0
+                });
+            }
+            showToast(`已加入「${p.zh}」`);
+            renderQuoteItemsOnly();
+        }
+        function addCustomQuoteItem() {
+            quoteDraft.items.push({
+                uid: `qi_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                prodId: '',
+                name: '客製項目 / 服務',
+                spec: '',
+                unit: '式',
+                qty: 1,
+                price: 0
+            });
+            renderQuoteItemsOnly();
+        }
+        function removeQuoteItem(uid) {
+            quoteDraft.items = quoteDraft.items.filter(it => it.uid !== uid);
+            renderQuoteItemsOnly();
+        }
+        function updateQuoteItem(uid, field, val) {
+            const it = quoteDraft.items.find(x => x.uid === uid);
+            if (!it) return;
+            it[field] = (field === 'qty' || field === 'price') ? Math.max(0, Number(val) || 0) : val;
+            const lineEl = document.getElementById(`q-line-${uid}`);
+            if (lineEl) lineEl.textContent = `${fmt((Number(it.qty) || 0) * (Number(it.price) || 0))} đ`;
+            updateQuoteTotalsDOM();
+        }
+        function renderQuotePickerHtml() {
+            const q = quoteProdSearch.trim().toLowerCase();
+            const list = products.filter(p => {
+                const matchCat = quoteProdCat === 'all' || p.cat === quoteProdCat;
+                const matchQ = !q || [p.id, p.zh, p.en, p.vi, p.blend].some(v => String(v || '').toLowerCase().includes(q));
+                return matchCat && matchQ;
+            }).slice(0, 30);
+            if (list.length === 0) return `<div class="text-xs text-muted text-center py-4">找不到符合條件的產品</div>`;
+            return list.map(p => `<button type="button" onclick="addProductToQuote('${escapeAttr(p.id)}')" class="w-full text-left px-3 py-2 rounded-lg border border-sand bg-washi hover:border-matcha hover:bg-kinari transition flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-xs font-medium truncate">${escapeAttr(p.zh)}</div>
+                    <div class="text-[10px] text-muted truncate">${escapeAttr(CAT_LABELS[p.cat] || p.cat)} · ${escapeAttr(p.id)}</div>
+                </div>
+                <span class="text-[11px] font-bold text-matchaDark shrink-0 tabular">${fmt(p.price)} đ</span>
+            </button>`).join('');
+        }
+        function onQuoteProdSearch(val) {
+            quoteProdSearch = val;
+            const wrap = document.getElementById('quote-picker-list');
+            if (wrap) wrap.innerHTML = renderQuotePickerHtml();
+        }
+        function renderQuoteItemsHtml() {
+            if (!quoteDraft.items.length) {
+                return `<tr><td colspan="6" class="p-6 text-center text-muted text-xs">尚未加入任何報價項目，請由左側點選產品或按「＋ 自訂項目」</td></tr>`;
+            }
+            return quoteDraft.items.map(it => `<tr>
+                <td class="p-2.5"><input type="text" value="${escapeAttr(it.name)}" oninput="updateQuoteItem('${it.uid}','name',this.value)" class="w-full bg-washi border border-sand rounded-lg px-2 py-1 text-xs font-medium"><input type="text" value="${escapeAttr(it.spec)}" placeholder="規格 / 備註" oninput="updateQuoteItem('${it.uid}','spec',this.value)" class="w-full mt-1 bg-transparent border-b border-sand/70 px-1 py-0.5 text-[11px] text-muted"></td>
+                <td class="p-2.5 w-16"><input type="text" value="${escapeAttr(it.unit)}" oninput="updateQuoteItem('${it.uid}','unit',this.value)" class="w-full text-center bg-washi border border-sand rounded-lg px-1 py-1 text-xs"></td>
+                <td class="p-2.5 w-20"><input type="number" min="0" value="${Number(it.qty) || 0}" oninput="updateQuoteItem('${it.uid}','qty',this.value)" class="w-full text-center bg-washi border border-sand rounded-lg px-1 py-1 text-xs tabular"></td>
+                <td class="p-2.5 w-28"><input type="number" min="0" value="${Number(it.price) || 0}" oninput="updateQuoteItem('${it.uid}','price',this.value)" class="w-full text-right bg-washi border border-sand rounded-lg px-2 py-1 text-xs tabular"></td>
+                <td id="q-line-${it.uid}" class="p-2.5 w-28 text-right font-bold text-ink tabular whitespace-nowrap">${fmt((Number(it.qty) || 0) * (Number(it.price) || 0))} đ</td>
+                <td class="p-2.5 w-10 text-center no-print"><button onclick="removeQuoteItem('${it.uid}')" class="text-clay hover:text-clayDark text-xs">✕</button></td>
+            </tr>`).join('');
+        }
+        function renderQuoteItemsOnly() {
+            const tbody = document.getElementById('quote-items-body');
+            if (tbody) tbody.innerHTML = renderQuoteItemsHtml();
+            updateQuoteTotalsDOM();
+        }
+        function saveCurrentQuote() {
+            const snapshot = JSON.parse(JSON.stringify(quoteDraft));
+            snapshot.id = String(snapshot.id || '').trim() || `VBQ-${Date.now()}`;
+            snapshot.savedAt = new Date().toISOString();
+            const idx = savedQuotes.findIndex(x => x.id === snapshot.id);
+            const isOverwrite = idx >= 0;
+            if (isOverwrite) savedQuotes[idx] = snapshot;
+            else savedQuotes.unshift(snapshot);
+            saveLocal();
+            showToast(isOverwrite ? `已覆蓋更新報價單「${snapshot.id}」` : `已儲存報價單「${snapshot.id}」`);
+            render();
+        }
+        function loadSavedQuote(id) {
+            const found = savedQuotes.find(x => x.id === id);
+            if (!found) return;
+            quoteDraft = JSON.parse(JSON.stringify(found));
+            showToast(`已載入報價單「${id}」`);
+            render();
+        }
+        function openQuoteDeleteModal(id) {
+            const found = savedQuotes.find(x => x.id === id);
+            if (!found) return;
+            pendingDeleteQuoteId = id;
+            document.getElementById('quote-del-sub').textContent = `${found.id}${found.customer ? ` · ${found.customer}` : ''}`;
+            document.getElementById('quote-delete-confirm-modal').classList.remove('hidden');
+        }
+        function closeQuoteDeleteModal() {
+            pendingDeleteQuoteId = '';
+            document.getElementById('quote-delete-confirm-modal').classList.add('hidden');
+        }
+        function confirmDeleteQuote() {
+            if (!pendingDeleteQuoteId) return;
+            const id = pendingDeleteQuoteId;
+            savedQuotes = savedQuotes.filter(x => x.id !== id);
+            saveLocal();
+            closeQuoteDeleteModal();
+            showToast(`已刪除報價單「${id}」`);
+            render();
+        }
+        function resetQuoteDraft() {
+            quoteDraft = createEmptyQuoteDraft();
+            render();
+        }
+        function buildQuoteText() {
+            const t = calcQuoteTotals(quoteDraft);
+            const lines = [
+                `【Viebucks & Phoenix 報價單】`,
+                `報價單號：${quoteDraft.id}`,
+                `報價日期：${quoteDraft.date}${quoteDraft.validUntil ? `（有效至 ${quoteDraft.validUntil}）` : ''}`,
+                quoteDraft.customer ? `客戶名稱：${quoteDraft.customer}` : '',
+                quoteDraft.phone ? `聯絡電話：${quoteDraft.phone}` : '',
+                quoteDraft.address ? `配送地址：${quoteDraft.address}` : '',
+                `-------------------------`,
+                ...quoteDraft.items.map((it, i) => `${i + 1}. ${it.name}${it.spec ? `（${it.spec}）` : ''} — ${it.qty} ${it.unit} × ${fmt(it.price)} = ${fmt(it.qty * it.price)} đ`),
+                `-------------------------`,
+                `小計：${fmt(t.subtotal)} đ`,
+                t.discount > 0 ? `折扣：- ${fmt(t.discount)} đ` : '',
+                t.vat > 0 ? `VAT (${quoteDraft.vatRate}%)：${fmt(t.vat)} đ` : '',
+                t.shipping > 0 ? `運費：${fmt(t.shipping)} đ` : '',
+                `總計金額：${fmt(t.total)} đ`,
+                quoteDraft.notes ? `\n備註：\n${quoteDraft.notes}` : ''
+            ].filter(Boolean);
+            return lines.join('\n');
+        }
+        async function copyQuoteText() {
+            const text = buildQuoteText();
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('已複製報價單文字（可直接貼到 Zalo / LINE）');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('已複製報價單文字');
+            }
+        }
+        function renderQuoteSystem() {
+            const t = calcQuoteTotals(quoteDraft);
+            const cats = [
+                { id: 'all', label: '全部' },
+                { id: 'bean', label: '熟豆' },
+                { id: 'steep', label: '浸泡' },
+                { id: 'drip', label: '濾掛' },
+                { id: '3in1', label: '3合1' },
+                { id: 'bento', label: '便當' },
+                { id: 'restock', label: '叫貨' }
+            ];
+            return `<div class="fade-in space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="resetQuoteDraft()" class="px-3 py-1.5 rounded-xl bg-oat border border-sand text-xs font-medium hover:border-matcha">＋ 開立新報價單</button>
+                        <button onclick="saveCurrentQuote()" class="px-3.5 py-1.5 rounded-xl bg-matcha text-washi text-xs font-bold hover:bg-matchaDark">儲存報價單</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="copyQuoteText()" class="px-3.5 py-1.5 rounded-xl bg-kinari border border-matcha/40 text-matchaDark text-xs font-bold hover:bg-matcha/10">複製文字（Zalo）</button>
+                        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-clay text-washi text-xs font-bold hover:bg-clayDark">列印 / 另存 PDF</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <!-- 左側：產品挑選器 -->
+                    <aside class="lg:col-span-4 stationery-card p-4 space-y-3 no-print">
+                        <div class="flex items-center justify-between border-b border-sand pb-2">
+                            <h3 class="font-serif font-medium text-sm tracking-editorial">從產品庫帶入</h3>
+                            <button onclick="addCustomQuoteItem()" class="text-[11px] px-2.5 py-1 rounded-lg bg-clay/10 text-clay border border-clay/30 font-bold">＋ 自訂項目</button>
+                        </div>
+                        <input type="search" value="${escapeAttr(quoteProdSearch)}" oninput="onQuoteProdSearch(this.value)" placeholder="搜尋產品名稱 / ID…" class="w-full bg-washi border border-sand rounded-xl px-3 py-1.5 text-xs">
+                        <div class="flex gap-1 overflow-x-auto pb-0.5">
+                            ${cats.map(c => `<button onclick="quoteProdCat='${c.id}'; render()" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] border ${quoteProdCat === c.id ? 'bg-matcha text-washi border-matcha' : 'bg-washi text-muted border-sand'}">${c.label}</button>`).join('')}
+                        </div>
+                        <div id="quote-picker-list" class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">${renderQuotePickerHtml()}</div>
+                    </aside>
+
+                    <!-- 右側：正式報價單預覽／編輯區 -->
+                    <section id="quote-print-area" class="lg:col-span-8 stationery-card p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-sand pb-4">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="hanko-seal" aria-hidden="true">報</span>
+                                    <h2 class="font-serif text-xl font-bold tracking-editorial">Viebucks &amp; Phoenix 報價單</h2>
+                                </div>
+                                <p class="text-[11px] text-muted">CÔNG TY TNHH VIEBUCKS VIỆT NAM · 手作烘焙與餐飲供應</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs min-w-[220px]">
+                                <div><label class="block text-[10px] text-muted">報價單號</label><input type="text" value="${escapeAttr(quoteDraft.id)}" oninput="updateQuoteField('id',this.value)" class="w-full min-w-[130px] bg-washi border border-sand rounded-lg px-2 py-1 font-mono text-[11px]"></div>
+                                <div><label class="block text-[10px] text-muted">報價日期</label><input type="date" value="${escapeAttr(quoteDraft.date)}" oninput="updateQuoteField('date',this.value)" class="w-full min-w-[130px] bg-washi border border-sand rounded-lg px-2 py-1 text-[11px]"></div>
+                                <div class="col-span-2"><label class="block text-[10px] text-muted">有效期限</label><input type="date" value="${escapeAttr(quoteDraft.validUntil)}" oninput="updateQuoteField('validUntil',this.value)" class="w-full bg-washi border border-sand rounded-lg px-2 py-1 text-[11px]"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                            <div><label class="block text-[10px] text-muted mb-0.5">客戶／公司名稱</label><input type="text" value="${escapeAttr(quoteDraft.customer)}" oninput="updateQuoteField('customer',this.value)" placeholder="例：OO 咖啡館 / 企業福委" class="w-full bg-washi border border-sand rounded-lg px-2.5 py-1.5"></div>
+                            <div><label class="block text-[10px] text-muted mb-0.5">聯絡人／電話</label><input type="text" value="${escapeAttr(quoteDraft.phone)}" oninput="updateQuoteField('phone',this.value)" placeholder="電話 / Zalo" class="w-full bg-washi border border-sand rounded-lg px-2.5 py-1.5"></div>
+                            <div class="sm:col-span-2"><label class="block text-[10px] text-muted mb-0.5">配送／公司地址</label><input type="text" value="${escapeAttr(quoteDraft.address)}" oninput="updateQuoteField('address',this.value)" placeholder="地址（選填）" class="w-full bg-washi border border-sand rounded-lg px-2.5 py-1.5"></div>
+                        </div>
+
+                        <div class="overflow-x-auto border border-sand rounded-xl">
+                            <table class="ledger-table w-full text-left text-xs min-w-[540px]">
+                                <thead class="bg-oat/65 border-b border-sand">
+                                    <tr>
+                                        <th class="p-2.5">項目名稱 / 規格</th>
+                                        <th class="p-2.5 text-center">單位</th>
+                                        <th class="p-2.5 text-center">數量</th>
+                                        <th class="p-2.5 text-right">單價 (đ)</th>
+                                        <th class="p-2.5 text-right">小計</th>
+                                        <th class="p-2.5 no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="quote-items-body" class="divide-y divide-sand/70">${renderQuoteItemsHtml()}</tbody>
+                            </table>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-1">
+                            <div class="space-y-1">
+                                <label class="block text-[10px] text-muted">報價條款／備註</label>
+                                <textarea rows="4" oninput="updateQuoteField('notes',this.value)" class="w-full bg-washi border border-sand rounded-xl px-3 py-2 text-xs leading-relaxed">${escapeAttr(quoteDraft.notes)}</textarea>
+                            </div>
+                            <div class="bg-oat/45 border border-sand rounded-xl p-3.5 space-y-2 text-xs">
+                                <div class="flex justify-between"><span class="text-muted">商品小計</span><span id="q-subtotal" class="font-bold tabular">${fmt(t.subtotal)} đ</span></div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">折扣</span>
+                                    <div class="flex items-center gap-1">
+                                        <select onchange="updateQuoteField('discountType',this.value)" class="bg-washi border border-sand rounded px-1.5 py-0.5 text-[11px]">
+                                            <option value="percent" ${quoteDraft.discountType === 'percent' ? 'selected' : ''}>%</option>
+                                            <option value="amount" ${quoteDraft.discountType === 'amount' ? 'selected' : ''}>đ</option>
+                                        </select>
+                                        <input type="number" min="0" value="${Number(quoteDraft.discountValue) || 0}" oninput="updateQuoteField('discountValue',this.value)" class="w-20 text-right bg-washi border border-sand rounded px-2 py-0.5 tabular">
+                                    </div>
+                                </div>
+                                <div class="flex justify-between text-[11px] text-clay"><span>折扣金額</span><span id="q-discount" class="tabular">${t.discount > 0 ? `- ${fmt(t.discount)} đ` : '0 đ'}</span></div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">VAT (%)</span>
+                                    <input type="number" min="0" max="100" value="${Number(quoteDraft.vatRate) || 0}" oninput="updateQuoteField('vatRate',this.value)" class="w-20 text-right bg-washi border border-sand rounded px-2 py-0.5 tabular">
+                                </div>
+                                <div class="flex justify-between text-[11px] text-muted"><span>稅額</span><span id="q-vat" class="tabular">${fmt(t.vat)} đ</span></div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">運費 (đ)</span>
+                                    <input type="number" min="0" value="${Number(quoteDraft.shippingFee) || 0}" oninput="updateQuoteField('shippingFee',this.value)" class="w-24 text-right bg-washi border border-sand rounded px-2 py-0.5 tabular">
+                                </div>
+                                <div class="flex justify-between pt-2 border-t border-sand text-sm font-serif font-bold text-matchaDark">
+                                    <span>總計金額</span>
+                                    <span id="q-total" class="tabular">${fmt(t.total)} đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 歷史報價單 -->
+                <section class="stationery-card p-5 space-y-3 no-print">
+                    <div class="flex items-center justify-between border-b border-sand pb-2">
+                        <h3 class="font-serif font-medium text-sm tracking-editorial">已儲存的報價單（本機）</h3>
+                        <span class="text-[11px] text-muted">${savedQuotes.length} 份</span>
+                    </div>
+                    ${savedQuotes.length === 0
+                        ? `<div class="text-xs text-muted text-center py-6">尚無已儲存的報價單</div>`
+                        : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${savedQuotes.map(sq => {
+                                const st = calcQuoteTotals(sq);
+                                return `<div class="bg-washi border border-sand rounded-xl p-3.5 space-y-2 text-xs">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-mono font-bold text-[11px] truncate">${escapeAttr(sq.id)}</div>
+                                            <div class="font-serif font-bold truncate">${escapeAttr(sq.customer || '未填客戶')}</div>
+                                        </div>
+                                        <span class="font-bold text-matchaDark shrink-0 tabular">${fmt(st.total)} đ</span>
+                                    </div>
+                                    <div class="text-[11px] text-muted">${escapeAttr(sq.date || '')} · ${(sq.items || []).length} 項</div>
+                                    <div class="flex gap-1.5 pt-1">
+                                        <button onclick="loadSavedQuote('${escapeAttr(sq.id)}')" class="flex-1 py-1 rounded-lg bg-kinari border border-sand hover:border-matcha">載入編輯</button>
+                                        <button onclick="openQuoteDeleteModal('${escapeAttr(sq.id)}')" class="px-2.5 py-1 rounded-lg bg-clay/10 text-clay border border-clay/30">刪除</button>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>`}
+                </section>
+            </div>`;
+        }
+
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
+            if (!document.getElementById('quote-delete-confirm-modal').classList.contains('hidden')) closeQuoteDeleteModal();
             if (!document.getElementById('cancel-confirm-modal').classList.contains('hidden')) closeCancelConfirmModal();
             if (!document.getElementById('delete-confirm-modal').classList.contains('hidden')) closeDeleteConfirmModal();
             if (!document.getElementById('prod-delete-confirm-modal').classList.contains('hidden')) closeDeleteProductModal();
